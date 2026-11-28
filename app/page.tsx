@@ -246,16 +246,14 @@ export default function Home() {
                   {priorities.map((p, i) => (
                     <li key={p.title} className={p.width}>
                       <div
-                        className={`rounded-xl px-4 py-2.5 ${
+                        className={`rounded-xl px-4 py-2 ${
                           ["bg-brand-100", "bg-brand-50", "bg-accent-50", "bg-[#f1f4f3]"][i]
                         }`}
                       >
-                        <p className="text-sm">
-                          <span className="font-semibold text-ink-900">
-                            {i + 1}. {p.title}
-                          </span>
-                          <span className="text-ink-700"> · {p.text}</span>
+                        <p className="text-sm font-semibold text-ink-900">
+                          {i + 1}. {p.title}
                         </p>
+                        <p className="text-xs text-ink-700 mt-0.5">{p.text}</p>
                       </div>
                     </li>
                   ))}
