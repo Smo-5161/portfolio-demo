@@ -22,12 +22,11 @@ export const personJsonLd = {
     { "@type": "CollegeOrUniversity", name: "Akita International University" },
   ],
   hasCredential: [
-    ["Google Ads Search Professional Certification", "Google"],
-    ["Google Ads Measurement Certification", "Google"],
-    ["Google Analytics Certification", "Google"],
-    ["Technical SEO and AI Search Essentials", "Semrush"],
-    ["International SEO", "Semrush"],
-    ["Inbound Marketing Optimization", "HubSpot"],
+    ["Bloomberg Market Concepts", "Bloomberg"],
+    ["Bloomberg Finance Fundamentals", "Bloomberg"],
+    ["Bloomberg ESG", "Bloomberg"],
+    ["Generative AI for Business", "NEOMA Business School"],
+    ["Diversity, Inclusion, and Belonging", "Harvard ManageMentor"],
   ].map(([name, issuer]) => ({
     "@type": "EducationalOccupationalCredential",
     name,
