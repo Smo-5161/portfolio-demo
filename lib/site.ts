@@ -30,7 +30,7 @@ export const contact = {
   jobTitle: "Business Administration student",
   // One-line positioning shown under the name (home hero, share image, llms.txt).
   tagline:
-    "Business student · Targeting Digital Transformation & Operations Project Manager roles",
+    "Business student · Targeting Digital Project Manager roles",
   phoneDisplay: "+33 7 69 34 94 81",
   phoneIntl: "+33769349481",
   email: "antoine.smolar.23@neoma-bs.com",
@@ -54,7 +54,7 @@ export const routes: RouteInfo[] = [
     label: "Home",
     title: "Antoine Smolar — Business Student | Portfolio",
     description:
-      "Antoine Smolar, NEOMA business student targeting digital transformation & operations project manager roles: websites, SaaS, internal tools, SEO and GEO.",
+      "Antoine Smolar, NEOMA business student targeting digital project manager roles: websites, SaaS, internal tools, SEO and GEO.",
   },
   {
     path: "/websites",
