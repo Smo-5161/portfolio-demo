@@ -204,7 +204,8 @@ export default function ArchitectureLabPage() {
             configuration, not typed by hand.
           </p>
           <p className="text-sm text-ink-500 -mt-6 mb-8">
-            By Antoine Smolar · Last updated <time dateTime={pageUpdated("/architecture-lab")}>{formatDate(pageUpdated("/architecture-lab"))}</time>
+            By Antoine Smolar · Last updated <time dateTime={pageUpdated("/architecture-lab")}>{formatDate(pageUpdated("/architecture-lab"))}</time>{" "}
+            · Dates and statuses across the site are reviewed regularly and written as “as of”, so they stay accurate.
           </p>
           <p className="text-sm text-ink-700 max-w-3xl mb-8 -mt-4 rounded-2xl bg-white/70 border border-stroke px-4 py-3">
             <strong className="font-medium">No tech background?</strong> Each section below is a card

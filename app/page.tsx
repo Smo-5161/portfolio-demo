@@ -128,6 +128,10 @@ export default function Home() {
                   Get in touch
                 </a>
               </div>
+              <p className="mt-3 text-xs text-ink-500 max-w-xl">
+                This portfolio serves both employers and my potential Master&apos;s applications:
+                recommendation letters 5 and 6 were written for those applications.
+              </p>
             </div>
 
             {/* CV preview: image of page 1, links to the full PDF (also crawlable by Google). */}

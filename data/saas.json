@@ -4,7 +4,7 @@
     "name": "Omi.ai — Onboarding Mentor Intelligence",
     "url": "https://obi-ai-three.vercel.app/",
     "urlLabel": "Visit the site",
-    "description": "An AI onboarding SaaS, now a working MVP: an employee's recorded, narrated work sessions become a knowledge base per role, and new hires learn with an AI mentor that cites its sources.",
+    "description": "An AI onboarding SaaS, a working MVP as of November 2026: an employee's recorded, narrated work sessions become a knowledge base per role, and new hires learn with an AI mentor that cites its sources.",
     "scope": [
       "Product",
       "Full-stack",
@@ -28,7 +28,7 @@
     ],
     "work": [
       {
-        "title": "Why the MVP stays as it is for now",
+        "title": "Why the MVP stays as it is until real users weigh in",
         "text": "I don't change a product in a vacuum: once the base works, real use decides what comes next.",
         "points": [
           "No new features or redesigns until enough real users have given feedback.",
@@ -106,7 +106,7 @@
     ],
     "context": [
       "It started as a personal project I'd paused: running other people's workloads safely on private PCs needs sandboxing skills I didn't have, and I wouldn't ship something unsafe. The class let our team rethink it as a business: who needs it, what it should cost, what a credible first version looks like. A team effort, not mine alone.",
-      "No customers, providers or revenue, and the site says so. The class project started in September 2026 and is still running."
+      "No customers, providers or revenue, and the site says so. The class project started in September 2026 and was still running as of November 2026."
     ],
     "work": [
       {

@@ -142,9 +142,10 @@ function partialDate(iso: string) {
   if (!m) return y;
   return `${d ? `${Number(d)} ` : ""}${MONTHS[Number(m) - 1]} ${y}`;
 }
-/** "Jun – Aug 2026", "Oct 2026 – present", "Mar 2026", "May – Aug 2024". */
+/** "Jun – Aug 2026", "Oct 2026 – ongoing as of Nov 2026", "Mar 2026", "May – Aug 2024".
+ *  Ongoing periods are dated with the site's last update, so they never read as stale. */
 export function formatPeriod(p: { start: string; end?: string; ongoing?: boolean }) {
-  if (p.ongoing) return `${partialDate(p.start)} – present`;
+  if (p.ongoing) return `${partialDate(p.start)} – ongoing as of ${partialDate(SITE_UPDATED.slice(0, 7))}`;
   if (!p.end) return partialDate(p.start);
   const [sy] = p.start.split("-");
   const [ey] = p.end.split("-");
