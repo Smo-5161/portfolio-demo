@@ -230,11 +230,12 @@ export default function ArchitectureLabPage() {
             </p>
             <p className="text-sm text-ink-700 mb-4">
               <strong className="font-medium text-ink-900">Why this site stays small on purpose.</strong>{" "}
-              This is a skills showcase, not a site meant to rank or attract traffic: its visitors come
-              from my CV and LinkedIn. That explains a few deliberate choices: no paid custom domain, and
-              no live server-side tracking, since running a server container for a handful of visits
-              would only burn resources for no useful data. Those parts are designed and documented to
-              show I know how to set them up, not deployed.
+              The site is declared in Google Search Console and Bing Webmaster Tools, and Google indexed
+              its home page the day after. But it is a skills showcase, not a traffic project: most
+              visitors arrive from my CV and LinkedIn. That explains a few deliberate choices: no paid
+              custom domain, and no live server-side tracking, since running a server container for a
+              handful of visits would only burn resources for no useful data. Those parts are designed
+              and documented to show I know how to set them up, not deployed.
             </p>
             <div className="flex flex-wrap gap-2">
               <a href={REPO_URL} target="_blank" rel="noopener" className="btn btn-primary">
