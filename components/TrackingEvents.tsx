@@ -55,11 +55,11 @@ export default function TrackingEvents({ portfolioPaths }: { portfolioPaths: str
             : null;
       if (contact) return push("generate_lead", { contact_method: contact, link_location: where });
 
-      if (href.includes("Antoine-Smolar-CV.pdf")) return push("cv_click", { link_location: where });
+      if (href.includes("Antoine-Smolar-CV.pdf") || href.startsWith("/resume")) return push("cv_click", { link_location: where });
 
       const project = a.closest("article[data-project-id]")?.getAttribute("data-project-id");
 
-      if (href.includes("Recommendation-Letters.pdf")) {
+      if (href.includes("Recommendation-Letters.pdf") || href.startsWith("/recommendation-letters")) {
         return push("recommendation_letter_click", { link_location: where, project_id: project ?? "" });
       }
 

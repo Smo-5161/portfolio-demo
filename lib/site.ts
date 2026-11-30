@@ -121,6 +121,20 @@ export const routes: RouteInfo[] = [
       "A visual report on this site: architecture, semantic markup, JSON-LD, AI crawlers in robots.txt, GEO-ready FAQ, GA4, Clarity and server-side tracking.",
   },
   {
+    path: "/resume",
+    label: "CV",
+    title: "CV: Antoine Smolar, Digital Project Manager",
+    description:
+      "The CV of Antoine Smolar as a web page: NEOMA BBA, internships at Helmo Rénovation and SIRTOM, AI division at Kryptosphere, skills in SEO, GEO and CRO.",
+  },
+  {
+    path: "/recommendation-letters",
+    label: "Recommendation letters",
+    title: "Recommendation letters for Antoine Smolar",
+    description:
+      "Full text of six recommendation letters for Antoine Smolar, from Helmo Rénovation, SIRTOM and NEOMA Business School professors.",
+  },
+  {
     path: "/faq",
     label: "FAQ",
     title: "FAQ: SEO, GEO, CRO, UX and internal tools, with sourced figures",

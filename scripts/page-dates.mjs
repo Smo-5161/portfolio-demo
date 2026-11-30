@@ -20,6 +20,8 @@ const sources = {
   "/traditional-marketing": ["app/traditional-marketing", "data/traditional-marketing.json", ...card],
   "/architecture-lab": ["app/architecture-lab", "app/robots.txt", "data/lab.ts", "lib/ai-bots.ts", "public/lab"],
   "/faq": ["app/faq", "lib/faq.ts"],
+  "/resume": ["app/resume", "lib/documents.ts", "public/cv/Antoine-Smolar-CV.pdf"],
+  "/recommendation-letters": ["app/recommendation-letters", "lib/documents.ts", "public/cv/Antoine-Smolar-Recommendation-Letters.pdf"],
 };
 
 const git = (...args) => {
