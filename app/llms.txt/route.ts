@@ -27,7 +27,7 @@ ${faq
 
 - [Antoine Smolar — CV (web page)](${SITE_URL}/resume), same content as the [PDF](${SITE_URL}/cv/Antoine-Smolar-CV.pdf)
 - [Recommendation letters (web page, full text)](${SITE_URL}/recommendation-letters)
-- [Recommendation letters (PDF)](${SITE_URL}/cv/Antoine-Smolar-Recommendation-Letters.pdf): HELMO Rénovation (founder & CEO, 2026 internship), SIRTOM de la région Flers-Condé (general director, 2024 internship; English translation followed by the signed French original), NEOMA Business School (professor, Live Business Transition Case course), NEOMA Business School (Assistant Professor of Marketing, International Case Study Competition course: REHAU case), NEOMA Business School (Assistant Professor of Marketing, International Marketing Strategy course). Letters 5 and 6 were written for potential Master's applications; the portfolio serves both employers and Master's admissions
+- [Recommendation letters (PDF)](${SITE_URL}/cv/Antoine-Smolar-Recommendation-Letters.pdf): HELMO Rénovation (founder & CEO, 2026 internship), SIRTOM de la région Flers-Condé (general director, 2024 internship; English translation followed by the signed French original), NEOMA Business School (professor, Live Business Transition Case course), NEOMA Business School (Assistant Professor of Marketing, International Case Study Competition course: REHAU case), NEOMA Business School (Assistant Professor of Marketing, International Marketing Strategy course). The letters from Ekaterina Salnikova and Elena Bocchi were written for potential Master's applications; the portfolio serves both employers and Master's admissions
 
 ## Contact
 

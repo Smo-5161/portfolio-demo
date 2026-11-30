@@ -130,7 +130,7 @@ export default function Home() {
               </div>
               <p className="mt-3 text-xs text-ink-500 max-w-xl">
                 This portfolio serves both employers and my potential Master&apos;s applications:
-                recommendation letters 5 and 6 were written for those applications. Also as web pages:{" "}
+                the letters from Ekaterina Salnikova and Elena Bocchi were written for those applications. Also as web pages:{" "}
                 <a href="/resume" className="link">
                   CV
                 </a>{" "}

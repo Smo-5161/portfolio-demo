@@ -30,7 +30,7 @@ export default function LettersPage() {
             <a href={LETTERS_PDF} className="link" target="_blank" rel="noopener">
               PDF
             </a>
-            . Letters 5 and 6 were written for potential Master&apos;s applications: this portfolio
+            . The letters from Ekaterina Salnikova and Elena Bocchi were written for potential Master&apos;s applications: this portfolio
             serves both employers and Master&apos;s admissions.
           </p>
           <p className="text-sm text-ink-500 mt-3">
