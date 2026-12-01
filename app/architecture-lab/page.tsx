@@ -233,10 +233,16 @@ export default function ArchitectureLabPage() {
               <strong className="font-medium text-ink-900">Why this site stays small on purpose.</strong>{" "}
               The site is declared in Google Search Console and Bing Webmaster Tools, and Google indexed
               its home page the day after. But it is a skills showcase, not a traffic project: most
-              visitors arrive from my CV and LinkedIn. That explains a few deliberate choices: no paid
-              custom domain, and no live server-side tracking, since running a server container for a
-              handful of visits would only burn resources for no useful data. Those parts are designed
-              and documented to show I know how to set them up, not deployed.
+              visitors arrive from my CV and LinkedIn. That explains two deliberate choices.{" "}
+              <strong className="font-medium text-ink-900">No custom domain:</strong> I know a domain of
+              my own builds trust, makes the site easier to remember and keeps backlinks portable, but for
+              a student showcase whose visitors mostly come from my CV and LinkedIn, the yearly cost
+              isn&apos;t worth it yet. The site is ready for the switch: one environment variable changes
+              every canonical URL, sitemap entry and structured-data link, and the old address would
+              redirect to the new one.{" "}
+              <strong className="font-medium text-ink-900">No live server-side tracking:</strong> running a
+              server container for a handful of visits would only burn resources for no useful data. Both
+              are designed and documented, not deployed.
             </p>
             <div className="flex flex-wrap gap-2">
               <a href={REPO_URL} target="_blank" rel="noopener" className="btn btn-primary">
@@ -606,14 +612,14 @@ Sitemap: /sitemap.xml`}
             <div className="card p-5">
               <h3 className="text-base mb-2">Custom Loader</h3>
               <p className="text-sm text-ink-700">
-                Loads GTM and GA4 from my own domain with a modified path, so ad blockers no longer
-                recognize and block the scripts.
+                Loads GTM and GA4 from my own domain (requires a custom domain) with a modified path,
+                so ad blockers no longer recognize and block the scripts.
               </p>
             </div>
             <div className="card p-5">
               <h3 className="text-base mb-2">First-party cookies</h3>
               <p className="text-sm text-ink-700">
-                Cookies are set by my server on my domain, and Cookie Keeper restores them in
+                Cookies are set by my server on my domain (requires a custom domain), and Cookie Keeper restores them in
                 browsers that cut their lifetime, so returning visitors stay recognized.
               </p>
             </div>
