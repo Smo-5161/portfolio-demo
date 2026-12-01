@@ -56,11 +56,11 @@ export const faq: FaqItem[] = [
   {
     question: "Does SEO still matter now that everyone uses AI?",
     answer:
-      "Yes: organic search still brought 52.19% of global website traffic in 2025, against 0.13% for ChatGPT and Perplexity combined. AI referrals grow much faster, but search engines remain by far the largest source of visits, and well-ranked pages are also what AI engines draw on.",
+      "Yes, even though it is shrinking: across 10,000 US sites tracked by Similarweb, organic search still brought 18.3% of all visits as of August 2026 (down from 20.5% in September 2023), and AI referrals amounted to less than 3% of that organic traffic. Organic visits fell 13% in two years, but search remains far larger than AI, and well-ranked pages are also what AI engines draw on.",
     sources: [
       {
-        label: "SE Ranking – Top search engines in 2025",
-        url: "https://seranking.com/blog/top-search-engines/",
+        label: "Search Engine Land – Kevin Indig, organic traffic is down, but not all because of AI (Similarweb data, 2026)",
+        url: "https://searchengineland.com/organic-traffic-down-not-all-ai-499133",
       },
     ],
   },
@@ -78,34 +78,38 @@ export const faq: FaqItem[] = [
   {
     question: "Do I have to choose between SEO and GEO?",
     answer:
-      "No: in 2026, AI traffic still accounts for only 0.32% of total website traffic, even though it grew 16x in under two years. Meanwhile, Google traffic to the top 40,000 US sites was stable in 2025 (+0.8%), so the smart move is to strengthen SEO while preparing for GEO.",
+      "No: as of 2026, AI platforms account for only 0.32% of all website traffic, even though that share grew 16x since 2024. Meanwhile, organic search traffic to the 40,000 largest US sites fell only 2.5% in 2025, so the smart move is to strengthen SEO while preparing for GEO.",
     sources: [
       {
         label: "SE Ranking – AI traffic grew 16x from 2024 to 2026",
-        url: "https://seranking.com/blog/ai-traffic-research-study/",
+        url: "https://seranking.com/blog/ai-traffic-study/",
       },
       {
-        label: "Search Engine Land – Organic search traffic in 2025 (Similarweb data)",
-        url: "https://searchengineland.com/organic-search-traffic-down-yoy-data-467748",
+        label: "Graphite – Debunking the myth that SEO traffic has dramatically declined (Similarweb data)",
+        url: "https://graphite.io/five-percent/debunking-the-myth-that-seo-traffic-has-dramatically-declined",
       },
     ],
   },
   {
     question: "Why optimize conversion instead of buying more traffic?",
     answer:
-      "Because most visitors leave without doing anything: the average e-commerce conversion rate sits around 2–3%. Going from 2% to 3% increases revenue by 50% with the same traffic, without spending an extra cent on ads.",
+      "Because most visitors leave without buying: benchmarks put the average e-commerce conversion rate at roughly 2–3%, depending on the panel and on how it is measured. Going from 2% to 3% increases revenue by 50% with the same traffic, without spending an extra cent on ads.",
     sources: [
       {
-        label: "Blend Commerce – eCommerce Conversion Rate Benchmarks 2026",
-        url: "https://blendcommerce.com/blogs/shopify/ecommerce-conversion-rate-benchmarks-2026",
+        label: "eMarketer Industry KPIs – Conversion rate (Dynamic Yield benchmark data)",
+        url: "https://www.emarketer.com/industry-kpis/conversion-rate",
       },
     ],
   },
   {
     question: "Does UI/UX have a measurable impact on sales?",
     answer:
-      "Yes: according to the Baymard Institute, a large e-commerce site can gain up to a 35% increase in conversion rate just by improving its checkout design. Around 70% of shopping carts are abandoned, and checkout design is often the sole cause.",
+      "Yes: the Baymard Institute estimates that the average large e-commerce site could increase its conversion rate by 35.26% through better checkout design alone. About 70% of shopping carts are abandoned (70.22% on average across 50 studies). Some of that is unavoidable, such as shoppers who are just browsing, but many causes, like a long or confusing checkout, can be fixed through design.",
     sources: [
+      {
+        label: "Baymard Institute – Cart abandonment rate: 50 statistics and why people abandon",
+        url: "https://baymard.com/blog/cart-abandonment-rate-statistics",
+      },
       {
         label: "Baymard Institute – Cart & Checkout Usability Research",
         url: "https://baymard.com/research/checkout-usability",
@@ -115,7 +119,7 @@ export const faq: FaqItem[] = [
   {
     question: "Does a company really need custom internal tools?",
     answer:
-      "Often, yes: in Atlassian's 2025 survey of 12,000 knowledge workers and 200 executives, teams spent 25% of their time just searching for answers. An internal tool that centralizes information and automates repetitive tasks gives that time straight back to the team.",
+      "Often, yes: in Atlassian's own 2025 survey of 12,000 knowledge workers and 200 executives, teams spent 25% of their time just searching for answers. An internal tool that centralizes information and automates repetitive tasks gives that time straight back to the team.",
     sources: [
       {
         label: "Atlassian – State of Teams 2025",
@@ -126,11 +130,11 @@ export const faq: FaqItem[] = [
   {
     question: "Is no-code serious enough to build business applications?",
     answer:
-      "Yes: in App Builder's 2025 survey, 95% of companies had used low-code or no-code tools for software development in the past year, and 78% reported saving up to 50% of development time. No-code ships in days rather than months, which makes it ideal for testing a product or equipping a business team.",
+      "Yes: in a 2025 survey of 300 US tech leaders, conducted by Dynata for the low-code vendor App Builder, 95% of companies had used low-code or no-code tools for software development in the past year, and 78% reported saving up to 50% of development time. That makes it well suited to testing a product or equipping a business team quickly.",
     sources: [
       {
-        label: "App Builder 2025 App Development Trends Report (via FutureCIO)",
-        url: "https://futurecio.tech/84-of-tech-leaders-say-ai-wont-replace-low-code-and-no-code-tools/",
+        label: "Infragistics press release – App Builder 2025 App Development Trends Report",
+        url: "https://www.globenewswire.com/news-release/2025/04/03/3055200/0/en/84-of-Tech-Leaders-Say-AI-Won-t-Replace-Low-Code-and-No-Code-Tools.html",
       },
     ],
   },
