@@ -78,7 +78,7 @@ export const routes: RouteInfo[] = [
     portfolio: true,
     title: "Internal tools & digital transformation",
     description:
-      "Digital transformation and internal tool projects: the rollout of the Factorial HR software at a public waste authority, and a team prototype of a CRM/ERP for a heating repair company.",
+      "Digital transformation and internal tool projects: the rollout of the Factorial HR software at a public waste authority, a team prototype of a CRM/ERP for a heating repair company, and a free exam-prep course for a Business Intelligence class.",
   },
   {
     path: "/workshops",

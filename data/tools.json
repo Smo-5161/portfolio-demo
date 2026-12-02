@@ -1,5 +1,55 @@
 [
   {
+    "id": "dabi-revision-course",
+    "name": "Formation DABI — exam-prep course for Business Intelligence",
+    "url": "https://claude.ai/artifact/RidpHdxZpEgQWzq1dWGgh1",
+    "urlLabel": "Open the course",
+    "description": "An online revision course for NEOMA's Data Analysis & Business Intelligence class: 10 modules, randomised quizzes and a mock final exam. Shared for free with any classmate who wanted it, and costs me nothing to run.",
+    "scope": [
+      "Personal initiative",
+      "E-learning",
+      "AI-assisted grading",
+      "No API cost"
+    ],
+    "context": [
+      "Built from the course material to help classmates revise the Data Analysis & Business Intelligence class and prepare for the exam. It follows the course's ten sessions, grouped by family of analytics: descriptive, predictive and prescriptive.",
+      "Shared for free with anyone who asked. It is written in French, like the class revision it supports."
+    ],
+    "work": [
+      {
+        "title": "How the course is organised",
+        "text": "Each of the 10 modules follows the same path:",
+        "points": [
+          "Concepts: what the course says, the definitions to know, a plain-language explanation and a mini-exercise.",
+          "Practice: calculation exercises (mean, standard deviation, ROI, regression predictions, confusion-matrix metrics, distances, k-means centres, LP objective values…) and open questions.",
+          "A module exam to pass with 70%, then a final exam unlocked once all ten are validated, plus a one-page revision sheet."
+        ]
+      },
+      {
+        "title": "Questions that change every time",
+        "text": "So revising twice never means answering the same test twice:",
+        "points": [
+          "Multiple-choice questions are drawn at random from a predefined bank written from the course.",
+          "Calculation questions are generated with new numbers and new cases on every draw, and checked automatically with a tolerance.",
+          "The final exam mirrors the real format: 8 points of multiple choice and 12 points of open questions on a case study, picked at random."
+        ]
+      },
+      {
+        "title": "Open answers graded at no cost to me",
+        "text": "No API key and no server bill:",
+        "points": [
+          "Multiple-choice and calculation questions are graded in the browser, with no AI involved.",
+          "Open answers are graded out of 2 by the reader's own Claude, through the Claude artifact runtime, strictly against the expected points from the course.",
+          "If Claude isn't available, the expected points are shown and the student grades themselves.",
+          "Progress is saved in the browser and, when signed in, per user."
+        ]
+      }
+    ],
+    "period": {
+      "start": "2026-12"
+    }
+  },
+  {
     "id": "sirtom-factorial",
     "name": "SIRTOM — Factorial HR software rollout",
     "description": "Internship at a public waste authority: I rolled out the Factorial HR software for all 73 staff, replacing paper and Excel, and got everyone on board, including field teams with little or no digital literacy.",

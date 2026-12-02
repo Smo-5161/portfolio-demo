@@ -65,7 +65,7 @@ const projects = [
   {
     href: "/internal-tools",
     label: "Internal Tools & Digital Transformation",
-    text: "An HR software rollout and a CRM/ERP prototype that modernise how teams work.",
+    text: "An HR software rollout, a CRM/ERP prototype and an exam-prep course with AI grading.",
   },
   {
     href: "/workshops",
