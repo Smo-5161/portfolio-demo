@@ -203,8 +203,9 @@
     z-index: 2;
   }
 
-  /* Scroll reveal, CSS only (no JS, so content is never left invisible): elements fade
-     and rise as they enter the viewport, in browsers that support scroll timelines. */
+  /* Scroll reveal, CSS only (no JS, so content is never left invisible): elements rise into
+     place as they enter the viewport, in browsers that support scroll timelines. Movement
+     only, no fade: text keeps full contrast at every step. */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       .reveal {
@@ -218,8 +219,7 @@
 
 @keyframes reveal {
   from {
-    opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(40px) scale(0.97);
   }
 }
 
