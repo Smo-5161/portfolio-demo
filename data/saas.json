@@ -1,7 +1,8 @@
 [
   {
     "id": "omi-ai",
-    "name": "Omi.ai — Onboarding Mentor Intelligence",
+    "cover": { "src": "/projects/omi-ai/home.webp", "alt": "Landing page of the Omi.ai MVP" },
+    "name": "Omi.ai: Onboarding Mentor Intelligence",
     "url": "https://obi-ai-three.vercel.app/",
     "urlLabel": "Visit the site",
     "description": "An AI onboarding SaaS, a working MVP as of November 2026: an employee's recorded, narrated work sessions become a knowledge base per role, and new hires learn with an AI mentor that cites its sources.",
@@ -90,7 +91,8 @@
   },
   {
     "id": "kompute",
-    "name": "Kompute — batch AI jobs on idle gaming GPUs",
+    "cover": { "src": "/projects/kompute/home.webp", "alt": "Home page of Kompute" },
+    "name": "Kompute: batch AI jobs on idle gaming GPUs",
     "url": "https://kompute.vercel.app/",
     "urlLabel": "Visit the site",
     "description": "Entrepreneurship class team project: a marketplace running small teams' batch AI jobs on idle gaming PCs. Stopped as a business; it continues only as the class project.",

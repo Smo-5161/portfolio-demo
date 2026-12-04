@@ -12,7 +12,7 @@ export default function SiteFooter() {
             © {new Date().getFullYear()} {contact.name}
           </span>
           <span>
-            Skills showcase, vibe-coded with Claude under my direction ·{" "}
+            Vibe-coded with Claude under my direction ·{" "}
             <a href="/architecture-lab" className="underline underline-offset-2 hover:text-ink-900">
               How it&apos;s built
             </a>

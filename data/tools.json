@@ -1,7 +1,8 @@
 [
   {
     "id": "dabi-revision-course",
-    "name": "Formation DABI — exam-prep course for Business Intelligence",
+    "cover": { "src": "/projects/dabi/overview.webp", "alt": "Module overview of the DABI exam-prep course" },
+    "name": "Formation DABI: exam-prep course for Business Intelligence",
     "url": "https://claude.ai/artifact/RidpHdxZpEgQWzq1dWGgh1",
     "urlLabel": "Open the course",
     "description": "An online revision course for NEOMA's Data Analysis & Business Intelligence class: 10 modules, randomised quizzes and a mock final exam. Shared for free with any classmate who wanted it, and costs me nothing to run.",
@@ -51,7 +52,7 @@
   },
   {
     "id": "sirtom-factorial",
-    "name": "SIRTOM — Factorial HR software rollout",
+    "name": "SIRTOM: Factorial HR software rollout",
     "description": "Internship at a public waste authority: I rolled out the Factorial HR software for all 73 staff, replacing paper and Excel, and got everyone on board, including field teams with little or no digital literacy.",
     "scope": [
       "Internship",
@@ -126,7 +127,8 @@
   },
   {
     "id": "chauffechauffe-crm",
-    "name": "ChauffeChauffe — CRM & ERP prototype",
+    "cover": { "src": "/projects/chauffechauffe/clients.webp", "alt": "Client list in the ChauffeChauffe prototype" },
+    "name": "ChauffeChauffe: CRM & ERP prototype",
     "url": "https://chauffe-chauffe-nine.vercel.app/clients",
     "urlLabel": "Open the prototype",
     "description": "Team school project: a clickable CRM/ERP prototype for a heating repair company, built when the assignment only asked for a feature plan and mock-ups.",

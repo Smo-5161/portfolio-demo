@@ -1,5 +1,6 @@
 // Root layout: metadata defaults, consent defaults, A/B test script, tracking (production only), header, contact block, footer and consent banner.
 import TrackingEvents from "@/components/TrackingEvents";
+import Reveal from "@/components/Reveal";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import Analytics, { consentDefaults } from "@/components/Analytics";
@@ -75,6 +76,7 @@ export default function RootLayout({
         <SiteFooter />
         <TrackingEvents portfolioPaths={routes.filter((r) => r.portfolio).map((r) => r.path)} />
         <ConsentBanner />
+        <Reveal />
       </body>
     </html>
   );

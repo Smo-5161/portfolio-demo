@@ -202,25 +202,17 @@
   .doc:focus-visible {
     z-index: 2;
   }
-
-  /* Scroll reveal, CSS only (no JS, so content is never left invisible): elements rise into
-     place as they enter the viewport, in browsers that support scroll timelines. Movement
-     only, no fade: text keeps full contrast at every step. */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .reveal {
-        animation: reveal linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 60%;
-      }
-    }
-  }
 }
 
-@keyframes reveal {
-  from {
-    transform: translateY(40px) scale(0.97);
-  }
+/* Scroll reveal (components/Reveal.tsx): only once the script has run, so nothing is hidden
+   without JS; each element fades in and rises when it enters the screen. */
+.reveal-ready [data-reveal] {
+  transition: opacity 0.8s var(--ease-out-soft), transform 0.8s var(--ease-out-soft);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+.reveal-ready [data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translateY(24px);
 }
 
 @media (prefers-reduced-motion: reduce) {

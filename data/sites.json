@@ -1,6 +1,7 @@
 [
   {
     "id": "helmo-renovation",
+    "cover": { "src": "/projects/helmo-renovation/home.webp", "alt": "Home page of the HELMO Rénovation website" },
     "name": "Helmo Rénovation",
     "url": "https://helmo-renovation.fr/",
     "description": "A 2-month redesign of a renovation company's WordPress site: SEO, UI and UX for its 64 pages, each with its own desktop and mobile layout (128 layouts), with an assistant I trained. The 83 blog articles weren't my work.",

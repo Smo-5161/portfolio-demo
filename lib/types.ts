@@ -19,6 +19,8 @@ export type Project = {
   urlLabel?: string;
   /** Extra secondary buttons. */
   links?: { label: string; url: string }[];
+  /** Main image shown beside the project (a screenshot); falls back to the first gallery image or slide. */
+  cover?: { src: string; alt: string };
   description?: string;
   context?: string[];
   scope?: string[];

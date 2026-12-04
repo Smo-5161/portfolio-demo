@@ -11,9 +11,9 @@ export default function ContactBlock() {
 
   return (
     <section id="contact" aria-labelledby="contact-title" className="scroll-mt-16 px-2 sm:px-4 pt-16 pb-2">
-      <div className="max-w-[86rem] mx-auto rounded-[28px] bg-(image:--gradient-band) px-6 sm:px-14 py-12 sm:py-16">
+      <div data-reveal className="max-w-[86rem] mx-auto rounded-[28px] bg-(image:--gradient-band) px-6 sm:px-14 py-12 sm:py-16">
         <h2 id="contact-title" className="contact-title text-3xl sm:text-4xl mb-8 max-w-[22ch]">
-          Looking for a digital project manager? Let&apos;s talk.
+          Let&apos;s talk about a Digital Project Manager role.
         </h2>
         <address className="not-italic">
           <ul className="grid gap-3 sm:grid-cols-3">
