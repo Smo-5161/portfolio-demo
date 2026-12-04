@@ -175,7 +175,7 @@
   .doc {
     position: absolute;
     top: 4%;
-    width: 64%;
+    width: 60%;
     overflow: hidden;
     border-radius: 10px;
     background: #fff;
@@ -183,11 +183,11 @@
     transition: transform 550ms var(--ease-out-soft);
   }
   .doc-cv {
-    left: 8%;
+    left: 6%;
     transform: rotate(-2deg);
   }
   .doc-letter {
-    left: 26%;
+    left: 32%;
     transform: rotate(5deg) translate(6%, 2%);
   }
   .doc-stack:hover .doc-cv,
@@ -196,7 +196,7 @@
   }
   .doc-stack:hover .doc-letter,
   .doc-stack:focus-within .doc-letter {
-    transform: rotate(7deg) translate(20%, 4%);
+    transform: rotate(7deg) translate(14%, 4%);
   }
   .doc:hover,
   .doc:focus-visible {
@@ -259,6 +259,7 @@ html[data-contact-position="top"] #contact > div {
 }
 /* Compact look at the top, so the hero stays in view on mobile. */
 html[data-contact-position="top"] #contact .contact-title {
+  max-width: none;
   font-size: 1.125rem;
   margin-bottom: 0.75rem;
 }

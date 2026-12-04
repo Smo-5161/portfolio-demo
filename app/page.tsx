@@ -232,8 +232,8 @@ export default function Home() {
                     sizes="(min-width: 1024px) 300px, 60vw"
                     className="h-auto w-full"
                   />
-                  <span className="absolute right-3 bottom-3 rounded-full bg-brand-700 px-3 py-1.5 text-xs font-bold text-white">
-                    6 letters · PDF
+                  <span className="absolute right-2.5 top-2.5 rounded-full bg-brand-700 px-2.5 py-1.5 text-xs font-bold text-white">
+                    Letters · PDF
                   </span>
                 </a>
                 <a href={CV_PDF} target="_blank" rel="noopener" className="doc doc-cv">
