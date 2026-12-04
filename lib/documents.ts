@@ -95,7 +95,7 @@ export const resume = {
   ] as [string, string][],
   interests: [
     ["Entrepreneurship", "Developing a personal business venture."],
-    ["Tech", "AI, vibe coding (Claude Code) and SaaS building (Omi.ai, incubated at NEOMA), Web3 and blockchain."],
+    ["Tech", "AI, vibe coding (Claude Code) and SaaS building (FOBBS, incubated at NEOMA), Web3 and blockchain."],
     ["Powerlifting & nutrition", "Long-term performance programming, biomechanics, nutrition and data tracking."],
     ["Community involvement", "Active volunteer in local food distribution programmes for underserved populations."],
     ["Editorial project", "Basic historical and legal research for a family book; liaison with image rights holders."],

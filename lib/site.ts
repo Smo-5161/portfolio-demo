@@ -70,7 +70,7 @@ export const routes: RouteInfo[] = [
     portfolio: true,
     title: "SaaS projects: from idea to MVP",
     description:
-      "SaaS projects designed and built end to end, like Omi.ai, an AI onboarding platform with process capture, RAG knowledge base and an AI mentor.",
+      "SaaS projects designed and built end to end, like FOBBS, an AI onboarding platform with process capture, RAG knowledge base and an AI mentor.",
   },
   {
     path: "/internal-tools",

@@ -202,6 +202,18 @@
   .doc:focus-visible {
     z-index: 2;
   }
+
+  /* Home skills: sticky stack. Each card sticks a little lower than the one before, so the next
+     card slides up over it while scrolling. Plain CSS, nothing hidden. */
+  .skill-stack {
+    display: grid;
+    gap: 40vh;
+  }
+  .skill-stack > li {
+    position: sticky;
+    top: calc(6rem + var(--i, 0) * 1rem);
+    box-shadow: var(--shadow-elev-2);
+  }
 }
 
 /* Scroll reveal (components/Reveal.tsx): only once the script has run, so nothing is hidden
