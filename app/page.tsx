@@ -1,14 +1,10 @@
 // Home page: profile (hero with the CV and letters), three skill blocks with proof, and the portfolio grid.
 import Link from "next/link";
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
+import type { ReactNode } from "react";
 import { isEmptySection } from "@/lib/portfolio-data";
 import cvPreview from "@/public/cv/cv-preview.webp";
 import lettersPreview from "@/public/cv/letters-preview.webp";
-import thumbInternal from "@/public/projects/sirtom-shared-composters/brochure-outside.webp";
-import thumbWorkshops from "@/public/projects/vibe-coding-workshop/lovable-workshop-neoma.webp";
-import thumbResearch from "@/public/projects/airbus-botswana/slide-1.webp";
-import thumbMarketing from "@/public/projects/rehau-recycle-for-good/slide-1.webp";
-import thumbLab from "@/public/lab/clarity-click-heatmap.webp";
 import { pageMetadata } from "@/lib/seo";
 import { JsonLd, profilePageJsonLd } from "@/lib/jsonld";
 import { contact } from "@/lib/site";
@@ -83,7 +79,7 @@ const skills: Skill[] = [
   },
 ];
 
-type Thumb = { image: StaticImageData; alt: string } | "browser" | "chat" | "empty";
+type Thumb = "browser" | "chat" | "rows" | "screen" | "chart" | "timer" | "poster" | "heatmap";
 
 const projects: { href: string; label: string; text: string; thumb: Thumb }[] = [
   {
@@ -102,94 +98,151 @@ const projects: { href: string; label: string; text: string; thumb: Thumb }[] = 
     href: "/internal-tools",
     label: "Internal Tools & Digital Transformation",
     text: "An HR software rollout, a CRM/ERP prototype and an exam-prep course with AI grading.",
-    thumb: { image: thumbInternal, alt: "SIRTOM shared composters brochure" },
+    thumb: "rows",
   },
   {
     href: "/workshops",
     label: "Workshops & Talks",
     text: "Workshops and conferences I have led on AI, vibe coding and growth.",
-    thumb: { image: thumbWorkshops, alt: "Lovable workshop at NEOMA" },
+    thumb: "screen",
   },
   {
     href: "/research",
     label: "Research & School Projects",
     text: "Research and school projects: the question, the method and the deliverable.",
-    thumb: { image: thumbResearch, alt: "Title slide of the Airbus Botswana final presentation" },
+    thumb: "chart",
   },
   {
     href: "/hackathons",
     label: "Hackathons",
     text: "Challenges tackled in limited time: the team, the prototype and the outcome.",
-    thumb: "empty",
+    thumb: "timer",
   },
   {
     href: "/traditional-marketing",
     label: "Traditional Marketing",
     text: "The human side of marketing: brand, events, partnerships and field campaigns.",
-    thumb: { image: thumbMarketing, alt: "Title slide of the REHAU Recycle for Good presentation" },
+    thumb: "poster",
   },
   {
     href: "/architecture-lab",
     label: "Architecture & SEO/GEO/CRO Lab",
     text: "Behind the scenes of this site: tracking, structured data and metrics.",
-    thumb: { image: thumbLab, alt: "Clarity click heatmap of this site" },
+    thumb: "heatmap",
   },
 ];
 
-/** Card thumbnail: a real project image, or a small decorative drawing when none exists. */
+/** Card thumbnail: a small decorative drawing of the section, same style on every card. */
 function Thumbnail({ thumb }: { thumb: Thumb }) {
-  const box = "relative block h-36 overflow-hidden";
-  if (thumb === "browser")
-    return (
-      <span aria-hidden="true" className={`${box} bg-(image:--gradient-band) px-5 pt-4`}>
-        <span className="block h-full rounded-t-lg bg-white shadow-(--shadow-elev-1)">
-          <span className="flex gap-1 rounded-t-lg bg-ink-100 px-2 py-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent-500" />
-            <span className="h-1.5 w-1.5 rounded-full bg-ink-300" />
-            <span className="h-1.5 w-1.5 rounded-full bg-ink-300" />
-          </span>
-          <span className="grid grid-cols-[2fr_1fr] gap-2 p-2.5">
-            <span className="grid gap-1.5">
-              <span className="h-2 w-4/5 rounded bg-brand-700" />
-              <span className="h-1.5 rounded bg-ink-100" />
-              <span className="h-1.5 w-3/4 rounded bg-ink-100" />
-              <span className="h-4 w-2/5 rounded bg-accent-500" />
-            </span>
-            <span className="rounded bg-brand-100" />
-          </span>
-        </span>
-      </span>
-    );
-  if (thumb === "chat")
-    return (
-      <span aria-hidden="true" className={`${box} bg-(image:--gradient-band) p-5`}>
-        <span className="ml-auto block h-6 w-3/5 rounded-xl rounded-br-sm bg-ink-900" />
-        <span className="mt-2.5 block h-11 w-4/5 rounded-xl rounded-bl-sm bg-white" />
-        <span className="mt-2.5 flex gap-1">
-          <span className="h-1.5 w-1.5 rounded-full bg-brand-700" />
-          <span className="h-1.5 w-1.5 rounded-full bg-brand-700/60" />
-          <span className="h-1.5 w-1.5 rounded-full bg-brand-700/30" />
-        </span>
-      </span>
-    );
-  if (thumb === "empty")
-    return (
-      <span
-        aria-hidden="true"
-        className={`${box} bg-[repeating-linear-gradient(135deg,var(--color-ink-100)_0_12px,var(--color-surface)_12px_24px)]`}
-      />
-    );
   return (
-    <span className={box}>
-      <Image
-        src={thumb.image}
-        alt={thumb.alt}
-        sizes="(min-width: 1024px) 280px, (min-width: 640px) 45vw, 90vw"
-        className="h-full w-full object-cover object-top"
-      />
+    <span aria-hidden="true" className="relative block h-36 overflow-hidden bg-(image:--gradient-band) p-5">
+      {drawings[thumb]}
     </span>
   );
 }
+
+const sheet = "block h-full rounded-lg bg-white shadow-(--shadow-elev-1)";
+const line = "block h-1.5 rounded bg-ink-100";
+
+const drawings: Record<Thumb, ReactNode> = {
+  // Websites: a browser window and a phone
+  browser: (
+    <>
+      <span className={`${sheet} mr-12 overflow-hidden`}>
+        <span className="flex gap-1 bg-ink-100 px-2 py-1.5">
+          <span className="h-1.5 w-1.5 rounded-full bg-accent-500" />
+          <span className="h-1.5 w-1.5 rounded-full bg-ink-300" />
+          <span className="h-1.5 w-1.5 rounded-full bg-ink-300" />
+        </span>
+        <span className="grid grid-cols-[2fr_1fr] gap-2 p-2.5">
+          <span className="grid gap-1.5">
+            <span className="h-2 w-4/5 rounded bg-brand-700" />
+            <span className={line} />
+            <span className={`${line} w-3/4`} />
+            <span className="h-4 w-2/5 rounded bg-accent-500" />
+          </span>
+          <span className="rounded bg-brand-100" />
+        </span>
+      </span>
+      <span className="absolute right-5 bottom-4 h-20 w-11 rounded-lg border-[3px] border-ink-900 bg-white" />
+    </>
+  ),
+  // SaaS: a chat with an AI assistant
+  chat: (
+    <>
+      <span className="ml-auto block h-6 w-3/5 rounded-xl rounded-br-sm bg-ink-900" />
+      <span className="mt-2.5 block h-11 w-4/5 rounded-xl rounded-bl-sm bg-white" />
+      <span className="mt-2.5 flex gap-1">
+        <span className="h-1.5 w-1.5 rounded-full bg-brand-700" />
+        <span className="h-1.5 w-1.5 rounded-full bg-brand-700/60" />
+        <span className="h-1.5 w-1.5 rounded-full bg-brand-700/30" />
+      </span>
+    </>
+  ),
+  // Internal tools: a table of records with statuses
+  rows: (
+    <span className={`${sheet} grid content-start gap-2 p-3`}>
+      {["bg-brand-700", "bg-accent-500", "bg-brand-700", "bg-ink-300"].map((c, i) => (
+        <span key={i} className="flex items-center gap-2">
+          <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${c}`} />
+          <span className={`${line} flex-1`} />
+          <span className="h-1.5 w-8 rounded bg-brand-100" />
+        </span>
+      ))}
+    </span>
+  ),
+  // Workshops: a presentation screen and an audience
+  screen: (
+    <>
+      <span className="mx-auto block h-16 w-3/4 rounded-md bg-white p-2.5 shadow-(--shadow-elev-1)">
+        <span className="block h-2 w-1/2 rounded bg-brand-700" />
+        <span className={`${line} mt-2`} />
+        <span className={`${line} mt-1.5 w-2/3`} />
+      </span>
+      <span className="mt-4 flex justify-center gap-2.5">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <span key={i} className={`h-5 w-5 rounded-full ${i % 2 ? "bg-accent-500" : "bg-brand-700"}`} />
+        ))}
+      </span>
+    </>
+  ),
+  // Research: a report page with a bar chart
+  chart: (
+    <span className={`${sheet} mx-6 p-3`}>
+      <span className="block h-2 w-1/2 rounded bg-brand-700" />
+      <span className="mt-3 flex h-14 items-end gap-2">
+        {["h-1/3", "h-2/3", "h-1/2", "h-full", "h-3/4"].map((h, i) => (
+          <span key={i} className={`flex-1 rounded-t ${h} ${i === 3 ? "bg-accent-500" : "bg-brand-100"}`} />
+        ))}
+      </span>
+    </span>
+  ),
+  // Hackathons: a stopwatch (limited time)
+  timer: (
+    <span className="mx-auto mt-1 block h-24 w-24 rounded-full border-[6px] border-white bg-white/60 relative">
+      <span className="absolute left-1/2 top-2 h-8 w-1.5 -translate-x-1/2 rounded bg-ink-900" />
+      <span className="absolute left-1/2 top-1/2 h-1.5 w-7 -translate-y-1/2 rounded bg-accent-500" />
+    </span>
+  ),
+  // Traditional marketing: a campaign poster
+  poster: (
+    <span className={`${sheet} mx-auto w-28 p-3`}>
+      <span className="block h-10 rounded bg-accent-100" />
+      <span className="mt-2 block h-2 w-3/4 rounded bg-brand-700" />
+      <span className={`${line} mt-1.5`} />
+      <span className="mt-2 block h-3 w-1/2 rounded-full bg-accent-500" />
+    </span>
+  ),
+  // Lab: a page with a click heatmap
+  heatmap: (
+    <span className={`${sheet} relative mx-6 overflow-hidden p-3`}>
+      <span className="block h-2 w-1/2 rounded bg-ink-100" />
+      <span className={`${line} mt-2 w-3/4`} />
+      <span className="absolute left-[18%] top-[45%] h-12 w-12 rounded-full bg-[radial-gradient(circle,#e8995b_0%,#f9dfc9_45%,transparent_70%)]" />
+      <span className="absolute right-[20%] top-[25%] h-9 w-9 rounded-full bg-[radial-gradient(circle,#145c63_0%,#d3e8e6_45%,transparent_70%)]" />
+    </span>
+  ),
+};
 
 export default function Home() {
   return (
@@ -244,7 +297,7 @@ export default function Home() {
                     sizes="(min-width: 1024px) 300px, 60vw"
                     className="h-auto w-full"
                   />
-                  <span className="absolute left-3 bottom-3 rounded-full bg-brand-700 px-3 py-1.5 text-xs font-bold text-white">
+                  <span className="absolute right-2.5 top-2.5 rounded-full bg-brand-700 px-2.5 py-1.5 text-xs font-bold text-white">
                     CV · PDF
                   </span>
                 </a>
@@ -266,19 +319,19 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Skills: the heading stays in view while the three blocks scroll past (desktop). */}
-        <div className="max-w-6xl mx-auto px-6 pt-24 pb-8 grid gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16">
-          <div className="lg:sticky lg:top-28 lg:self-start">
+        {/* Skills: centred heading, then the three blocks side by side on desktop. */}
+        <div className="max-w-6xl mx-auto px-6 pt-24 pb-8">
+          <div className="mx-auto mb-12 max-w-3xl text-center">
             <p className="eyebrow mb-3">Expertise</p>
             <h2 id="skills-title" className="text-4xl sm:text-5xl">
               Three things I can do for a team, each with proof on this site.
             </h2>
           </div>
-          <ol className="grid gap-6">
+          <ol className="grid gap-6 lg:grid-cols-3">
             {skills.map((s) => (
-              <li key={s.id} id={s.id} className="reveal card p-6 sm:p-8">
+              <li key={s.id} id={s.id} className="reveal card flex flex-col p-6 sm:p-7">
                 <p className="text-sm font-bold text-ink-500">{s.label}</p>
-                <h3 className="mt-2 text-2xl sm:text-3xl">{s.title}</h3>
+                <h3 className="mt-2 text-2xl">{s.title}</h3>
                 <p className="mt-3 text-ink-700 leading-relaxed">{s.text}</p>
                 <div className="mt-5 rounded-2xl bg-(image:--gradient-band) p-4 sm:p-5">
                   <p className="text-xs font-bold uppercase tracking-wide text-ink-700">{s.proof.title}</p>
@@ -290,7 +343,7 @@ export default function Home() {
                     ))}
                   </ul>
                 </div>
-                <a href={s.link.href} className="link mt-4 inline-block text-sm font-bold">
+                <a href={s.link.href} className="link mt-auto pt-4 inline-block text-sm font-bold">
                   {s.link.label} →
                 </a>
               </li>
