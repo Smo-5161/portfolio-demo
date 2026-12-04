@@ -204,6 +204,60 @@
   }
 }
 
+/* Home skills (components/SkillsScroll.tsx). Default (no JS, or narrow screens): each skill
+   with its proof panel under it. Desktop with JS (.gs-ready): sticky proof panel on the left that
+   changes with the skill in focus on the right; the other skills are toned down (still readable). */
+.gs {
+  display: grid;
+  gap: 3rem;
+}
+.gs-proof {
+  margin-top: 1.25rem;
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+  background: var(--gradient-band);
+  padding: 1.5rem;
+}
+@media (min-width: 1024px) {
+  .gs.gs-ready {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    column-gap: 5rem;
+    row-gap: 0;
+  }
+  .gs-ready .gs-item {
+    display: contents;
+  }
+  .gs-ready .gs-proof {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    position: sticky;
+    top: 12vh;
+    align-self: start;
+    height: 76vh;
+    min-height: 26rem;
+    max-height: 40rem;
+    margin-top: 0;
+    opacity: 0;
+    transition: opacity 0.6s var(--ease-out-soft);
+  }
+  .gs-ready .gs-proof.is-on {
+    opacity: 1;
+  }
+  .gs-ready .gs-text {
+    grid-column: 2;
+    min-height: 76vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: color 0.5s var(--ease-out-soft);
+  }
+  .gs-ready .gs-text:not(.is-on),
+  .gs-ready .gs-text:not(.is-on) * {
+    color: var(--color-ink-500);
+  }
+}
+
 /* Scroll reveal (components/Reveal.tsx): only once the script has run, so nothing is hidden
    without JS; each element fades in and rises when it enters the screen. */
 .reveal-ready [data-reveal] {

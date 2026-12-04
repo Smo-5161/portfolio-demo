@@ -18,6 +18,7 @@ import { contact } from "@/lib/site";
 import { aiBots } from "@/lib/ai-bots";
 import { faq } from "@/lib/faq";
 import { trackingEvents } from "@/data/lab";
+import SkillsScroll from "@/components/SkillsScroll";
 
 export const metadata = pageMetadata("/");
 
@@ -218,31 +219,38 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Skills: heading on the left, vertically centred next to the three blocks (desktop). Each
-            block fades in and rises, one after the other (data-reveal, components/Reveal.tsx). */}
-        <div className="max-w-6xl mx-auto px-6 pt-24 pb-8 grid gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16 lg:items-center">
-          <h2 id="skills-title" data-reveal className="text-4xl sm:text-5xl">
+        {/* Skills, scrollytelling like the FOBBS landing (components/SkillsScroll.tsx): on desktop the
+            proof panel on the left stays in place and changes as each skill on the right reaches the
+            middle of the screen. Without JS, or below desktop width, each skill shows its proof
+            right under its text. */}
+        <div className="max-w-6xl mx-auto px-6 pt-24 pb-8">
+          <h2 id="skills-title" data-reveal className="text-4xl sm:text-5xl max-w-3xl mb-10 lg:mb-4">
             Three skills, each proven on this site.
           </h2>
-          <ol className="grid gap-6">
+          <div className="gs">
             {skills.map((s, i) => (
-              <li key={s.id} id={s.id} data-reveal style={order(i)} className="card p-6 sm:p-8">
-                <p className="text-sm font-bold text-ink-500">{s.label}</p>
-                <h3 className="mt-1.5 text-2xl sm:text-3xl">{s.title}</h3>
-                <p className="mt-2.5 text-ink-700 leading-relaxed">{s.text}</p>
-                <ul className="mt-4 grid gap-2 rounded-2xl bg-brand-50 p-3">
-                  {s.proof.map((l) => (
-                    <li key={l} className="rounded-xl bg-white px-3.5 py-2.5 text-sm font-bold">
-                      {l}
-                    </li>
-                  ))}
-                </ul>
-                <a href={s.link.href} className="link mt-4 inline-block text-sm font-bold">
-                  {s.link.label}
-                </a>
-              </li>
+              <div key={s.id} id={s.id} className="gs-item">
+                <div className={`gs-text${i === 0 ? " is-on" : ""}`} style={{ gridRow: i + 1 }}>
+                  <p className="text-sm font-bold text-ink-500">{s.label}</p>
+                  <h3 className="mt-1.5 text-3xl sm:text-4xl">{s.title}</h3>
+                  <p className="mt-3 max-w-[44ch] text-lg leading-relaxed text-ink-700">{s.text}</p>
+                  <a href={s.link.href} className="link mt-4 inline-block font-bold">
+                    {s.link.label}
+                  </a>
+                </div>
+                <div className={`gs-proof${i === 0 ? " is-on" : ""}`}>
+                  <ul className="grid w-full max-w-md gap-2.5">
+                    {s.proof.map((l) => (
+                      <li key={l} className="rounded-xl bg-white px-4 py-3 font-bold shadow-(--shadow-elev-1)">
+                        {l}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
             ))}
-          </ol>
+          </div>
+          <SkillsScroll />
         </div>
       </section>
 
