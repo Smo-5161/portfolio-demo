@@ -126,6 +126,14 @@
     color: var(--color-brand-900);
   }
 
+  /* List without bullet markers: items separated by a thin rule. Still a real <ul> for screen
+     readers, search engines and LLMs; only the visual bullet goes. */
+  .plain-list > li + li {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--color-stroke);
+  }
+
   /* Text link */
   .link {
     color: var(--color-brand-700);

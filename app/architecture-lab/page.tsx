@@ -786,7 +786,7 @@ Sitemap: /sitemap.xml`}
               Without them, GA4 and Clarity would see a single site and could not tell the two versions
               apart. I added:
             </p>
-            <ul className="text-sm text-ink-700 leading-relaxed list-disc pl-5 space-y-1">
+            <ul className="plain-list text-sm text-ink-700 leading-relaxed">
               <li>
                 <strong>GA4, custom event</strong> <code>experience_impression</code> on every page,
                 with <code>exp_variant_string</code> = <code>contact_position-top</code> or{" "}

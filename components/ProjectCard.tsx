@@ -169,7 +169,7 @@ export default function ProjectCard({
                     <h4 className="text-base mb-1.5">{w.title}</h4>
                     {w.text && <p className="text-sm text-ink-700 leading-relaxed">{w.text}</p>}
                     {w.points && (
-                      <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-ink-700 leading-relaxed marker:text-ink-300">
+                      <ul className="plain-list mt-2 text-sm text-ink-700 leading-relaxed">
                         {w.points.map((pt) => (
                           <li key={pt}>{pt}</li>
                         ))}

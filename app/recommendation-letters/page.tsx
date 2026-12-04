@@ -63,7 +63,7 @@ export default function LettersPage() {
                 <div key={j}>
                   <p>{p}</p>
                   {l.list && l.list.after === j && (
-                    <ul className="list-disc pl-5 mt-2 space-y-1">
+                    <ul className="plain-list mt-2">
                       {l.list.items.map((it) => (
                         <li key={it}>{it}</li>
                       ))}
