@@ -280,20 +280,23 @@ body {
 body > header {
   order: -2;
 }
+/* At the top: a full-width deep teal band (same as behind the home portfolio), aligned with the
+   header content, with a strip of page background before the hero so the two bands don't touch. */
 html[data-contact-position="top"] #contact {
   order: -1;
-  padding-top: 0.5rem;
-  padding-bottom: 0;
+  padding: 0 0 1rem;
 }
 html[data-contact-position="top"] #contact > div {
-  padding-top: 1.25rem;
-  padding-bottom: 1.25rem;
+  max-width: none;
+  background: var(--color-brand-900);
+  padding: 1.25rem max(1.5rem, calc((100% - 72rem) / 2 + 1.5rem));
 }
 /* Compact look at the top, so the hero stays in view on mobile. */
 html[data-contact-position="top"] #contact .contact-title {
   max-width: none;
   font-size: 1.125rem;
   margin-bottom: 0.75rem;
+  color: #fff;
 }
 html[data-contact-position="top"] #contact ul {
   gap: 0.5rem;
