@@ -803,7 +803,8 @@ Sitemap: /sitemap.xml`}
               </li>
               <li>
                 <strong>dataLayer event</strong> <code>cta_click</code> with <code>ab_variant</code>, on
-                each click on the tested button. GTM does not forward it to GA4 yet.
+                each click on the tested button. A GTM tag sends it to GA4 since 4 December 2026; its
+                check in GA4’s real-time report is still to do.
               </li>
               <li>
                 <strong>Clarity, custom tag</strong> <code>cta_variant</code> = <code>A</code> or{" "}
