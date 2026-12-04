@@ -69,7 +69,7 @@ export default function ProjectSection({ path, title, items, emptyMessage }: Pro
             <JsonLd data={projectListJsonLd(title, items)} />
             <div className="space-y-8">
               {items.map((p, i) => (
-                <ProjectCard key={p.id} project={p} flip={i % 2 === 1} />
+                <ProjectCard key={p.id} project={p} flip={i % 2 === 1} first={i === 0} />
               ))}
             </div>
           </>

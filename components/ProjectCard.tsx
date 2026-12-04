@@ -20,7 +20,16 @@ function coverOf(p: Project) {
   return null;
 }
 
-export default function ProjectCard({ project: p, flip = false }: { project: Project; flip?: boolean }) {
+export default function ProjectCard({
+  project: p,
+  flip = false,
+  first = false,
+}: {
+  project: Project;
+  flip?: boolean;
+  /** First project on the page: its image is usually the largest content in view, so it loads first. */
+  first?: boolean;
+}) {
   const host = p.url ? new URL(p.url).host.replace(/^www\./, "") : null;
   const cover = coverOf(p);
   const [type, ...topics] = p.scope ?? [];
@@ -38,7 +47,7 @@ export default function ProjectCard({ project: p, flip = false }: { project: Pro
               rel="noopener"
               className="relative block aspect-[16/10] w-full overflow-hidden rounded-xl bg-white shadow-(--shadow-elev-2)"
             >
-              <Image src={cover.src} alt={cover.alt} fill sizes="(min-width: 1024px) 500px, 90vw" className="object-cover object-top" />
+              <Image src={cover.src} alt={cover.alt} fill priority={first} sizes="(min-width: 1024px) 500px, 90vw" className="object-cover object-top" />
             </a>
           ) : (
             // No image for this project (the note says why): the note takes its place.
