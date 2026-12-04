@@ -63,6 +63,10 @@
     outline: 3px solid var(--color-brand-700);
     outline-offset: 2px;
   }
+  /* On the deep teal header, a white focus ring stays visible. */
+  header :focus-visible {
+    outline-color: #fff;
+  }
 }
 
 @layer components {

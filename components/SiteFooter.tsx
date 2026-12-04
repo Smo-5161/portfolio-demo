@@ -13,7 +13,7 @@ const utility = "underline underline-offset-2 hover:text-ink-900";
 
 export default function SiteFooter() {
   return (
-    <footer className="mt-16 bg-(image:--gradient-band)">
+    <footer className="bg-(image:--gradient-band)">
       <div className="max-w-6xl mx-auto px-6">
         <section id="contact" aria-labelledby="contact-title" className="scroll-mt-16 pt-14 pb-10">
           <h2 id="contact-title" data-reveal className="text-3xl sm:text-4xl mb-8 max-w-[22ch]">
