@@ -8,7 +8,7 @@ const anchors = [
 
 export default function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 bg-brand-900 text-white">
+    <header className="sticky top-0 z-50 bg-brand-900/85 backdrop-blur-md text-white">
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:bg-brand-100 focus:px-4 focus:py-2 focus:text-ink-900"
