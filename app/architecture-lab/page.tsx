@@ -608,7 +608,7 @@ Sitemap: /sitemap.xml`}
             <FlowNode title="GA4 · Google Ads · Meta CAPI" detail="Server-to-server" tone="bg-brand-50" />
           </ol>
 
-          <div className="grid gap-4 mt-8 md:grid-cols-3">
+          <div className="grid gap-4 mt-8 md:grid-cols-2">
             <div className="card p-5">
               <h3 className="text-base mb-2">Custom Loader</h3>
               <p className="text-sm text-ink-700">
@@ -628,6 +628,13 @@ Sitemap: /sitemap.xml`}
               <p className="text-sm text-ink-700">
                 Vendors receive data server-to-server instead of loading their own scripts, which
                 keeps the page fast.
+              </p>
+            </div>
+            <div className="card p-5">
+              <h3 className="text-base mb-2">Control over what vendors receive</h3>
+              <p className="text-sm text-ink-700">
+                The server container decides what each vendor gets: personal data can be stripped and
+                bot hits filtered before anything leaves my server.
               </p>
             </div>
           </div>
@@ -775,7 +782,9 @@ Sitemap: /sitemap.xml`}
               <p className="text-sm text-ink-700">
                 Every visitor gets a variant, but it is only saved on the device after “Accept”, as the
                 banner promises. It reaches GA4 under Consent Mode like any other event, and Clarity
-                gets its tag and event only after “Accept”.
+                gets its tag and event only after “Accept”. The cost: a visitor who refuses gets a new
+                draw on every page, so may see both versions, which makes those visits less reliable
+                for the test.
               </p>
             </div>
           </div>
