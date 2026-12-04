@@ -709,7 +709,7 @@ Sitemap: /sitemap.xml`}
           eyebrow="09"
           title="A/B test: wording of a button"
           code={["lib/ab-test.ts", "app/page.tsx", "components/TrackingEvents.tsx", "components/ConsentBanner.tsx"]}
-          plain="Half the visitors see “Get in touch” as a light button on the home page, the other half see “Work with me” in the same dark colour as “View portfolio”, and I count who gets in touch. It’s a demonstration: there are far too few visitors for a real result. What it shows is that I can set up and run a test properly."
+          plain="On the home page, half the visitors see a button saying “Get in touch”, the other half the same button saying “Work with me”, and I count who gets in touch. It’s a demonstration: there are far too few visitors for a real result. What it shows is that I can set up and run a test properly."
           intro={
             <>
               <p className="mb-3">
@@ -725,9 +725,8 @@ Sitemap: /sitemap.xml`}
           <div className="card p-6 mb-6 bg-brand-50! border-transparent!">
             <h3 className="text-base mb-2">Hypothesis</h3>
             <p className="text-sm text-ink-700 leading-relaxed">
-              Next to the filled “View portfolio” button, an outlined “Get in touch” reads as
-              secondary. A filled button with a direct offer, “Work with me”, should bring more
-              visitors to my contact details and so more leads.
+              “Get in touch” is generic. “Work with me” names what a recruiter or client wants to
+              do, so it should bring more visitors to my contact details and so more leads.
             </p>
           </div>
 
@@ -736,8 +735,8 @@ Sitemap: /sitemap.xml`}
               <caption className="sr-only">Design of the A/B test</caption>
               <tbody>
                 {[
-                  ["Variant A (control)", "“Get in touch”, outlined button, beside “View portfolio”."],
-                  ["Variant B", "“Work with me”, filled button in the same colour as “View portfolio”."],
+                  ["Variant A (control)", "“Get in touch”, the hero’s second button."],
+                  ["Variant B", "“Work with me”: the same button, only the wording changes."],
                   ["Split", "50/50, drawn at random on arrival. Kept for later visits only if the visitor accepts cookies; otherwise it lives in memory and nothing is stored."],
                   ["Lead (primary metric)", "generate_lead: a click on my phone number, email or LinkedIn."],
                   ["Secondary metric", "cta_click: a click on the tested button."],
@@ -755,19 +754,19 @@ Sitemap: /sitemap.xml`}
           <ol className="grid gap-3 md:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr]">
             <FlowNode title="Inline script" detail="Draws A or B before the first paint" tone="bg-brand-100" />
             <Arrow />
-            <FlowNode title="Second inline script" detail="Sets the button's wording and style" tone="bg-accent-100" />
+            <FlowNode title="Second inline script" detail="Sets the button's wording" tone="bg-accent-100" />
             <Arrow />
             <FlowNode title="dataLayer → GTM" detail="Variant, impression and clicks" tone="bg-accent-50" />
             <Arrow />
             <FlowNode title="GA4 · Clarity" detail="Leads and heatmaps per variant" tone="bg-brand-50" />
           </ol>
 
-          <div className="grid gap-4 mt-8 md:grid-cols-2">
+          <div className="grid gap-4 mt-8 md:grid-cols-3">
             <div className="card p-5">
               <h3 className="text-base mb-2">Inline script</h3>
               <p className="text-sm text-ink-700">
                 One script picks the variant before anything is drawn; a second one, placed right after
-                the button, sets its wording and style while the page is still loading, so it never
+                the button, sets its wording while the page is still loading, so it never
                 flickers. No testing tool to load, no extra request.
               </p>
             </div>
@@ -775,7 +774,7 @@ Sitemap: /sitemap.xml`}
               <h3 className="text-base mb-2">SEO impact</h3>
               <p className="text-sm text-ink-700">
                 One URL and one canonical for both variants. The server HTML holds variant A; only the
-                label and style of one button change, the same way for visitors and crawlers.
+                label of one button changes, the same way for visitors and crawlers.
               </p>
             </div>
             <div className="card p-5">
@@ -786,13 +785,6 @@ Sitemap: /sitemap.xml`}
                 gets its tag and events only after “Accept”. The cost: a visitor who refuses gets a new
                 draw on every visit to the home page, so may see both versions, which makes those
                 visits less reliable for the test.
-              </p>
-            </div>
-            <div className="card p-5">
-              <h3 className="text-base mb-2">Two changes at once</h3>
-              <p className="text-sm text-ink-700">
-                Variant B changes both the wording and the style. If it wins, the test can’t say which
-                of the two made the difference; a follow-up test would change one at a time.
               </p>
             </div>
           </div>

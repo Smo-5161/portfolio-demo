@@ -175,7 +175,7 @@ export default function Home() {
                 <a href="#portfolio" className="btn btn-primary">
                   View portfolio
                 </a>
-                {/* A/B test (lib/ab-test.ts): variant B swaps the wording and style before the first paint. */}
+                {/* A/B test (lib/ab-test.ts): variant B swaps the wording before the first paint. */}
                 <a id={AB_TEST.buttonId} href="#contact" className="btn btn-secondary" suppressHydrationWarning>
                   Get in touch
                 </a>

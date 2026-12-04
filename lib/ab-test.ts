@@ -1,6 +1,6 @@
-// A/B test "CTA wording": the hero's secondary button. A = "Get in touch" (outlined), B = "Work with
-// me" (filled, like "View portfolio"). Demonstration only: the portfolio's traffic is far too low
-// for a usable result (see the Lab).
+// A/B test "CTA wording": the hero's secondary button, same style in both variants, only the wording
+// changes. A = "Get in touch", B = "Work with me". Demonstration only: the portfolio's traffic is far
+// too low for a usable result (see the Lab).
 import { CONSENT_KEY } from "./tracking";
 
 export const AB_TEST = {
@@ -39,12 +39,12 @@ window.dataLayer.push({ab_variant:f?p+'_forced':p});
 
 /**
  * Runs inline right after the button, while the page is still being parsed (before the first
- * paint): variant B gets its wording and filled style. The server HTML holds variant A; the
- * button has suppressHydrationWarning so React keeps what this script set.
+ * paint): variant B gets its wording. The server HTML holds variant A; the button has
+ * suppressHydrationWarning so React keeps what this script set.
  */
 export const ctaScript = `(function(){
 var a=document.getElementById('${AB_TEST.buttonId}');
-if(a&&document.documentElement.getAttribute('data-cta-variant')==='B'){a.textContent='Work with me';a.className='btn btn-primary';}
+if(a&&document.documentElement.getAttribute('data-cta-variant')==='B'){a.textContent='Work with me';}
 })();`;
 
 /** Called by the cookie banner: keep the variant for later visits on "Accept", forget it on "Refuse". */
