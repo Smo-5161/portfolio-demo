@@ -319,19 +319,19 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Skills: centred heading, then the three blocks side by side on desktop. */}
-        <div className="max-w-6xl mx-auto px-6 pt-24 pb-8">
-          <div className="mx-auto mb-12 max-w-3xl text-center">
+        {/* Skills: heading on the left, vertically centred next to the three stacked blocks (desktop). */}
+        <div className="max-w-6xl mx-auto px-6 pt-24 pb-8 grid gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16 lg:items-center">
+          <div>
             <p className="eyebrow mb-3">Expertise</p>
             <h2 id="skills-title" className="text-4xl sm:text-5xl">
               Three things I can do for a team, each with proof on this site.
             </h2>
           </div>
-          <ol className="grid gap-6 lg:grid-cols-3">
+          <ol className="grid gap-6">
             {skills.map((s) => (
-              <li key={s.id} id={s.id} className="reveal card flex flex-col p-6 sm:p-7">
+              <li key={s.id} id={s.id} className="reveal card p-6 sm:p-8">
                 <p className="text-sm font-bold text-ink-500">{s.label}</p>
-                <h3 className="mt-2 text-2xl">{s.title}</h3>
+                <h3 className="mt-2 text-2xl sm:text-3xl">{s.title}</h3>
                 <p className="mt-3 text-ink-700 leading-relaxed">{s.text}</p>
                 <div className="mt-5 rounded-2xl bg-(image:--gradient-band) p-4 sm:p-5">
                   <p className="text-xs font-bold uppercase tracking-wide text-ink-700">{s.proof.title}</p>
@@ -343,7 +343,7 @@ export default function Home() {
                     ))}
                   </ul>
                 </div>
-                <a href={s.link.href} className="link mt-auto pt-4 inline-block text-sm font-bold">
+                <a href={s.link.href} className="link mt-4 inline-block text-sm font-bold">
                   {s.link.label} →
                 </a>
               </li>
