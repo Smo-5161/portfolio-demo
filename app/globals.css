@@ -146,15 +146,9 @@
     color: var(--color-brand-700);
   }
 
-  /* Gradient band: the inset page header used on every page. */
+  /* Gradient band: the full-width page header used on every page. */
   .hero-gradient {
     background: var(--gradient-band);
-    margin: 0.5rem max(0.5rem, calc((100% - 86rem) / 2)) 0;
-  }
-  @media (min-width: 640px) {
-    .hero-gradient {
-      margin-inline: max(1rem, calc((100% - 86rem) / 2));
-    }
   }
 
   /* Home: CV in front, a recommendation letter peeking out behind; they spread on hover
