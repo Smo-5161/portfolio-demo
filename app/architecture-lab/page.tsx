@@ -823,8 +823,9 @@ Sitemap: /sitemap.xml`}
             <p className="text-sm text-ink-700 leading-relaxed mb-3">
               In GA4, an exploration compares visitors who got each variant (their{" "}
               <code>experience_impression</code>) and their <code>generate_lead</code> events; a
-              significance test (two-proportion z-test) says whether the gap is real. That needs{" "}
-              <code>exp_variant_string</code> registered as a custom dimension, the next step. In
+              significance test (two-proportion z-test) says whether the gap is real. For that,{" "}
+              <code>exp_variant_string</code> is registered in GA4 as a custom dimension (“AB test
+              variant”). In
               Clarity, recordings and heatmaps are filtered by the same tag. Visits opened with a forced
               variant are flagged <code>_forced</code> and excluded.
             </p>
