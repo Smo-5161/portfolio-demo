@@ -218,18 +218,15 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Skills: while scrolling, each card slides up over the previous one (sticky stack, CSS
-            only: every card stays in the HTML and in the reading order). The heading stays in view
-            beside them on desktop. */}
-        <div className="max-w-6xl mx-auto px-6 pt-24 pb-8 grid gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16">
-          <div className="lg:sticky lg:top-[30vh] lg:self-start">
-            <h2 id="skills-title" data-reveal className="text-4xl sm:text-5xl">
-              Three skills, each proven on this site.
-            </h2>
-          </div>
-          <ol className="skill-stack">
-            {skills.map((s, i) => (
-              <li key={s.id} id={s.id} style={order(i)} className="card p-6 sm:p-8">
+        {/* Skills: heading on the left, vertically centred next to the three blocks (desktop). Each
+            block rises into place with the scroll (scroll-rise in globals.css). */}
+        <div className="max-w-6xl mx-auto px-6 pt-24 pb-8 grid gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16 lg:items-center">
+          <h2 id="skills-title" data-reveal className="text-4xl sm:text-5xl">
+            Three skills, each proven on this site.
+          </h2>
+          <ol className="grid gap-6">
+            {skills.map((s) => (
+              <li key={s.id} id={s.id} className="scroll-rise card p-6 sm:p-8">
                 <p className="text-sm font-bold text-ink-500">{s.label}</p>
                 <h3 className="mt-1.5 text-2xl sm:text-3xl">{s.title}</h3>
                 <p className="mt-2.5 text-ink-700 leading-relaxed">{s.text}</p>
