@@ -8,7 +8,7 @@ import type { SlideText } from "@/lib/types";
 export default function SlideTranscript({ id, slides }: { id: string; slides: SlideText[] }) {
   return (
     <details className="group mt-6 rounded-2xl border border-stroke bg-white">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 font-semibold text-ink-900 [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 font-bold text-ink-900 [&::-webkit-details-marker]:hidden">
         <span>Read the slides as text ({slides.length} slides)</span>
         <span aria-hidden="true" className="transition-transform group-open:rotate-45 text-xl leading-none">
           +
@@ -41,7 +41,7 @@ export default function SlideTranscript({ id, slides }: { id: string; slides: Sl
                   <thead>
                     <tr>
                       {s.table.head.map((h) => (
-                        <th key={h} scope="col" className="border-b border-stroke bg-brand-50 p-2 font-semibold">
+                        <th key={h} scope="col" className="border-b border-stroke bg-brand-50 p-2 font-bold">
                           {h}
                         </th>
                       ))}
@@ -52,7 +52,7 @@ export default function SlideTranscript({ id, slides }: { id: string; slides: Sl
                       <tr key={r[0]} className="align-top">
                         {r.map((c, j) =>
                           j === 0 ? (
-                            <th key={j} scope="row" className="border-b border-stroke p-2 font-semibold">
+                            <th key={j} scope="row" className="border-b border-stroke p-2 font-bold">
                               {c}
                             </th>
                           ) : (

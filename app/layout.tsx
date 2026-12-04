@@ -1,8 +1,7 @@
-// Root layout: metadata defaults, fonts, consent defaults, A/B test script, tracking (production only), header, contact block, footer and consent banner.
+// Root layout: metadata defaults, consent defaults, A/B test script, tracking (production only), header, contact block, footer and consent banner.
 import TrackingEvents from "@/components/TrackingEvents";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Google_Sans_Flex } from "next/font/google";
 import Analytics, { consentDefaults } from "@/components/Analytics";
 import ConsentBanner from "@/components/ConsentBanner";
 import SiteHeader from "@/components/SiteHeader";
@@ -15,15 +14,6 @@ import { SITE_URL, contact, routeInfo, routes } from "@/lib/site";
 import "./globals.css";
 
 const home = routeInfo("/");
-
-// Font served from this site (no third-party stylesheet), with a size-adjusted fallback
-// so the swap causes no layout shift.
-const brandFont = Google_Sans_Flex({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-brand",
-  adjustFontFallback: true,
-});
 
 // Site-wide defaults. Each page overrides title, description and canonical via lib/seo.ts.
 export const metadata: Metadata = {
@@ -49,7 +39,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#f6f4f1",
 };
 
 // Tracking only on the production deployment: preview URLs and local dev stay out of GA4 and Clarity.
@@ -59,7 +49,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`scroll-smooth ${brandFont.variable}`} suppressHydrationWarning>
+    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
       <Script id="consent-defaults" strategy="beforeInteractive">
         {consentDefaults}
       </Script>

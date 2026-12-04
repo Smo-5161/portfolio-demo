@@ -15,7 +15,7 @@ export default function LettersPage() {
     <main>
       <JsonLd data={breadcrumbJsonLd("/recommendation-letters", "Recommendation letters")} />
 
-      <div className="hero-gradient border-b border-stroke">
+      <div className="hero-gradient">
         <div className="max-w-4xl mx-auto px-6 py-14">
           <nav aria-label="Breadcrumb" className="text-sm text-ink-500 mb-4">
             <Link href="/" className="link">
@@ -23,14 +23,14 @@ export default function LettersPage() {
             </Link>{" "}
             <span aria-hidden="true">›</span> Recommendation letters
           </nav>
-          <h1 className="text-4xl mb-4">Recommendation letters</h1>
+          <h1 className="text-4xl sm:text-6xl mb-4">Recommendation letters</h1>
           <p className="text-ink-700 max-w-2xl">
             The full text of the {letters.length} letters I received from employers and professors. The
             signed versions, with each author&apos;s contact details for verification, are in the{" "}
             <a href={LETTERS_PDF} className="link" target="_blank" rel="noopener">
               PDF
             </a>
-            . The letters from Ekaterina Salnikova and Elena Bocchi were written for potential Master&apos;s applications: this portfolio
+            . The letters from Steven Brieger, Ekaterina Salnikova and Elena Bocchi were written for potential Master&apos;s applications: this portfolio
             serves both employers and Master&apos;s admissions.
           </p>
           <p className="text-sm text-ink-500 mt-3">
@@ -72,7 +72,7 @@ export default function LettersPage() {
                 </div>
               ))}
               <p className="text-ink-900">
-                <strong className="font-medium">{l.author}</strong>
+                <strong className="font-bold">{l.author}</strong>
                 <br />
                 {l.role}, {l.org}
               </p>

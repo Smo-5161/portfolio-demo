@@ -164,7 +164,7 @@ function Section({
 function FlowNode({ title, detail, tone }: { title: string; detail?: string; tone: string }) {
   return (
     <li className={`rounded-2xl px-4 py-3 ${tone}`}>
-      <span className="block font-medium">{title}</span>
+      <span className="block font-bold">{title}</span>
       {detail && <span className="block text-xs text-ink-700 mt-0.5">{detail}</span>}
     </li>
   );
@@ -191,13 +191,13 @@ export default function ArchitectureLabPage() {
     <main>
       <JsonLd data={breadcrumbJsonLd("/architecture-lab", "Architecture & SEO/GEO/CRO Lab")} />
       <JsonLd data={labArticleJsonLd} />
-      <div className="hero-gradient border-b border-stroke">
+      <div className="hero-gradient">
         <div className="max-w-6xl mx-auto px-6 py-14">
           <nav aria-label="Breadcrumb" className="text-sm text-ink-500 mb-4">
             <a href="/" className="link">Home</a> <span aria-hidden="true">›</span> Lab
           </nav>
           <p className="eyebrow mb-2">Proof of work</p>
-          <h1 className="text-4xl mb-4">Architecture &amp; SEO/GEO/CRO Lab</h1>
+          <h1 className="text-4xl sm:text-6xl mb-4">Architecture &amp; SEO/GEO/CRO Lab</h1>
           <p className="text-lg text-ink-700 max-w-3xl mb-8">
             How this site is built to be found by Google, understood and quoted by AI engines,
             and measured end to end. Every number below is read from the site&apos;s own
@@ -208,14 +208,14 @@ export default function ArchitectureLabPage() {
             · Dates and statuses across the site are reviewed regularly and written as “as of”, so they stay accurate.
           </p>
           <p className="text-sm text-ink-700 max-w-3xl mb-8 -mt-4 rounded-2xl bg-white/70 border border-stroke px-4 py-3">
-            <strong className="font-medium">No tech background?</strong> Each section below is a card
+            <strong className="font-bold">No tech background?</strong> Each section below is a card
             with a short{" "}
             <span className="rounded-full bg-brand-50 px-2 py-0.5">In plain words</span>{" "}
             explanation. Click a card to open the technical details.
           </p>
           <div className="mb-8 max-w-3xl rounded-2xl border border-stroke bg-white/80 p-5">
             <p className="text-sm text-ink-700 mb-4">
-              <strong className="font-medium text-ink-900">Built with AI, directed by me.</strong> This
+              <strong className="font-bold text-ink-900">Built with AI, directed by me.</strong> This
               site was vibe-coded: Claude wrote the code as a coding partner. What I brought is the part
               that makes it work for search and AI engines: the site architecture, the semantic markup
               and heading structure, robots.txt and the AI crawler policy, structured data, llms.txt,
@@ -223,24 +223,24 @@ export default function ArchitectureLabPage() {
               written brief and a set of project rules the assistant had to follow.
             </p>
             <p className="text-sm text-ink-700 mb-4">
-              <strong className="font-medium text-ink-900">Vibe-coded, but organised.</strong> I watch how
+              <strong className="font-bold text-ink-900">Vibe-coded, but organised.</strong> I watch how
               the files are laid out: one folder per role (pages, components, data, shared logic), the
               project content in data files rather than buried in the code, and a comment at the top of
               each file saying what it does. Anyone, me included, can open the code later and read or change one small piece
               without having to understand everything.
             </p>
             <p className="text-sm text-ink-700 mb-4">
-              <strong className="font-medium text-ink-900">Why this site stays small on purpose.</strong>{" "}
+              <strong className="font-bold text-ink-900">Why this site stays small on purpose.</strong>{" "}
               The site is declared in Google Search Console and Bing Webmaster Tools, and Google indexed
               its home page the day after. But it is a skills showcase, not a traffic project: most
               visitors arrive from my CV and LinkedIn. That explains two deliberate choices.{" "}
-              <strong className="font-medium text-ink-900">No custom domain:</strong> I know a domain of
+              <strong className="font-bold text-ink-900">No custom domain:</strong> I know a domain of
               my own builds trust, makes the site easier to remember and keeps backlinks portable, but for
               a student showcase whose visitors mostly come from my CV and LinkedIn, the yearly cost
               isn&apos;t worth it yet. The site is ready for the switch: one environment variable changes
               every canonical URL, sitemap entry and structured-data link, and the old address would
               redirect to the new one.{" "}
-              <strong className="font-medium text-ink-900">No live server-side tracking:</strong> running a
+              <strong className="font-bold text-ink-900">No live server-side tracking:</strong> running a
               server container for a handful of visits would only burn resources for no useful data. Both
               are designed and documented, not deployed.
             </p>
@@ -259,7 +259,7 @@ export default function ArchitectureLabPage() {
           <ul className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             {stats.map((s, i) => (
               <li key={s.label} className={`rounded-2xl p-4 ${tones[i % tones.length]}`}>
-                <span className="block text-3xl font-medium">{s.value}</span>
+                <span className="block text-3xl font-bold">{s.value}</span>
                 <span className="block text-sm text-ink-700">{s.label}</span>
               </li>
             ))}
@@ -267,7 +267,7 @@ export default function ArchitectureLabPage() {
         </div>
       </div>
 
-      <nav aria-label="Report sections" className="sticky top-14 z-40 bg-white/80 backdrop-blur-md border-b border-stroke">
+      <nav aria-label="Report sections" className="sticky top-16 z-40 bg-surface/85 backdrop-blur-md border-b border-stroke">
         <ul className="max-w-6xl mx-auto px-6 py-2 flex gap-1 overflow-x-auto text-sm whitespace-nowrap">
           {toc.map((t) => (
             <li key={t.id}>
@@ -302,7 +302,7 @@ export default function ArchitectureLabPage() {
                   <a href={r.path} className="font-mono text-sm link">
                     {r.path}
                   </a>
-                  <span className="block font-medium mt-1">{r.label}</span>
+                  <span className="block font-bold mt-1">{r.label}</span>
                   <span className="block text-xs text-ink-700 mt-1">{pageDetails[r.path]?.content}</span>
                   <span className="block text-xs text-ink-500 mt-2">{pageDetails[r.path]?.rendering}</span>
                 </li>
@@ -393,7 +393,7 @@ export default function ArchitectureLabPage() {
             {jsonLdBlocks.map((b, i) => (
               <li key={b.type} className="card overflow-hidden">
                 <div className={`flex flex-wrap items-baseline justify-between gap-2 px-6 py-4 ${tones[i % tones.length]}`}>
-                  <span className="font-medium">{b.type}</span>
+                  <span className="font-bold">{b.type}</span>
                   <span className="text-sm text-ink-700">{b.where}</span>
                 </div>
                 <p className="px-6 pt-4 text-sm text-ink-700">{b.why}</p>
@@ -432,7 +432,7 @@ export default function ArchitectureLabPage() {
             {aiBotCategories.map((c, i) => (
               <li key={c.id} className="card overflow-hidden">
                 <div className={`px-5 py-3 ${tones[i % tones.length]}`}>
-                  <span className="font-medium">{c.label}</span>
+                  <span className="font-bold">{c.label}</span>
                   <span className="block text-sm text-ink-700">{c.what}</span>
                 </div>
                 <ul className="flex flex-wrap gap-2 px-5 pt-4">
@@ -443,7 +443,7 @@ export default function ArchitectureLabPage() {
                   ))}
                 </ul>
                 <p className="px-5 py-4 text-sm text-ink-700">
-                  <span className="font-medium text-ink-900">Decision: </span>
+                  <span className="font-bold text-ink-900">Decision: </span>
                   {c.decision}
                 </p>
               </li>
@@ -476,7 +476,7 @@ Sitemap: /sitemap.xml`}
               <ol className="space-y-3">
                 <li className="rounded-2xl bg-brand-100 p-4">
                   <span className="block text-xs text-ink-500 mb-1">① Question, phrased naturally</span>
-                  <span className="font-medium">{sample.question}</span>
+                  <span className="font-bold">{sample.question}</span>
                 </li>
                 <li className="rounded-2xl bg-accent-100 p-4">
                   <span className="block text-xs text-ink-500 mb-1">② Direct answer + figure in the first sentence</span>
@@ -519,11 +519,11 @@ Sitemap: /sitemap.xml`}
             <Arrow />
             <li className="grid gap-3">
               <span className="rounded-2xl px-4 py-3 bg-accent-50">
-                <span className="block font-medium">Google Analytics 4</span>
+                <span className="block font-bold">Google Analytics 4</span>
                 <span className="block text-xs text-ink-700 mt-0.5">Property {GA4_ID} · {trackingEvents.filter((e) => e.type === "conversion").length} conversion, {trackingEvents.filter((e) => e.type === "key_event").length} key events</span>
               </span>
               <span className="rounded-2xl px-4 py-3 bg-brand-50">
-                <span className="block font-medium">Microsoft Clarity</span>
+                <span className="block font-bold">Microsoft Clarity</span>
                 <span className="block text-xs text-ink-700 mt-0.5">Project {CLARITY_ID} · loads only after consent</span>
               </span>
             </li>
@@ -539,7 +539,7 @@ Sitemap: /sitemap.xml`}
             Google Ads as a conversion.
           </p>
           <div className="mb-4 max-w-3xl rounded-2xl bg-accent-50 p-4 text-sm text-ink-700">
-            <p className="font-medium text-ink-900">What testing caught</p>
+            <p className="font-bold text-ink-900">What testing caught</p>
             <p className="mt-1">
               The first real-time test showed every hit still flagged as &ldquo;consent denied&rdquo; after clicking
               Accept. Cause: the banner pushed the consent update as a plain array, which gtag.js ignores (it only
@@ -552,12 +552,12 @@ Sitemap: /sitemap.xml`}
             <table className="w-full text-sm">
               <thead className="bg-surface text-left text-ink-500">
                 <tr>
-                  <th className="p-3 font-medium">Event</th>
-                  <th className="p-3 font-medium">Trigger</th>
-                  <th className="p-3 font-medium">Parameters</th>
-                  <th className="p-3 font-medium">Type</th>
-                  <th className="p-3 font-medium">Sent to</th>
-                  <th className="p-3 font-medium">Status</th>
+                  <th className="p-3 font-bold">Event</th>
+                  <th className="p-3 font-bold">Trigger</th>
+                  <th className="p-3 font-bold">Parameters</th>
+                  <th className="p-3 font-bold">Type</th>
+                  <th className="p-3 font-bold">Sent to</th>
+                  <th className="p-3 font-bold">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -736,7 +736,7 @@ Sitemap: /sitemap.xml`}
                   ["Result", "Lead rate per variant: generate_lead events ÷ visitors who saw the variant."],
                 ].map(([k, v]) => (
                   <tr key={k} className="border-t border-stroke first:border-t-0 align-top">
-                    <th scope="row" className="p-3 text-left font-medium w-48">{k}</th>
+                    <th scope="row" className="p-3 text-left font-bold w-48">{k}</th>
                     <td className="p-3 text-ink-700">{v}</td>
                   </tr>
                 ))}
@@ -851,10 +851,10 @@ Sitemap: /sitemap.xml`}
             <table className="w-full text-sm">
               <thead className="bg-surface text-left text-ink-500">
                 <tr>
-                  <th className="p-3 font-medium">Parameter</th>
-                  <th className="p-3 font-medium">Indexable?</th>
-                  <th className="p-3 font-medium">Canonical</th>
-                  <th className="p-3 font-medium">Why</th>
+                  <th className="p-3 font-bold">Parameter</th>
+                  <th className="p-3 font-bold">Indexable?</th>
+                  <th className="p-3 font-bold">Canonical</th>
+                  <th className="p-3 font-bold">Why</th>
                 </tr>
               </thead>
               <tbody>

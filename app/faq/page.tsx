@@ -20,7 +20,7 @@ export default function FaqPage() {
       <JsonLd data={faqJsonLd} />
       <JsonLd data={breadcrumbJsonLd("/faq", "FAQ")} />
 
-      <div className="hero-gradient border-b border-stroke">
+      <div className="hero-gradient">
         <div className="max-w-4xl mx-auto px-6 py-14">
           <nav aria-label="Breadcrumb" className="text-sm text-ink-500 mb-4">
             <Link href="/" className="link">
@@ -28,7 +28,7 @@ export default function FaqPage() {
             </Link>{" "}
             <span aria-hidden="true">›</span> FAQ
           </nav>
-          <h1 className="text-4xl mb-4">Frequently asked questions</h1>
+          <h1 className="text-4xl sm:text-6xl mb-4">Frequently asked questions</h1>
           <p className="text-ink-700 max-w-2xl">
             Who I am and what I build, then short answers on SEO, GEO, conversion, UX and internal
             tools, each with a sourced figure in the first sentence.{" "}

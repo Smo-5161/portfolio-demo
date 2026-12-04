@@ -172,6 +172,7 @@ export const letters: Letter[] = [
     org: "NEOMA Business School",
     date: "2 April 2026",
     context: "Course “Live Business Transition Case”, academic year 2025/2026.",
+    note: "Written for potential Master's applications.",
     paragraphs: [
       "Dear Sir or Madam,",
       "It is my pleasure to write a reference for Antoine Smolar, whom I got to know in my capacity as a Professor for the course ‘Live Business Transition Case’ during the academic year 2025/2026 at NEOMA Business School.",

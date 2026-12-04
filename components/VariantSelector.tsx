@@ -149,10 +149,10 @@ export default function VariantSelector() {
           {p.name}
         </h2>
         <p className="text-sm text-ink-500 mb-1">{p.description}</p>
-        <p className="text-xl font-medium mb-6">{p.price} €</p>
+        <p className="text-xl font-bold mb-6">{p.price} €</p>
 
         <fieldset className="mb-6">
-          <legend className="text-sm font-medium mb-2">
+          <legend className="text-sm font-bold mb-2">
             Colour: <span className="font-normal text-ink-700">{colorObj.name}</span>
           </legend>
           <div className="flex flex-wrap gap-3">
@@ -178,7 +178,7 @@ export default function VariantSelector() {
         </fieldset>
 
         <fieldset className="mb-6">
-          <legend className="text-sm font-medium mb-2">
+          <legend className="text-sm font-bold mb-2">
             Size: <span className="font-normal text-ink-700">{size ?? "choose a size"}</span>
           </legend>
           <div className="flex flex-wrap gap-2">
@@ -240,7 +240,7 @@ export default function VariantSelector() {
         </p>
 
         <details className="card overflow-hidden">
-          <summary className="cursor-pointer px-4 py-3 text-sm font-medium">
+          <summary className="cursor-pointer px-4 py-3 text-sm font-bold">
             ProductGroup JSON-LD for this colour (shown, not injected)
           </summary>
           <pre className="max-h-72 overflow-auto border-t border-stroke bg-surface p-4 text-xs font-mono">
@@ -249,7 +249,7 @@ export default function VariantSelector() {
         </details>
 
         <div className="card">
-          <p className="px-4 pt-3 text-sm font-medium">GA4 e-commerce events (dataLayer)</p>
+          <p className="px-4 pt-3 text-sm font-bold">GA4 e-commerce events (dataLayer)</p>
           <ol className="p-4 space-y-2">
             {events.map((e, i) => (
               <li key={i} className="rounded-xl bg-accent-50 p-3 text-xs font-mono break-all">

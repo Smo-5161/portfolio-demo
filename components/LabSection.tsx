@@ -54,7 +54,7 @@ export default function LabSection({ id, eyebrow, title, plain, cta, code, child
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="card scroll-mt-28 overflow-hidden"
+      className="card scroll-mt-32 overflow-hidden"
       data-ready={ready ? "" : undefined}
     >
       <div onClick={toggle} className="cursor-pointer p-6 sm:p-8 transition-colors hover:bg-surface">
@@ -88,7 +88,7 @@ export default function LabSection({ id, eyebrow, title, plain, cta, code, child
 
         {plain && (
           <div className="mt-5 max-w-3xl rounded-2xl bg-brand-50 p-5">
-            <p className="mb-1 flex items-center gap-2 text-sm font-medium">
+            <p className="mb-1 flex items-center gap-2 text-sm font-bold">
               <span aria-hidden="true" className="grid h-6 w-6 place-items-center rounded-full bg-white text-xs">
                 i
               </span>
@@ -126,7 +126,7 @@ export default function LabSection({ id, eyebrow, title, plain, cta, code, child
           </p>
         )}
 
-        <p className="mt-4 text-sm font-medium text-ink-700">
+        <p className="mt-4 text-sm font-bold text-ink-700">
           {open ? "Hide the technical details ↑" : "Show the technical details ↓"}
         </p>
       </div>

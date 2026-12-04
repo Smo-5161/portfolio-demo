@@ -1,12 +1,14 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
-   Design system — two-colour identity: deep teal (brand) + apricot (accent),
-   on cool neutrals. Every text/background pair meets WCAG AA (≥ 4.5:1).
+   Design system — deep teal (brand) + apricot (accent) on warm mist neutrals.
+   Bold, tight system type, large radii and soft gradient bands.
+   Every text/background pair meets WCAG AA (≥ 4.5:1), gradients included.
 ------------------------------------------------------------------- */
 @theme {
-  --font-sans: var(--font-brand), Roboto, system-ui, -apple-system, Arial, sans-serif;
-  --font-mono: "Google Sans Code", "Roboto Mono", Consolas, monospace;
+  /* System fonts: nothing to download, no layout shift. */
+  --font-sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
 
   /* Ink (cool neutrals, tinted toward the brand teal) */
   --color-ink-900: #1b2427; /* main text */
@@ -27,12 +29,14 @@
   --color-accent-50: #fcefe3;
 
   /* Surfaces */
-  --color-surface: #f7f9f8;
-  --color-stroke: #d5dfdd;
+  --color-surface: #f6f4f1; /* page background (warm mist) */
+  --color-stroke: #e1ddd6;
 
-  --radius-card: 20px;
-  --shadow-elev-1: 0 1px 2px rgb(13 58 64 / 0.15), 0 1px 3px 1px rgb(13 58 64 / 0.08);
-  --shadow-elev-2: 0 1px 2px rgb(13 58 64 / 0.2), 0 2px 6px 2px rgb(13 58 64 / 0.12);
+  --radius-card: 22px;
+  --shadow-elev-1: 0 1px 2px rgb(27 36 39 / 0.06), 0 8px 24px -12px rgb(27 36 39 / 0.25);
+  --shadow-elev-2: 0 1px 2px rgb(27 36 39 / 0.06), 0 24px 56px -20px rgb(27 36 39 / 0.3);
+  --gradient-band: linear-gradient(168deg, #cfe5e2 0%, #e1ebe9 34%, #efe6dc 66%, #f6d4bf 100%);
+  --ease-out-soft: cubic-bezier(0.2, 0.65, 0.25, 1);
 }
 
 @layer base {
@@ -42,48 +46,52 @@
     -webkit-font-smoothing: antialiased;
   }
   h1, h2, h3, h4 {
-    font-weight: 500;
-    letter-spacing: -0.01em;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
   h1 {
-    letter-spacing: -0.025em;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+  }
+  h2 {
+    letter-spacing: -0.03em;
   }
   a {
     color: inherit;
   }
   :focus-visible {
-    outline: 2px solid var(--color-brand-700);
+    outline: 3px solid var(--color-brand-700);
     outline-offset: 2px;
     border-radius: 8px;
   }
 }
 
 @layer components {
-  /* Material card: white, generous radius, flat until hovered */
+  /* Card: white, large radius, flat until hovered */
   .card {
     background: #fff;
     border: 1px solid var(--color-stroke);
     border-radius: var(--radius-card);
   }
   .card-interactive {
-    transition: box-shadow 200ms ease, border-color 200ms ease;
+    transition: box-shadow 300ms var(--ease-out-soft), transform 300ms var(--ease-out-soft);
   }
   .card-interactive:hover {
     box-shadow: var(--shadow-elev-2);
-    border-color: transparent;
+    transform: translateY(-3px);
   }
 
-  /* Pill buttons */
+  /* Buttons: 44px touch target */
   .btn {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    height: 2.5rem;
-    padding: 0 1.5rem;
-    border-radius: 999px;
-    font-weight: 500;
-    font-size: 0.875rem;
-    letter-spacing: 0.01em;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.9375rem;
     transition: background-color 200ms ease, box-shadow 200ms ease;
   }
   .btn-primary {
@@ -104,15 +112,15 @@
     border-color: var(--color-brand-100);
   }
 
-  /* Material assist chip */
+  /* Chip */
   .chip {
     display: inline-flex;
     align-items: center;
     height: 1.75rem;
     padding: 0 0.75rem;
-    border-radius: 8px;
+    border-radius: 999px;
     font-size: 0.75rem;
-    font-weight: 500;
+    font-weight: 700;
     background: #fff;
     border: 1px solid var(--color-stroke);
     color: var(--color-ink-700);
@@ -136,19 +144,92 @@
 
   /* Section eyebrow */
   .eyebrow {
-    font-size: 0.875rem;
-    font-weight: 500;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     color: var(--color-brand-700);
   }
 
-  /* Hero: soft teal and apricot glow */
+  /* Gradient band: the rounded, inset page header used on every page. */
   .hero-gradient {
-    background:
-      radial-gradient(45% 75% at 5% 5%, var(--color-brand-100) 0%, transparent 75%),
-      radial-gradient(40% 70% at 95% 10%, var(--color-accent-100) 0%, transparent 75%),
-      radial-gradient(40% 65% at 75% 100%, var(--color-accent-50) 0%, transparent 75%),
-      radial-gradient(40% 70% at 25% 100%, var(--color-brand-50) 0%, transparent 75%),
-      #fff;
+    background: var(--gradient-band);
+    border-radius: 28px;
+    margin: 0.5rem max(0.5rem, calc((100% - 86rem) / 2)) 0;
+  }
+  @media (min-width: 640px) {
+    .hero-gradient {
+      margin-inline: max(1rem, calc((100% - 86rem) / 2));
+    }
+  }
+
+  /* Home: CV in front, a recommendation letter peeking out behind; they spread on hover
+     or keyboard focus. Both are plain links, always visible (nothing appears on hover). */
+  .doc-stack {
+    position: relative;
+    width: 100%;
+    max-width: 30rem;
+    aspect-ratio: 30 / 31;
+    margin-inline: auto;
+  }
+  .doc {
+    position: absolute;
+    top: 4%;
+    width: 64%;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: var(--shadow-elev-2);
+    transition: transform 550ms var(--ease-out-soft);
+  }
+  .doc-cv {
+    left: 8%;
+    transform: rotate(-2deg);
+  }
+  .doc-letter {
+    left: 26%;
+    transform: rotate(5deg) translate(6%, 2%);
+  }
+  .doc-stack:hover .doc-cv,
+  .doc-stack:focus-within .doc-cv {
+    transform: rotate(-6deg) translate(-12%, 0);
+  }
+  .doc-stack:hover .doc-letter,
+  .doc-stack:focus-within .doc-letter {
+    transform: rotate(7deg) translate(20%, 4%);
+  }
+  .doc:hover,
+  .doc:focus-visible {
+    z-index: 2;
+  }
+
+  /* Scroll reveal, CSS only (no JS, so content is never left invisible): elements fade
+     and rise as they enter the viewport, in browsers that support scroll timelines. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal {
+        animation: reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+    }
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .doc,
+  .card-interactive {
+    transition: none;
   }
 }
 
@@ -169,21 +250,15 @@ body > header {
 }
 html[data-contact-position="top"] #contact {
   order: -1;
-  border-top: 0;
-  border-bottom: 1px solid var(--color-stroke);
+  padding-top: 0.5rem;
+  padding-bottom: 0;
 }
 html[data-contact-position="top"] #contact > div {
-  padding-top: 1.5rem;
-  padding-bottom: 1.5rem;
-}
-html[data-contact-position="top"] .site-footer {
-  border-top: 1px solid var(--color-stroke);
-}
-html[data-contact-position="top"] .site-footer > div {
-  padding-top: 2rem;
+  padding-top: 1.25rem;
+  padding-bottom: 1.25rem;
 }
 /* Compact look at the top, so the hero stays in view on mobile. */
-html[data-contact-position="top"] #contact h2 {
+html[data-contact-position="top"] #contact .contact-title {
   font-size: 1.125rem;
   margin-bottom: 0.75rem;
 }
@@ -192,17 +267,4 @@ html[data-contact-position="top"] #contact ul {
 }
 html[data-contact-position="top"] #contact li a {
   padding: 0.5rem 0.875rem;
-}
-@media (max-width: 639px) {
-  html[data-contact-position="top"] #contact > div {
-    padding-top: 1rem;
-    padding-bottom: 1rem;
-  }
-  html[data-contact-position="top"] #contact li a span:first-child {
-    display: inline;
-    margin-right: 0.5rem;
-  }
-  html[data-contact-position="top"] #contact li a span:last-child {
-    display: inline;
-  }
 }

@@ -13,7 +13,7 @@ function Entries({ items }: { items: typeof resume.experience }) {
       {items.map((e) => (
         <article key={e.org + e.title}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-            <h3 className="text-base font-semibold">
+            <h3 className="text-base font-bold">
               {e.title} · {e.org}
             </h3>
             <p className="text-sm text-ink-500">{e.period}</p>
@@ -35,7 +35,7 @@ function Pairs({ items }: { items: [string, string][] }) {
     <ul className="space-y-1.5 text-ink-700">
       {items.map(([k, v]) => (
         <li key={k}>
-          <strong className="font-medium text-ink-900">{k}:</strong> {v}
+          <strong className="font-bold text-ink-900">{k}:</strong> {v}
         </li>
       ))}
     </ul>
@@ -48,7 +48,7 @@ export default function ResumePage() {
     <main>
       <JsonLd data={breadcrumbJsonLd("/resume", "CV")} />
 
-      <div className="hero-gradient border-b border-stroke">
+      <div className="hero-gradient">
         <div className="max-w-4xl mx-auto px-6 py-14">
           <nav aria-label="Breadcrumb" className="text-sm text-ink-500 mb-4">
             <Link href="/" className="link">
@@ -56,7 +56,7 @@ export default function ResumePage() {
             </Link>{" "}
             <span aria-hidden="true">›</span> CV
           </nav>
-          <h1 className="text-4xl mb-2">{contact.name}</h1>
+          <h1 className="text-4xl sm:text-6xl mb-2">{contact.name}</h1>
           <p className="text-xl text-ink-900">{resume.headline}</p>
           <p className="text-ink-700 mt-1">{resume.subline}</p>
           <p className="text-sm text-ink-700 mt-4">

@@ -32,7 +32,7 @@ export default function ProjectCard({ project: p }: { project: Project }) {
             {p.description && <p className="mt-3 max-w-3xl text-ink-700 leading-relaxed">{p.description}</p>}
             {p.stack && (
               <p className="mt-3 text-sm text-ink-700">
-                <span className="font-semibold">Stack:</span> {p.stack.join(" · ")}
+                <span className="font-bold">Stack:</span> {p.stack.join(" · ")}
               </p>
             )}
           </div>
@@ -58,7 +58,7 @@ export default function ProjectCard({ project: p }: { project: Project }) {
         (read by Google and LLMs, found by Ctrl+F) and one click opens it. No CSS hiding, no cloaking.
       */}
       <details className="group/details" data-track="project-details">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-4 sm:px-8 font-semibold text-brand-700 hover:bg-brand-50 [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-4 sm:px-8 font-bold text-brand-700 hover:bg-brand-50 [&::-webkit-details-marker]:hidden">
           <span>
             <span className="group-open/details:hidden">Show project details</span>
             <span className="hidden group-open/details:inline">Hide project details</span>
@@ -174,7 +174,7 @@ export default function ProjectCard({ project: p }: { project: Project }) {
               <ul className="grid gap-4 sm:grid-cols-2">
                 {p.seoScores.map((s) => (
                   <li key={s.label} className="card p-4">
-                    <p className="font-semibold">{s.label}</p>
+                    <p className="font-bold">{s.label}</p>
                     {(s.before || s.after) && (
                       <p className="text-sm text-ink-700">
                         {s.before && <>Before: {s.before} </>}

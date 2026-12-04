@@ -5,8 +5,8 @@ import CookieSettingsButton from "./CookieSettingsButton";
 
 export default function SiteFooter() {
   return (
-    <footer className="site-footer bg-white">
-      <div className="max-w-6xl mx-auto px-6 pt-4 pb-12">
+    <footer>
+      <div className="max-w-6xl mx-auto px-6 pt-6 pb-12">
         <p className="text-xs text-ink-500 flex flex-wrap gap-4">
           <span>
             © {new Date().getFullYear()} {contact.name}

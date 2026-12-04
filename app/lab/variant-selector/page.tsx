@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function VariantSelectorPage() {
   return (
     <main>
-      <div className="hero-gradient border-b border-stroke">
+      <div className="hero-gradient">
         <div className="max-w-6xl mx-auto px-6 py-12">
           <nav aria-label="Breadcrumb" className="text-sm text-ink-500 mb-4">
             <Link href="/" className="link">
@@ -27,7 +27,7 @@ export default function VariantSelectorPage() {
             </Link>{" "}
             <span aria-hidden="true">›</span> Variant selector
           </nav>
-          <h1 className="text-4xl mb-3">E-commerce variant selector</h1>
+          <h1 className="text-4xl sm:text-6xl mb-3">E-commerce variant selector</h1>
           <p className="text-ink-700 max-w-3xl mb-4">
             Pick a colour and a size: the page updates instantly, the URL follows your choice, and
             the inspector shows what such a product page should tell search engines at each step.{" "}

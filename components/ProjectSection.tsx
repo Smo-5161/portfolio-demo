@@ -23,7 +23,7 @@ export default function ProjectSection({ path, title, items, emptyMessage }: Pro
   return (
     <main>
       <JsonLd data={breadcrumbJsonLd(path, title)} />
-      <div className="hero-gradient border-b border-stroke">
+      <div className="hero-gradient">
         <div className="max-w-6xl mx-auto px-6 py-14">
           <nav aria-label="Breadcrumb" className="text-sm text-ink-500 mb-4">
             <Link href="/" className="link">
@@ -35,7 +35,7 @@ export default function ProjectSection({ path, title, items, emptyMessage }: Pro
             </Link>{" "}
             <span aria-hidden="true">›</span> {title}
           </nav>
-          <h1 className="text-4xl">{title}</h1>
+          <h1 className="text-4xl sm:text-6xl">{title}</h1>
           <p className="mt-3 text-sm text-ink-500">
             Last updated <time dateTime={pageUpdated(path)}>{formatDate(pageUpdated(path))}</time>
           </p>
@@ -66,7 +66,7 @@ export default function ProjectSection({ path, title, items, emptyMessage }: Pro
                   href={r.path}
                   className={`card card-interactive border-transparent! block h-full p-5 ${tones[i % tones.length]}`}
                 >
-                  <span className="block font-medium mb-1">{r.label} →</span>
+                  <span className="block font-bold mb-1">{r.label} →</span>
                   <span className="block text-sm text-ink-700">{r.description}</span>
                 </Link>
               </li>
