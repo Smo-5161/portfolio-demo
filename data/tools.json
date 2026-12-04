@@ -27,7 +27,7 @@
         ]
       },
       {
-        "title": "Questions that change every time",
+        "title": "Random questions",
         "text": "So revising twice never means answering the same test twice:",
         "points": [
           "Multiple-choice questions are drawn at random from a predefined bank written from the course.",
@@ -36,7 +36,7 @@
         ]
       },
       {
-        "title": "Open answers graded at no cost to me",
+        "title": "AI grading of open answers",
         "text": "No API key and no server bill:",
         "points": [
           "Multiple-choice and calculation questions are graded in the browser, with no AI involved.",
@@ -93,7 +93,7 @@
         ]
       },
       {
-        "title": "Fitting real constraints",
+        "title": "Constraints",
         "text": "",
         "points": [
           "Many statuses, each with its own leave and hour rules.",

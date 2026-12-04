@@ -37,7 +37,7 @@ const skills = [
   {
     id: "skill-search",
     label: "SEO & GEO",
-    title: "Get found by Google and quoted by AI.",
+    title: "Visibility on Google and AI answers",
     text: "Site architecture, structured data, AI crawler rules, llms.txt, a FAQ written to be cited.",
     proof: [
       `${aiBots.length} AI crawlers allowed in robots.txt`,
@@ -51,7 +51,7 @@ const skills = [
   {
     id: "skill-tracking",
     label: "Tracking & CRO",
-    title: "Measure what visitors do.",
+    title: "Measuring visitor behaviour",
     text: "GTM, GA4 and Clarity behind consent. Heatmap and funnel reading: fundamentals, in training.",
     proof: [
       `${conversions} conversion, ${keyEvents} key events`,
@@ -64,7 +64,7 @@ const skills = [
   {
     id: "skill-build",
     label: "Build & transform",
-    title: "Build the tools a team runs on.",
+    title: "Tools for a team",
     text: "UI/UX and no-code with Claude Code; self-taught on Odoo, n8n and Claude/Mistral.",
     proof: [
       "FOBBS: AI SaaS MVP",

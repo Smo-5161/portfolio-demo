@@ -21,7 +21,7 @@
     ],
     "work": [
       {
-        "title": "3 hours, 3 steps, 1 business",
+        "title": "Format",
         "text": "A real freelance sales cycle, one hour per step:",
         "points": [
           "Hunting: find a local business on Google Maps that needs a website.",
@@ -39,7 +39,7 @@
         ]
       },
       {
-        "title": "What students saw",
+        "title": "The code behind the site",
         "text": "Behind the visuals, a real code base: components, assets, SEO tags (title, description, Open Graph, structured data), and features like booking that need a back end to go live."
       },
       {

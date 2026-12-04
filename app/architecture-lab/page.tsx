@@ -308,7 +308,7 @@ export default function ArchitectureLabPage() {
                 </li>
               ))}
             </ul>
-            <h3 className="text-base mt-8 mb-3">Files made for machines</h3>
+            <h3 className="text-base mt-8 mb-3">Files for crawlers and LLMs</h3>
             <ul className="grid gap-2 sm:grid-cols-2">
               {machineFiles.map((f) => (
                 <li key={f.path} className="flex gap-3 items-baseline text-sm">
@@ -388,7 +388,7 @@ export default function ArchitectureLabPage() {
             </div>
           </div>
 
-          <h3 className="text-lg mt-10 mb-4">JSON-LD injected on this site</h3>
+          <h3 className="text-lg mt-10 mb-4">JSON-LD on this site</h3>
           <ul className="space-y-4">
             {jsonLdBlocks.map((b, i) => (
               <li key={b.type} className="card overflow-hidden">
@@ -467,12 +467,12 @@ Sitemap: /sitemap.xml`}
           code={["lib/faq.ts", "app/faq/page.tsx"]}
           plain="AI assistants like short, clear, sourced answers they can quote, so every answer here starts with the answer itself, then context, then its source. It’s a demonstration of the method rather than content for visitors, so it has its own page, linked from the footer. It isn’t hidden: showing robots text people can’t see is a trick Google penalises."
           eyebrow="05"
-          title="A FAQ built for GEO"
+          title="FAQ for GEO"
           intro={<>Generative engines quote short, self-contained, sourced answers. Every FAQ entry follows the same anatomy. On this portfolio the FAQ is a demonstration of SEO/GEO structuring rather than content for visitors, so it lives on a dedicated page, <a href="/faq" className="link">/faq</a>, linked from the footer, instead of the home page. It opens with three questions about me, so an AI asked “Who is Antoine Smolar?” finds a direct, sourced answer. Since 2023 Google only shows FAQ rich results for government and health sites: the FAQPage markup here targets meaning and LLMs, not rich snippets. Every figure is observed data (no forecasts) and the page shows its last update date.</>}
         >
           <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
             <div className="card p-6">
-              <h3 className="text-base mb-4">Anatomy of an answer</h3>
+              <h3 className="text-base mb-4">Answer structure</h3>
               <ol className="space-y-3">
                 <li className="bg-brand-100 p-4">
                   <span className="block text-xs text-ink-500 mb-1">① Question, phrased naturally</span>
@@ -624,14 +624,14 @@ Sitemap: /sitemap.xml`}
               </p>
             </div>
             <div className="card p-5">
-              <h3 className="text-base mb-2">Less JavaScript</h3>
+              <h3 className="text-base mb-2">Page speed</h3>
               <p className="text-sm text-ink-700">
                 Vendors receive data server-to-server instead of loading their own scripts, which
                 keeps the page fast.
               </p>
             </div>
             <div className="card p-5">
-              <h3 className="text-base mb-2">Control over what vendors receive</h3>
+              <h3 className="text-base mb-2">Data control</h3>
               <p className="text-sm text-ink-700">
                 The server container decides what each vendor gets: personal data can be stripped and
                 bot hits filtered before anything leaves my server.
@@ -640,7 +640,7 @@ Sitemap: /sitemap.xml`}
           </div>
 
           <div className="card p-6 mt-4 bg-accent-50! border-transparent!">
-            <h3 className="text-base mb-2">What about visitors who refuse cookies?</h3>
+            <h3 className="text-base mb-2">Visitors who refuse cookies</h3>
             <p className="text-sm text-ink-700 leading-relaxed">
               Server-side tracking does not override a refusal. This site already runs a consent
               banner with Google Consent Mode v2 in advanced mode: when consent is denied, tags only
@@ -707,7 +707,7 @@ Sitemap: /sitemap.xml`}
         <Section
           id="ab-test"
           eyebrow="09"
-          title="A/B test: where should my contact details go?"
+          title="A/B test: contact position"
           code={["lib/ab-test.ts", "components/ContactBlock.tsx", "app/globals.css", "components/TrackingEvents.tsx"]}
           plain="Half the visitors see my contact details right under the menu, the other half at the bottom, and I count who gets in touch. It’s a demonstration: there are far too few visitors for a real result. What it shows is that I can set up and run a test properly."
           intro={
@@ -763,7 +763,7 @@ Sitemap: /sitemap.xml`}
 
           <div className="grid gap-4 mt-8 md:grid-cols-3">
             <div className="card p-5">
-              <h3 className="text-base mb-2">No flicker, no external tool</h3>
+              <h3 className="text-base mb-2">Inline script</h3>
               <p className="text-sm text-ink-700">
                 A few lines of inline script pick the variant before anything is drawn, so the page
                 never jumps. Pages stay pre-rendered and fast: no testing tool to load, no extra
@@ -771,14 +771,14 @@ Sitemap: /sitemap.xml`}
               </p>
             </div>
             <div className="card p-5">
-              <h3 className="text-base mb-2">Safe for SEO</h3>
+              <h3 className="text-base mb-2">SEO impact</h3>
               <p className="text-sm text-ink-700">
                 Both variants share the same HTML and the same canonical URL; only the visual order
                 changes. Googlebot sees what visitors see, so there is nothing hidden and no cloaking.
               </p>
             </div>
             <div className="card p-5">
-              <h3 className="text-base mb-2">Consent respected</h3>
+              <h3 className="text-base mb-2">Consent</h3>
               <p className="text-sm text-ink-700">
                 Every visitor gets a variant, but it is only saved on the device after “Accept”, as the
                 banner promises. It reaches GA4 under Consent Mode like any other event, and Clarity
@@ -790,7 +790,7 @@ Sitemap: /sitemap.xml`}
           </div>
 
           <div className="card p-6 mt-4">
-            <h3 className="text-base mb-2">Custom tags and events I set up for each variant</h3>
+            <h3 className="text-base mb-2">Tags and events per variant</h3>
             <p className="text-sm text-ink-700 leading-relaxed mb-3">
               Without them, GA4 and Clarity would see a single site and could not tell the two versions
               apart. I added:
@@ -818,7 +818,7 @@ Sitemap: /sitemap.xml`}
           </div>
 
           <div className="card p-6 mt-4">
-            <h3 className="text-base mb-2">How it would be read</h3>
+            <h3 className="text-base mb-2">Reading the results</h3>
             <p className="text-sm text-ink-700 leading-relaxed mb-3">
               In GA4, <code>contact_position</code> is a custom dimension: an exploration splits{" "}
               <code>generate_lead</code> by variant, and a significance test (two-proportion z-test)
@@ -850,7 +850,7 @@ Sitemap: /sitemap.xml`}
         <Section
           id="variant-demo"
           eyebrow="10"
-          title="Live demo: variant selector & faceted URLs"
+          title="Demo: variant selector and faceted URLs"
           cta={{ label: "Open the demo", href: "/lab/variant-selector" }}
           code={["components/VariantSelector.tsx", "app/lab/variant-selector/page.tsx", "data/demo-product.ts"]}
           plain="On online shops, every colour or size choice can create a new web address, and thousands of near-identical pages confuse Google. This demo keeps the selector smooth for shoppers, tells Google which version is the real one, and measures each choice."
@@ -898,7 +898,7 @@ Sitemap: /sitemap.xml`}
               </p>
             </div>
             <div className="card p-5">
-              <h3 className="text-base mb-2">Why the demo is noindex</h3>
+              <h3 className="text-base mb-2">Indexing</h3>
               <p className="text-sm text-ink-700">
                 The product is fictional. The page is noindex, absent from the sitemap and llms.txt,
                 and its JSON-LD is displayed as code instead of being injected: marking up a fake

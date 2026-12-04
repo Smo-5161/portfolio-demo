@@ -114,7 +114,7 @@ export type ScreenshotSlot = {
 export const screenshots: ScreenshotSlot[] = [
   {
     id: "pagespeed",
-    title: "PageSpeed Insights — mobile",
+    title: "PageSpeed Insights: mobile",
     description: "Lighthouse lab test of the home page on an emulated mid-range phone over slow 4G.",
     image: "/lab/pagespeed-mobile.webp",
     width: 600,
@@ -125,7 +125,7 @@ export const screenshots: ScreenshotSlot[] = [
   },
   {
     id: "clarity-overview",
-    title: "Clarity — Overview",
+    title: "Clarity: Overview",
     description: "Sessions, scroll depth, engagement time and frustration signals.",
     image: "/lab/clarity-overview.webp",
     width: 1044,
@@ -136,7 +136,7 @@ export const screenshots: ScreenshotSlot[] = [
   },
   {
     id: "clarity-traffic-performance",
-    title: "Clarity — Traffic & real-user performance",
+    title: "Clarity: Traffic & real-user performance",
     description: "Referrers, browsers and Core Web Vitals measured on actual browser sessions (friends and family).",
     image: "/lab/clarity-traffic-performance.webp",
     width: 1044,
@@ -146,7 +146,7 @@ export const screenshots: ScreenshotSlot[] = [
   },
   {
     id: "clarity-top-pages",
-    title: "Clarity — Top pages",
+    title: "Clarity: Top pages",
     description: "Most viewed URLs, including Vercel preview deployments.",
     image: "/lab/clarity-top-pages.webp",
     width: 1400,
@@ -157,7 +157,7 @@ export const screenshots: ScreenshotSlot[] = [
   },
   {
     id: "clarity-heatmap",
-    title: "Clarity — Click heatmap",
+    title: "Clarity: Click heatmap",
     description: "Where visitors click on the home page.",
     image: "/lab/clarity-click-heatmap.webp",
     width: 1600,
@@ -168,7 +168,7 @@ export const screenshots: ScreenshotSlot[] = [
   },
   {
     id: "gtm-tags",
-    title: "Google Tag Manager — Tags",
+    title: "Google Tag Manager: Tags",
     description: "Web container GTM-TWFXM6B4, version 3, published on 13 November 2026.",
     image: "/lab/gtm-tags.webp",
     width: 626,
@@ -179,7 +179,7 @@ export const screenshots: ScreenshotSlot[] = [
   },
   {
     id: "ga4-realtime",
-    title: "GA4 — Real-time check",
+    title: "GA4: Real-time check",
     description: "Every event of the tracking plan received by GA4 property G-X0JLY7WKE3.",
     image: "/lab/ga4-realtime-events.webp",
     width: 822,
@@ -189,5 +189,5 @@ export const screenshots: ScreenshotSlot[] = [
     note: "My own test visit right after publishing, used to check each event end to end: generate_lead, cv_click, portfolio_scroll_50, project_expand and project_outbound_click all arrive with their parameters. Not real traffic.",
   },
   { id: "search-console", title: "Search Console", description: "Impressions, clicks and indexed pages." },
-  { id: "stape", title: "Stape — server container", description: "Server-side requests and recovered events." },
+  { id: "stape", title: "Stape: server container", description: "Server-side requests and recovered events." },
 ];

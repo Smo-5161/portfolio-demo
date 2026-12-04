@@ -29,7 +29,7 @@
     ],
     "work": [
       {
-        "title": "Why the MVP stays as it is until real users weigh in",
+        "title": "MVP on hold until user feedback",
         "text": "I don't change a product in a vacuum: once the base works, real use decides what comes next.",
         "points": [
           "No new features or redesigns until enough real users have given feedback.",
@@ -75,7 +75,7 @@
         ]
       },
       {
-        "title": "Measured quality",
+        "title": "Quality tests",
         "text": "Evaluated, not just demoed.",
         "points": [
           "Unit tests on masking, procedure generation, chunking and answers.",
@@ -141,7 +141,7 @@
         ]
       },
       {
-        "title": "Why I stopped Kompute as a business",
+        "title": "Why Kompute stopped",
         "text": "The skills and the numbers didn't add up.",
         "points": [
           "Security: running strangers' code on someone's PC safely takes years of security and data-flow expertise, learned next to senior engineers. I couldn't get there fast enough.",
@@ -150,7 +150,7 @@
         ]
       },
       {
-        "title": "What the business plan says, honestly",
+        "title": "Business plan",
         "text": "Written as if we were launching for real:",
         "points": [
           "Outside funding required (business angel, Bpifrance or similar).",
