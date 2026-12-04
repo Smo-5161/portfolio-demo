@@ -207,13 +207,13 @@ export default function ArchitectureLabPage() {
             By Antoine Smolar · Last updated <time dateTime={pageUpdated("/architecture-lab")}>{formatDate(pageUpdated("/architecture-lab"))}</time>{" "}
             · Dates and statuses across the site are reviewed regularly and written as “as of”, so they stay accurate.
           </p>
-          <p className="text-sm text-ink-700 max-w-3xl mb-8 -mt-4 bg-white/70 border border-stroke px-4 py-3">
+          <p className="text-sm text-ink-700 max-w-3xl mb-8 -mt-4 bg-white border border-stroke px-4 py-3">
             <strong className="font-bold">No tech background?</strong> Each section below is a card
             with a short{" "}
             <span className="bg-brand-50 px-2 py-0.5">In plain words</span>{" "}
             explanation. Click a card to open the technical details.
           </p>
-          <div className="mb-8 max-w-3xl border border-stroke bg-white/80 p-5">
+          <div className="mb-8 max-w-3xl border border-stroke bg-white p-5">
             <p className="text-sm text-ink-700 mb-4">
               <strong className="font-bold text-ink-900">Built with AI, directed by me.</strong> This
               site was vibe-coded: Claude wrote the code as a coding partner. What I brought is the part
@@ -257,9 +257,9 @@ export default function ArchitectureLabPage() {
             </div>
           </div>
           <ul className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            {stats.map((s, i) => (
-              <li key={s.label} className={`p-4 ${tones[i % tones.length]}`}>
-                <span className="block text-3xl font-bold">{s.value}</span>
+            {stats.map((s) => (
+              <li key={s.label} className="bg-white p-4">
+                <span className="block text-3xl font-bold text-brand-700">{s.value}</span>
                 <span className="block text-sm text-ink-700">{s.label}</span>
               </li>
             ))}

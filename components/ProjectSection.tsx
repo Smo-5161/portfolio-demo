@@ -15,8 +15,6 @@ type Props = {
   emptyMessage: string;
 };
 
-const tones = ["bg-brand-50", "bg-accent-50"];
-
 /** Short name for the jump links: the part before the colon ("SIRTOM: Factorial…" → "SIRTOM"). */
 const shortName = (name: string) => name.split(":")[0];
 
@@ -50,7 +48,7 @@ export default function ProjectSection({ path, title, items, emptyMessage }: Pro
                 <ul className="flex flex-wrap gap-2">
                   {items.map((p) => (
                     <li key={p.id}>
-                      <a href={`#${p.id}`} className="btn min-h-9! bg-white/80 px-3.5! text-sm hover:bg-white">
+                      <a href={`#${p.id}`} className="btn btn-secondary min-h-9! px-3.5! text-sm">
                         {shortName(p.name)}
                       </a>
                     </li>
@@ -80,9 +78,9 @@ export default function ProjectSection({ path, title, items, emptyMessage }: Pro
             More from the portfolio
           </h2>
           <ul className="flex flex-wrap gap-2.5">
-            {others.map((r, i) => (
+            {others.map((r) => (
               <li key={r.path}>
-                <Link href={r.path} className={`btn text-ink-900 hover:shadow-(--shadow-elev-1) ${tones[i % tones.length]}`}>
+                <Link href={r.path} className="btn btn-secondary">
                   {r.label}
                 </Link>
               </li>
