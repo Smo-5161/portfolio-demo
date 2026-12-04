@@ -19,6 +19,7 @@ import { aiBots } from "@/lib/ai-bots";
 import { faq } from "@/lib/faq";
 import { trackingEvents } from "@/data/lab";
 import SkillsScroll from "@/components/SkillsScroll";
+import { AB_TEST, ctaScript } from "@/lib/ab-test";
 
 export const metadata = pageMetadata("/");
 
@@ -55,7 +56,7 @@ const skills = [
     text: "GTM, GA4 and Clarity behind consent. Heatmap and funnel reading: fundamentals, in training.",
     proof: [
       `${conversions} conversion, ${keyEvents} key events`,
-      "Live A/B test on the contact position",
+      "Live A/B test on the wording of a button",
       "Clarity heatmaps and recordings, after consent",
       "Nothing fires before consent",
     ],
@@ -174,9 +175,11 @@ export default function Home() {
                 <a href="#portfolio" className="btn btn-primary">
                   View portfolio
                 </a>
-                <a href="#contact" className="btn btn-secondary">
+                {/* A/B test (lib/ab-test.ts): variant B swaps the wording and style before the first paint. */}
+                <a id={AB_TEST.buttonId} href="#contact" className="btn btn-secondary" suppressHydrationWarning>
                   Get in touch
                 </a>
+                <script dangerouslySetInnerHTML={{ __html: ctaScript }} />
               </div>
             </div>
 

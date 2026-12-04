@@ -9,7 +9,7 @@ import { AB_TEST } from "@/lib/ab-test";
  * GTM listens to them with Custom Event triggers; GA4 marks them as key events.
  * Nothing is sent anywhere by this file alone: the GTM container decides, under Consent Mode.
  */
-type DL = Window & { dataLayer?: Record<string, unknown>[] };
+type DL = Window & { dataLayer?: Record<string, unknown>[]; clarity?: (...args: unknown[]) => void };
 
 function push(event: string, params: Record<string, unknown>) {
   const w = window as DL;
@@ -27,10 +27,10 @@ function locationOf(el: Element) {
 export default function TrackingEvents({ portfolioPaths }: { portfolioPaths: string[] }) {
   const pathname = usePathname();
 
-  // A/B test "contact position": the variant was drawn by the inline script in the layout.
+  // A/B test "CTA wording": the variant was drawn by the inline script in the layout.
   // The impression is pushed here, once per page load, after the Consent Mode defaults.
   useEffect(() => {
-    const variant = document.documentElement.dataset.contactPosition;
+    const variant = document.documentElement.dataset.ctaVariant;
     if (!variant) return;
     const forced = new URLSearchParams(window.location.search).has(AB_TEST.forceParam);
     push("experience_impression", {
@@ -45,6 +45,15 @@ export default function TrackingEvents({ portfolioPaths }: { portfolioPaths: str
       if (!a) return;
       const href = a.getAttribute("href") ?? "";
       const where = locationOf(a);
+
+      // A/B test button: click per variant, to the dataLayer and (only after consent, when it
+      // has loaded) to Clarity.
+      if (a.id === AB_TEST.buttonId) {
+        const variant = document.documentElement.dataset.ctaVariant ?? "";
+        push("cta_click", { ab_variant: variant });
+        (window as DL).clarity?.("event", `cta_click_${variant}`);
+        return;
+      }
 
       const contact = href.startsWith("tel:")
         ? "phone"

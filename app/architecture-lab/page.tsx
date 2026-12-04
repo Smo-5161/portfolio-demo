@@ -707,16 +707,16 @@ Sitemap: /sitemap.xml`}
         <Section
           id="ab-test"
           eyebrow="09"
-          title="A/B test: contact position"
-          code={["lib/ab-test.ts", "components/ContactBlock.tsx", "app/globals.css", "components/TrackingEvents.tsx"]}
-          plain="Half the visitors see my contact details right under the menu, the other half at the bottom, and I count who gets in touch. It’s a demonstration: there are far too few visitors for a real result. What it shows is that I can set up and run a test properly."
+          title="A/B test: wording of a button"
+          code={["lib/ab-test.ts", "app/page.tsx", "components/TrackingEvents.tsx", "components/ConsentBanner.tsx"]}
+          plain="Half the visitors see “Get in touch” as a light button on the home page, the other half see “Work with me” in the same dark colour as “View portfolio”, and I count who gets in touch. It’s a demonstration: there are far too few visitors for a real result. What it shows is that I can set up and run a test properly."
           intro={
             <>
               <p className="mb-3">
                 <StatusChip status="live" />{" "}
                 <span className="chip bg-accent-50! border-transparent!">Demonstration: no usable data</span>
               </p>
-              The test is live on every page, but its results are not exploitable: this site has
+              The test is live on the home page, but its results are not exploitable: this site has
               almost no traffic, so no difference between the two versions could ever be told apart
               from chance. What it demonstrates is the setup, from hypothesis to analysis plan.
             </>
@@ -725,9 +725,9 @@ Sitemap: /sitemap.xml`}
           <div className="card p-6 mb-6 bg-brand-50! border-transparent!">
             <h3 className="text-base mb-2">Hypothesis</h3>
             <p className="text-sm text-ink-700 leading-relaxed">
-              Clarity’s scroll-depth data shows that not every visitor scrolls to the bottom of the
-              page, where my contact details sit. Moving them right under the header should therefore
-              generate more leads.
+              Next to the filled “View portfolio” button, an outlined “Get in touch” reads as
+              secondary. A filled button with a direct offer, “Work with me”, should bring more
+              visitors to my contact details and so more leads.
             </p>
           </div>
 
@@ -736,10 +736,11 @@ Sitemap: /sitemap.xml`}
               <caption className="sr-only">Design of the A/B test</caption>
               <tbody>
                 {[
-                  ["Variant A (control)", "Contact block at the bottom of every page, above the footer links."],
-                  ["Variant B", "The same block, moved right under the header."],
+                  ["Variant A (control)", "“Get in touch”, outlined button, beside “View portfolio”."],
+                  ["Variant B", "“Work with me”, filled button in the same colour as “View portfolio”."],
                   ["Split", "50/50, drawn at random on arrival. Kept for later visits only if the visitor accepts cookies; otherwise it lives in memory and nothing is stored."],
                   ["Lead (primary metric)", "generate_lead: a click on my phone number, email or LinkedIn."],
+                  ["Secondary metric", "cta_click: a click on the tested button."],
                   ["Result", "Lead rate per variant: generate_lead events ÷ visitors who saw the variant."],
                 ].map(([k, v]) => (
                   <tr key={k} className="border-t border-stroke first:border-t-0 align-top">
@@ -754,27 +755,27 @@ Sitemap: /sitemap.xml`}
           <ol className="grid gap-3 md:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr]">
             <FlowNode title="Inline script" detail="Draws A or B before the first paint" tone="bg-brand-100" />
             <Arrow />
-            <FlowNode title="CSS order" detail="Moves the block, same HTML" tone="bg-accent-100" />
+            <FlowNode title="Second inline script" detail="Sets the button's wording and style" tone="bg-accent-100" />
             <Arrow />
-            <FlowNode title="dataLayer → GTM" detail="Variant tag and event" tone="bg-accent-50" />
+            <FlowNode title="dataLayer → GTM" detail="Variant, impression and clicks" tone="bg-accent-50" />
             <Arrow />
             <FlowNode title="GA4 · Clarity" detail="Leads and heatmaps per variant" tone="bg-brand-50" />
           </ol>
 
-          <div className="grid gap-4 mt-8 md:grid-cols-3">
+          <div className="grid gap-4 mt-8 md:grid-cols-2">
             <div className="card p-5">
               <h3 className="text-base mb-2">Inline script</h3>
               <p className="text-sm text-ink-700">
-                A few lines of inline script pick the variant before anything is drawn, so the page
-                never jumps. Pages stay pre-rendered and fast: no testing tool to load, no extra
-                request.
+                One script picks the variant before anything is drawn; a second one, placed right after
+                the button, sets its wording and style while the page is still loading, so it never
+                flickers. No testing tool to load, no extra request.
               </p>
             </div>
             <div className="card p-5">
               <h3 className="text-base mb-2">SEO impact</h3>
               <p className="text-sm text-ink-700">
-                Both variants share the same HTML and the same canonical URL; only the visual order
-                changes. Googlebot sees what visitors see, so there is nothing hidden and no cloaking.
+                One URL and one canonical for both variants. The server HTML holds variant A; only the
+                label and style of one button change, the same way for visitors and crawlers.
               </p>
             </div>
             <div className="card p-5">
@@ -782,9 +783,16 @@ Sitemap: /sitemap.xml`}
               <p className="text-sm text-ink-700">
                 Every visitor gets a variant, but it is only saved on the device after “Accept”, as the
                 banner promises. It reaches GA4 under Consent Mode like any other event, and Clarity
-                gets its tag and event only after “Accept”. The cost: a visitor who refuses gets a new
-                draw on every page, so may see both versions, which makes those visits less reliable
-                for the test.
+                gets its tag and events only after “Accept”. The cost: a visitor who refuses gets a new
+                draw on every visit to the home page, so may see both versions, which makes those
+                visits less reliable for the test.
+              </p>
+            </div>
+            <div className="card p-5">
+              <h3 className="text-base mb-2">Two changes at once</h3>
+              <p className="text-sm text-ink-700">
+                Variant B changes both the wording and the style. If it wins, the test can’t say which
+                of the two made the difference; a follow-up test would change one at a time.
               </p>
             </div>
           </div>
@@ -798,21 +806,21 @@ Sitemap: /sitemap.xml`}
             <ul className="plain-list text-sm text-ink-700 leading-relaxed">
               <li>
                 <strong>GA4, custom event</strong> <code>experience_impression</code> on every page,
-                with <code>exp_variant_string</code> = <code>contact_position-top</code> or{" "}
-                <code>contact_position-footer</code>.
+                with <code>exp_variant_string</code> = <code>cta_wording-A</code> or{" "}
+                <code>cta_wording-B</code>.
               </li>
               <li>
-                <strong>GA4, custom dimension</strong> <code>contact_position</code> (event scope),
-                attached to the impression and to every <code>generate_lead</code>, so leads can be
-                split by variant.
+                <strong>dataLayer event</strong> <code>cta_click</code> with <code>ab_variant</code>, on
+                each click on the tested button. GTM does not forward it to GA4 yet.
               </li>
               <li>
-                <strong>Clarity, custom tag</strong> <code>contact_position</code> = <code>top</code>{" "}
-                or <code>footer</code> on each session.
+                <strong>Clarity, custom tag</strong> <code>cta_variant</code> = <code>A</code> or{" "}
+                <code>B</code> on each session.
               </li>
               <li>
-                <strong>Clarity, custom event</strong> <code>variant_contact_top</code> or{" "}
-                <code>variant_contact_footer</code>, to filter recordings and heatmaps by version.
+                <strong>Clarity, custom events</strong> <code>cta_variant_A</code> or{" "}
+                <code>cta_variant_B</code>, and <code>cta_click_A</code> or <code>cta_click_B</code>,
+                to filter recordings and heatmaps by version.
               </li>
             </ul>
           </div>
@@ -820,10 +828,12 @@ Sitemap: /sitemap.xml`}
           <div className="card p-6 mt-4">
             <h3 className="text-base mb-2">Reading the results</h3>
             <p className="text-sm text-ink-700 leading-relaxed mb-3">
-              In GA4, <code>contact_position</code> is a custom dimension: an exploration splits{" "}
-              <code>generate_lead</code> by variant, and a significance test (two-proportion z-test)
-              says whether the gap is real. In Clarity, recordings and heatmaps are filtered by the same
-              tag. Visits opened with a forced variant are flagged <code>_forced</code> and excluded.
+              In GA4, an exploration compares visitors who got each variant (their{" "}
+              <code>experience_impression</code>) and their <code>generate_lead</code> events; a
+              significance test (two-proportion z-test) says whether the gap is real. That needs{" "}
+              <code>exp_variant_string</code> registered as a custom dimension, the next step. In
+              Clarity, recordings and heatmaps are filtered by the same tag. Visits opened with a forced
+              variant are flagged <code>_forced</code> and excluded.
             </p>
             <p className="text-sm text-ink-700 leading-relaxed">
               <strong>Why this demo can’t conclude:</strong> to detect a lead rate going from 2% to 3%
@@ -835,14 +845,8 @@ Sitemap: /sitemap.xml`}
 
           <p className="text-sm text-ink-700 mt-6">
             See both variants:{" "}
-            <a href="/?contact=top" className="link">contact at the top</a> ·{" "}
-            <a href="/?contact=footer" className="link">contact at the bottom</a>{" "}
-            (forced for this visit only, not counted).
-          </p>
-          <p className="text-xs text-ink-500 mt-3">
-            Known trade-off: in variant B the block is moved visually, so keyboard and screen reader
-            users still reach it after the page content. On a site with real traffic I would render
-            each variant on the server instead.
+            <a href="/?cta=A" className="link">variant A</a> ·{" "}
+            <a href="/?cta=B" className="link">variant B</a> (forced for this visit only, not counted).
           </p>
         </Section>
 

@@ -1,5 +1,4 @@
-// Contact block (phone, email, LinkedIn). Rendered once per page; the A/B test only moves it
-// visually (CSS order, see globals.css), so every visitor and crawler gets the same HTML.
+// Contact block (phone, email, LinkedIn), rendered once per page after the content.
 import { contact } from "@/lib/site";
 
 export default function ContactBlock() {
@@ -12,7 +11,7 @@ export default function ContactBlock() {
   return (
     <section id="contact" aria-labelledby="contact-title" className="scroll-mt-16 px-2 sm:px-4 pt-16 pb-2">
       <div data-reveal className="max-w-[86rem] mx-auto bg-(image:--gradient-band) px-6 sm:px-14 py-12 sm:py-16">
-        <h2 id="contact-title" className="contact-title text-3xl sm:text-4xl mb-8 max-w-[22ch]">
+        <h2 id="contact-title" className="text-3xl sm:text-4xl mb-8 max-w-[22ch]">
           Let&apos;s talk about a Digital Project Manager role.
         </h2>
         <address className="not-italic">

@@ -277,38 +277,3 @@
 section:target:not([data-ready]) > .lab-panel {
   grid-template-rows: 1fr;
 }
-
-/* A/B test "contact position" (lib/ab-test.ts). The contact block is rendered once, after the
-   page content; for the "top" variant it is moved under the header with CSS order, before
-   the first paint. Same HTML for every visitor and crawler: nothing hidden, no cloaking. */
-body {
-  display: flex;
-  flex-direction: column;
-}
-body > header {
-  order: -2;
-}
-/* At the top: a full-width deep teal band (same as behind the home portfolio), aligned with the
-   header content, with a strip of page background before the hero so the two bands don't touch. */
-html[data-contact-position="top"] #contact {
-  order: -1;
-  padding: 0 0 1rem;
-}
-html[data-contact-position="top"] #contact > div {
-  max-width: none;
-  background: var(--color-brand-900);
-  padding: 1.25rem max(1.5rem, calc((100% - 72rem) / 2 + 1.5rem));
-}
-/* Compact look at the top, so the hero stays in view on mobile. */
-html[data-contact-position="top"] #contact .contact-title {
-  max-width: none;
-  font-size: 1.125rem;
-  margin-bottom: 0.75rem;
-  color: #fff;
-}
-html[data-contact-position="top"] #contact ul {
-  gap: 0.5rem;
-}
-html[data-contact-position="top"] #contact li a {
-  padding: 0.5rem 0.875rem;
-}

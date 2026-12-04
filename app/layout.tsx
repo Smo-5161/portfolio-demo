@@ -56,7 +56,7 @@ export default function RootLayout({
       </Script>
       {TRACKING && <Analytics />}
       <body className="font-sans">
-        {/* A/B test: draws or reads the variant and sets <html data-contact-position> before the first paint.
+        {/* A/B test: draws or reads the variant and sets <html data-cta-variant> before the first paint.
             suppressHydrationWarning on <html> because that attribute is not in the server HTML. */}
         <script dangerouslySetInnerHTML={{ __html: abScript }} />
         {TRACKING && (

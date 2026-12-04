@@ -24,18 +24,26 @@ export const trackingEvents: TrackingEvent[] = [
   {
     name: "generate_lead",
     trigger: "Click on my phone number, email or LinkedIn, anywhere on the site",
-    params: ["contact_method", "link_location", "contact_position"],
+    params: ["contact_method", "link_location"],
     type: "conversion",
     tool: "GA4 (via GTM)",
     status: "live",
   },
   {
     name: "experience_impression",
-    trigger: "Every page load: which A/B test variant the visitor sees (contact block at the top or above the footer)",
+    trigger: "Every page load: which A/B test variant the visitor gets (wording of the hero's second button)",
     params: ["exp_variant_string"],
     type: "event",
     tool: "GA4 (via GTM)",
     status: "live",
+  },
+  {
+    name: "cta_click",
+    trigger: "Click on the hero's second button (the A/B tested one)",
+    params: ["ab_variant"],
+    type: "event",
+    tool: "dataLayer and Clarity",
+    status: "datalayer",
   },
   {
     name: "cv_click",

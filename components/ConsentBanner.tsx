@@ -36,10 +36,10 @@ function clarityConsent(choice: Choice) {
   const send = () => {
     w().clarity?.("consentv2", { ad_Storage: choice, analytics_Storage: choice });
     // A/B test: custom tag + custom event per variant, to filter recordings and heatmaps in Clarity.
-    const variant = document.documentElement.dataset.contactPosition;
+    const variant = document.documentElement.dataset.ctaVariant;
     if (choice === "granted" && variant) {
-      w().clarity?.("set", "contact_position", variant);
-      w().clarity?.("event", `variant_contact_${variant}`);
+      w().clarity?.("set", "cta_variant", variant);
+      w().clarity?.("event", `cta_variant_${variant}`);
     }
   };
   if (w().clarity) return send();
