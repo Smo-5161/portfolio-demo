@@ -36,7 +36,7 @@ export default function VariantSelectorPage() {
             </Link>
             .
           </p>
-          <p className="inline-block rounded-full bg-accent-100 px-3 py-1 text-sm">
+          <p className="inline-block bg-accent-100 px-3 py-1 text-sm">
             Demo: fictional product, not for sale. This page is not indexed.
           </p>
         </div>

@@ -133,7 +133,7 @@ export default function VariantSelector() {
     <div className="grid gap-8 lg:grid-cols-2">
       {/* Shopper side */}
       <section aria-labelledby="product-title" className="card p-6">
-        <div className="grid place-items-center rounded-2xl bg-surface py-8 mb-6" aria-hidden="true">
+        <div className="grid place-items-center bg-surface py-8 mb-6" aria-hidden="true">
           <svg viewBox="0 0 200 180" className="h-48 w-48 transition-colors duration-300">
             <path
               d="M70 12 L40 22 L8 52 L30 78 L48 66 L48 170 L152 170 L152 66 L170 78 L192 52 L160 22 L130 12 C124 28 112 36 100 36 C88 36 76 28 70 12 Z"
@@ -167,9 +167,9 @@ export default function VariantSelector() {
                   className="peer sr-only"
                 />
                 <span
-                  className="flex items-center gap-2 rounded-full border border-stroke py-1.5 pl-1.5 pr-3 text-sm transition-colors peer-checked:border-brand-700 peer-checked:ring-2 peer-checked:ring-brand-700 peer-focus-visible:outline-2 peer-focus-visible:outline-brand-700"
+                  className="flex items-center gap-2 border border-stroke py-1.5 pl-1.5 pr-3 text-sm transition-colors peer-checked:border-brand-700 peer-checked:ring-2 peer-checked:ring-brand-700 peer-focus-visible:outline-2 peer-focus-visible:outline-brand-700"
                 >
-                  <span className="h-6 w-6 rounded-full border border-stroke" style={{ backgroundColor: c.hex }} />
+                  <span className="h-6 w-6 border border-stroke" style={{ backgroundColor: c.hex }} />
                   {c.name}
                 </span>
               </label>
@@ -196,7 +196,7 @@ export default function VariantSelector() {
                     className="peer sr-only"
                   />
                   <span
-                    className={`grid h-11 min-w-14 place-items-center rounded-xl border px-3 text-sm transition-colors peer-checked:bg-brand-700 peer-checked:text-white peer-checked:border-brand-700 peer-focus-visible:outline-2 peer-focus-visible:outline-brand-700 ${
+                    className={`grid h-11 min-w-14 place-items-center border px-3 text-sm transition-colors peer-checked:bg-brand-700 peer-checked:text-white peer-checked:border-brand-700 peer-focus-visible:outline-2 peer-focus-visible:outline-brand-700 ${
                       out ? "border-stroke text-ink-300 line-through" : "border-stroke hover:bg-brand-50"
                     }`}
                   >
@@ -235,7 +235,7 @@ export default function VariantSelector() {
             </div>
           ))}
         </dl>
-        <p className="rounded-2xl bg-brand-50 px-4 py-3 text-sm text-ink-700" aria-live="polite">
+        <p className="bg-brand-50 px-4 py-3 text-sm text-ink-700" aria-live="polite">
           {seo.reason}
         </p>
 
@@ -252,7 +252,7 @@ export default function VariantSelector() {
           <p className="px-4 pt-3 text-sm font-bold">GA4 e-commerce events (dataLayer)</p>
           <ol className="p-4 space-y-2">
             {events.map((e, i) => (
-              <li key={i} className="rounded-xl bg-accent-50 p-3 text-xs font-mono break-all">
+              <li key={i} className="bg-accent-50 p-3 text-xs font-mono break-all">
                 <span className="text-ink-500">{e.time}</span> {JSON.stringify(e.payload)}
               </li>
             ))}

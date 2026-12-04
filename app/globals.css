@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
-   Design system — deep teal (brand) + apricot (accent) on warm mist neutrals.
-   Bold, tight system type, large radii and soft gradient bands.
+   Design system — deep teal (brand) + apricot (accent) on soft grey-green neutrals.
+   Bold, tight system type, square corners and soft gradient bands.
    Every text/background pair meets WCAG AA (≥ 4.5:1), gradients included.
 ------------------------------------------------------------------- */
 @theme {
@@ -29,10 +29,9 @@
   --color-accent-50: #fcefe3;
 
   /* Surfaces */
-  --color-surface: #f6f4f1; /* page background (warm mist) */
-  --color-stroke: #e1ddd6;
+  --color-surface: #e7eae6; /* page background (soft grey-green) */
+  --color-stroke: #d2d8d4;
 
-  --radius-card: 22px;
   --shadow-elev-1: 0 1px 2px rgb(27 36 39 / 0.06), 0 8px 24px -12px rgb(27 36 39 / 0.25);
   --shadow-elev-2: 0 1px 2px rgb(27 36 39 / 0.06), 0 24px 56px -20px rgb(27 36 39 / 0.3);
   --gradient-band: linear-gradient(168deg, #cfe5e2 0%, #e1ebe9 34%, #efe6dc 66%, #f6d4bf 100%);
@@ -63,16 +62,14 @@
   :focus-visible {
     outline: 3px solid var(--color-brand-700);
     outline-offset: 2px;
-    border-radius: 8px;
   }
 }
 
 @layer components {
-  /* Card: white, large radius, flat until hovered */
+  /* Card: white, square corners, flat until hovered */
   .card {
     background: #fff;
     border: 1px solid var(--color-stroke);
-    border-radius: var(--radius-card);
   }
   .card-interactive {
     transition: box-shadow 300ms var(--ease-out-soft), transform 300ms var(--ease-out-soft);
@@ -89,7 +86,6 @@
     gap: 0.5rem;
     min-height: 2.75rem;
     padding: 0 1.25rem;
-    border-radius: 12px;
     font-weight: 700;
     font-size: 0.9375rem;
     transition: background-color 200ms ease, box-shadow 200ms ease;
@@ -118,7 +114,6 @@
     align-items: center;
     height: 1.75rem;
     padding: 0 0.75rem;
-    border-radius: 999px;
     font-size: 0.75rem;
     font-weight: 700;
     background: #fff;
@@ -151,10 +146,9 @@
     color: var(--color-brand-700);
   }
 
-  /* Gradient band: the rounded, inset page header used on every page. */
+  /* Gradient band: the inset page header used on every page. */
   .hero-gradient {
     background: var(--gradient-band);
-    border-radius: 28px;
     margin: 0.5rem max(0.5rem, calc((100% - 86rem) / 2)) 0;
   }
   @media (min-width: 640px) {
@@ -177,7 +171,6 @@
     top: 4%;
     width: 60%;
     overflow: hidden;
-    border-radius: 10px;
     background: #fff;
     box-shadow: var(--shadow-elev-2);
     transition: transform 550ms var(--ease-out-soft);
@@ -215,7 +208,6 @@
   margin-top: 1.25rem;
   display: grid;
   place-items: center;
-  border-radius: 22px;
   background: var(--gradient-band);
   padding: 1.5rem;
 }

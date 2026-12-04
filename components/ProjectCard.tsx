@@ -35,23 +35,23 @@ export default function ProjectCard({
   const [type, ...topics] = p.scope ?? [];
 
   return (
-    <article id={p.id} data-project-id={p.id} data-reveal className="card rounded-[28px]! p-3 sm:p-4 scroll-mt-20">
+    <article id={p.id} data-project-id={p.id} data-reveal className="card p-3 sm:p-4 scroll-mt-20">
       <div className="grid gap-6 lg:grid-cols-2 lg:gap-10">
         <div
-          className={`grid min-h-64 place-items-center rounded-[22px] p-6 sm:p-8 ${panels[flip ? 1 : 0]} ${flip ? "lg:order-2" : ""}`}
+          className={`grid min-h-64 place-items-center p-6 sm:p-8 ${panels[flip ? 1 : 0]} ${flip ? "lg:order-2" : ""}`}
         >
           {cover ? (
             <a
               href={cover.src}
               target="_blank"
               rel="noopener"
-              className="relative block aspect-[16/10] w-full overflow-hidden rounded-xl bg-white shadow-(--shadow-elev-2)"
+              className="relative block aspect-[16/10] w-full overflow-hidden bg-white shadow-(--shadow-elev-2)"
             >
               <Image src={cover.src} alt={cover.alt} fill priority={first} sizes="(min-width: 1024px) 500px, 90vw" className="object-cover object-top" />
             </a>
           ) : (
             // No image for this project (the note says why): the note takes its place.
-            <p className="max-w-sm rounded-xl bg-white p-5 text-sm leading-relaxed text-ink-700 shadow-(--shadow-elev-2)">
+            <p className="max-w-sm bg-white p-5 text-sm leading-relaxed text-ink-700 shadow-(--shadow-elev-2)">
               {p.note ?? "No screenshots for this project."}
             </p>
           )}
@@ -97,7 +97,7 @@ export default function ProjectCard({
           </span>
           <span
             aria-hidden="true"
-            className="grid h-8 w-8 place-items-center rounded-full border border-stroke bg-white transition-transform group-open/details:rotate-180"
+            className="grid h-8 w-8 place-items-center border border-stroke bg-white transition-transform group-open/details:rotate-180"
           >
             ↓
           </span>
@@ -126,12 +126,12 @@ export default function ProjectCard({
                   <li key={g.alt}>
                     <figure>
                       {g.src ? (
-                        <a href={g.src} target="_blank" rel="noopener" className="block overflow-hidden rounded-xl border border-stroke">
+                        <a href={g.src} target="_blank" rel="noopener" className="block overflow-hidden border border-stroke">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={g.src} alt={g.alt} width={g.width} height={g.height} loading="lazy" className="h-auto w-full" />
                         </a>
                       ) : (
-                        <div className="grid aspect-[4/3] place-items-center rounded-xl border border-dashed border-ink-300 bg-brand-50 text-sm text-ink-500">
+                        <div className="grid aspect-[4/3] place-items-center border border-dashed border-ink-300 bg-brand-50 text-sm text-ink-500">
                           Image coming soon
                         </div>
                       )}
@@ -165,7 +165,7 @@ export default function ProjectCard({
               </h3>
               <ul className="grid gap-3 md:grid-cols-2">
                 {p.work.map((w) => (
-                  <li key={w.title} className="rounded-2xl bg-surface p-5">
+                  <li key={w.title} className="bg-surface p-5">
                     <h4 className="text-base mb-1.5">{w.title}</h4>
                     {w.text && <p className="text-sm text-ink-700 leading-relaxed">{w.text}</p>}
                     {w.points && (
@@ -187,13 +187,13 @@ export default function ProjectCard({
                 SEO scores
               </h3>
               {p.seoScores.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-ink-300 bg-brand-50 p-6 text-center text-ink-500">
+                <p className="border border-dashed border-ink-300 bg-brand-50 p-6 text-center text-ink-500">
                   SEO score screenshots coming soon.
                 </p>
               ) : (
                 <ul className="grid gap-4 sm:grid-cols-2">
                   {p.seoScores.map((s) => (
-                    <li key={s.label} className="rounded-2xl bg-surface p-4">
+                    <li key={s.label} className="bg-surface p-4">
                       <p className="font-bold">{s.label}</p>
                       {(s.before || s.after) && (
                         <p className="text-sm text-ink-700">
@@ -203,7 +203,7 @@ export default function ProjectCard({
                       )}
                       {s.image && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={s.image} alt={`Screenshot: ${s.label}`} className="mt-3 rounded-xl border border-stroke" />
+                        <img src={s.image} alt={`Screenshot: ${s.label}`} className="mt-3 border border-stroke" />
                       )}
                     </li>
                   ))}
@@ -223,7 +223,7 @@ export default function ProjectCard({
                   <li key={c.hex} className="flex items-center gap-2 text-xs">
                     <span
                       aria-hidden="true"
-                      className="block w-6 h-6 rounded border border-stroke"
+                      className="block w-6 h-6 border border-stroke"
                       style={{ backgroundColor: c.hex }}
                     />
                     <span>

@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f6f4f1",
+  themeColor: "#e7eae6",
 };
 
 // Tracking only on the production deployment: preview URLs and local dev stay out of GA4 and Clarity.

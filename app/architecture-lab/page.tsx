@@ -163,7 +163,7 @@ function Section({
 
 function FlowNode({ title, detail, tone }: { title: string; detail?: string; tone: string }) {
   return (
-    <li className={`rounded-2xl px-4 py-3 ${tone}`}>
+    <li className={`px-4 py-3 ${tone}`}>
       <span className="block font-bold">{title}</span>
       {detail && <span className="block text-xs text-ink-700 mt-0.5">{detail}</span>}
     </li>
@@ -207,13 +207,13 @@ export default function ArchitectureLabPage() {
             By Antoine Smolar · Last updated <time dateTime={pageUpdated("/architecture-lab")}>{formatDate(pageUpdated("/architecture-lab"))}</time>{" "}
             · Dates and statuses across the site are reviewed regularly and written as “as of”, so they stay accurate.
           </p>
-          <p className="text-sm text-ink-700 max-w-3xl mb-8 -mt-4 rounded-2xl bg-white/70 border border-stroke px-4 py-3">
+          <p className="text-sm text-ink-700 max-w-3xl mb-8 -mt-4 bg-white/70 border border-stroke px-4 py-3">
             <strong className="font-bold">No tech background?</strong> Each section below is a card
             with a short{" "}
-            <span className="rounded-full bg-brand-50 px-2 py-0.5">In plain words</span>{" "}
+            <span className="bg-brand-50 px-2 py-0.5">In plain words</span>{" "}
             explanation. Click a card to open the technical details.
           </p>
-          <div className="mb-8 max-w-3xl rounded-2xl border border-stroke bg-white/80 p-5">
+          <div className="mb-8 max-w-3xl border border-stroke bg-white/80 p-5">
             <p className="text-sm text-ink-700 mb-4">
               <strong className="font-bold text-ink-900">Built with AI, directed by me.</strong> This
               site was vibe-coded: Claude wrote the code as a coding partner. What I brought is the part
@@ -258,7 +258,7 @@ export default function ArchitectureLabPage() {
           </div>
           <ul className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             {stats.map((s, i) => (
-              <li key={s.label} className={`rounded-2xl p-4 ${tones[i % tones.length]}`}>
+              <li key={s.label} className={`p-4 ${tones[i % tones.length]}`}>
                 <span className="block text-3xl font-bold">{s.value}</span>
                 <span className="block text-sm text-ink-700">{s.label}</span>
               </li>
@@ -271,7 +271,7 @@ export default function ArchitectureLabPage() {
         <ul className="max-w-6xl mx-auto px-6 py-2 flex gap-1 overflow-x-auto text-sm whitespace-nowrap">
           {toc.map((t) => (
             <li key={t.id}>
-              <a href={`#${t.id}`} className="block px-3 py-1.5 rounded-full text-ink-700 hover:bg-brand-100">
+              <a href={`#${t.id}`} className="block px-3 py-1.5 text-ink-700 hover:bg-brand-100">
                 {t.label}
               </a>
             </li>
@@ -298,7 +298,7 @@ export default function ArchitectureLabPage() {
             </p>
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 border-l-2 border-ink-100 pl-4 ml-4">
               {routes.slice(1).map((r, i) => (
-                <li key={r.path} className={`rounded-2xl p-4 ${tones[i % tones.length]}`}>
+                <li key={r.path} className={`p-4 ${tones[i % tones.length]}`}>
                   <a href={r.path} className="font-mono text-sm link">
                     {r.path}
                   </a>
@@ -340,7 +340,7 @@ export default function ArchitectureLabPage() {
               <li key={s.name} className="card p-5">
                 <span
                   aria-hidden="true"
-                  className={`inline-block w-3 h-3 rounded-full mb-3 ring-1 ring-ink-100 ${tones[i % tones.length]}`}
+                  className={`inline-block w-3 h-3 mb-3 ring-1 ring-ink-100 ${tones[i % tones.length]}`}
                 />
                 <h3 className="text-base mb-1">{s.name}</h3>
                 <p className="text-sm text-ink-700">{s.why}</p>
@@ -371,7 +371,7 @@ export default function ArchitectureLabPage() {
               <ul className="space-y-2 text-sm">
                 {landmarks.map((l) => (
                   <li key={l.tag} className="flex gap-3">
-                    <code className="shrink-0 rounded-lg bg-surface px-2 py-0.5">{l.tag}</code>
+                    <code className="shrink-0 bg-surface px-2 py-0.5">{l.tag}</code>
                     <span className="text-ink-700">{l.use}</span>
                   </li>
                 ))}
@@ -380,10 +380,10 @@ export default function ArchitectureLabPage() {
             <div className="card p-6">
               <h3 className="text-base mb-4">Heading hierarchy</h3>
               <ul className="space-y-2 text-sm font-mono">
-                <li className="rounded-lg bg-brand-100 px-3 py-2">H1 · one per page (page subject)</li>
-                <li className="rounded-lg bg-accent-100 px-3 py-2 ml-6">H2 · each section (My skills, Portfolio…)</li>
-                <li className="rounded-lg bg-accent-50 px-3 py-2 ml-12">H3 · each card (a skill, a project, a question)</li>
-                <li className="rounded-lg bg-brand-50 px-3 py-2 ml-18">H4 · details inside a project</li>
+                <li className="bg-brand-100 px-3 py-2">H1 · one per page (page subject)</li>
+                <li className="bg-accent-100 px-3 py-2 ml-6">H2 · each section (My skills, Portfolio…)</li>
+                <li className="bg-accent-50 px-3 py-2 ml-12">H3 · each card (a skill, a project, a question)</li>
+                <li className="bg-brand-50 px-3 py-2 ml-18">H4 · details inside a project</li>
               </ul>
             </div>
           </div>
@@ -397,7 +397,7 @@ export default function ArchitectureLabPage() {
                   <span className="text-sm text-ink-700">{b.where}</span>
                 </div>
                 <p className="px-6 pt-4 text-sm text-ink-700">{b.why}</p>
-                <pre className="m-6 mt-3 max-h-64 overflow-auto rounded-xl border border-stroke bg-surface p-4 text-xs font-mono">
+                <pre className="m-6 mt-3 max-h-64 overflow-auto border border-stroke bg-surface p-4 text-xs font-mono">
                   {JSON.stringify(b.data, null, 2)}
                 </pre>
               </li>
@@ -449,7 +449,7 @@ export default function ArchitectureLabPage() {
               </li>
             ))}
           </ul>
-          <pre className="mt-6 overflow-auto rounded-xl border border-stroke bg-surface p-4 text-xs font-mono">
+          <pre className="mt-6 overflow-auto border border-stroke bg-surface p-4 text-xs font-mono">
             {`${aiBotCategories
               .map((c) => `# ${c.label}\nUser-Agent: ${c.bots.map((b) => b.name).join("\nUser-Agent: ")}\nAllow: /`)
               .join("\n\n")}
@@ -474,19 +474,19 @@ Sitemap: /sitemap.xml`}
             <div className="card p-6">
               <h3 className="text-base mb-4">Anatomy of an answer</h3>
               <ol className="space-y-3">
-                <li className="rounded-2xl bg-brand-100 p-4">
+                <li className="bg-brand-100 p-4">
                   <span className="block text-xs text-ink-500 mb-1">① Question, phrased naturally</span>
                   <span className="font-bold">{sample.question}</span>
                 </li>
-                <li className="rounded-2xl bg-accent-100 p-4">
+                <li className="bg-accent-100 p-4">
                   <span className="block text-xs text-ink-500 mb-1">② Direct answer + figure in the first sentence</span>
                   {sample.answer.split(". ")[0]}.
                 </li>
-                <li className="rounded-2xl bg-accent-50 p-4">
+                <li className="bg-accent-50 p-4">
                   <span className="block text-xs text-ink-500 mb-1">③ Context in one or two sentences</span>
                   {sample.answer.split(". ").slice(1).join(". ")}
                 </li>
-                <li className="rounded-2xl bg-brand-50 p-4">
+                <li className="bg-brand-50 p-4">
                   <span className="block text-xs text-ink-500 mb-1">④ Source at the end</span>
                   {sample.sources[0].label}
                 </li>
@@ -518,11 +518,11 @@ Sitemap: /sitemap.xml`}
             <FlowNode title="Google Tag Manager" detail={`Web container ${GTM_ID}`} tone="bg-accent-100" />
             <Arrow />
             <li className="grid gap-3">
-              <span className="rounded-2xl px-4 py-3 bg-accent-50">
+              <span className="px-4 py-3 bg-accent-50">
                 <span className="block font-bold">Google Analytics 4</span>
                 <span className="block text-xs text-ink-700 mt-0.5">Property {GA4_ID} · {trackingEvents.filter((e) => e.type === "conversion").length} conversion, {trackingEvents.filter((e) => e.type === "key_event").length} key events</span>
               </span>
-              <span className="rounded-2xl px-4 py-3 bg-brand-50">
+              <span className="px-4 py-3 bg-brand-50">
                 <span className="block font-bold">Microsoft Clarity</span>
                 <span className="block text-xs text-ink-700 mt-0.5">Project {CLARITY_ID} · loads only after consent</span>
               </span>
@@ -538,7 +538,7 @@ Sitemap: /sitemap.xml`}
             events, so the hierarchy lives in this plan: only <code>generate_lead</code> would be imported into
             Google Ads as a conversion.
           </p>
-          <div className="mb-4 max-w-3xl rounded-2xl bg-accent-50 p-4 text-sm text-ink-700">
+          <div className="mb-4 max-w-3xl bg-accent-50 p-4 text-sm text-ink-700">
             <p className="font-bold text-ink-900">What testing caught</p>
             <p className="mt-1">
               The first real-time test showed every hit still flagged as &ldquo;consent denied&rdquo; after clicking

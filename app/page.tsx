@@ -186,7 +186,7 @@ export default function Home() {
                     sizes="(min-width: 1024px) 300px, 60vw"
                     className="h-auto w-full"
                   />
-                  <span className="absolute right-2.5 top-2.5 rounded-full bg-brand-700 px-2.5 py-1.5 text-xs font-bold text-white">
+                  <span className="absolute right-2.5 top-2.5 bg-brand-700 px-2.5 py-1.5 text-xs font-bold text-white">
                     Letters · PDF
                   </span>
                 </a>
@@ -198,7 +198,7 @@ export default function Home() {
                     sizes="(min-width: 1024px) 300px, 60vw"
                     className="h-auto w-full"
                   />
-                  <span className="absolute right-2.5 top-2.5 rounded-full bg-brand-700 px-2.5 py-1.5 text-xs font-bold text-white">
+                  <span className="absolute right-2.5 top-2.5 bg-brand-700 px-2.5 py-1.5 text-xs font-bold text-white">
                     CV · PDF
                   </span>
                 </a>
@@ -241,7 +241,7 @@ export default function Home() {
                 <div className={`gs-proof${i === 0 ? " is-on" : ""}`}>
                   <ul className="grid w-full max-w-md gap-2.5">
                     {s.proof.map((l) => (
-                      <li key={l} className="rounded-xl bg-white px-4 py-3 font-bold shadow-(--shadow-elev-1)">
+                      <li key={l} className="bg-white px-4 py-3 font-bold shadow-(--shadow-elev-1)">
                         {l}
                       </li>
                     ))}
@@ -254,9 +254,10 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="portfolio" aria-labelledby="portfolio-title" className="scroll-mt-16">
-        <div className="max-w-6xl mx-auto px-6 pt-20 pb-8">
-          <h2 id="portfolio-title" data-reveal className="text-4xl sm:text-5xl mb-10">
+      {/* Portfolio on a deep teal band, set apart from the profile above. */}
+      <section id="portfolio" aria-labelledby="portfolio-title" className="scroll-mt-16 mt-16 bg-brand-900">
+        <div className="max-w-6xl mx-auto px-6 py-20">
+          <h2 id="portfolio-title" data-reveal className="text-4xl sm:text-5xl mb-10 text-white">
             Portfolio
           </h2>
           <ul className="grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-4">

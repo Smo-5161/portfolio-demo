@@ -41,7 +41,7 @@ export default function SlideViewer({ title, slides, labels, pdf, width = 1600, 
       }}
       className="outline-none"
     >
-      <div className="relative overflow-hidden rounded-2xl border border-stroke bg-surface">
+      <div className="relative overflow-hidden border border-stroke bg-surface">
         <Image
           key={slides[i]}
           src={slides[i]}
@@ -75,7 +75,7 @@ export default function SlideViewer({ title, slides, labels, pdf, width = 1600, 
             onClick={() => go(i - 1)}
             disabled={i === 0}
             aria-label="Previous slide"
-            className="grid h-10 w-10 place-items-center rounded-full border border-stroke bg-white hover:bg-brand-50 disabled:opacity-40"
+            className="grid h-10 w-10 place-items-center border border-stroke bg-white hover:bg-brand-50 disabled:opacity-40"
           >
             ←
           </button>
@@ -87,7 +87,7 @@ export default function SlideViewer({ title, slides, labels, pdf, width = 1600, 
             onClick={() => go(i + 1)}
             disabled={i === slides.length - 1}
             aria-label="Next slide"
-            className="grid h-10 w-10 place-items-center rounded-full bg-brand-700 text-white hover:bg-brand-900 disabled:opacity-40"
+            className="grid h-10 w-10 place-items-center bg-brand-700 text-white hover:bg-brand-900 disabled:opacity-40"
           >
             →
           </button>
@@ -112,7 +112,7 @@ export default function SlideViewer({ title, slides, labels, pdf, width = 1600, 
               onClick={() => go(n)}
               aria-label={`Go to slide ${n + 1}${labels?.[n] ? `: ${labels[n]}` : ""}`}
               aria-current={n === i}
-              className={`block w-28 overflow-hidden rounded-lg border-2 transition-colors ${
+              className={`block w-28 overflow-hidden border-2 transition-colors ${
                 n === i ? "border-brand-700" : "border-transparent opacity-70 hover:opacity-100"
               }`}
             >

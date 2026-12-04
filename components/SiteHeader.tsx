@@ -11,7 +11,7 @@ export default function SiteHeader() {
     <header className="sticky top-0 z-50 bg-surface/85 backdrop-blur-md">
       <a
         href="#content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:rounded-full focus:bg-brand-100 focus:px-4 focus:py-2 focus:text-ink-900"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:bg-brand-100 focus:px-4 focus:py-2 focus:text-ink-900"
       >
         Skip to content
       </a>
@@ -19,10 +19,10 @@ export default function SiteHeader() {
         <Link href="/" aria-label="Antoine Smolar, home" className="flex shrink-0 items-center gap-2.5 font-extrabold tracking-tight text-ink-900">
           <span
             aria-hidden="true"
-            className="relative grid h-8 w-8 place-items-center rounded-[9px] bg-brand-700 text-xs font-bold tracking-wide text-white"
+            className="relative grid h-8 w-8 place-items-center bg-brand-700 text-xs font-bold tracking-wide text-white"
           >
             AS
-            <span className="absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full bg-accent-500 ring-2 ring-surface" />
+            <span className="absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 bg-accent-500 ring-2 ring-surface" />
           </span>
           {/* On narrow phones the monogram alone stands for the name, so the nav keeps one line. */}
           <span className="hidden min-[400px]:inline whitespace-nowrap">Antoine Smolar</span>
@@ -33,7 +33,7 @@ export default function SiteHeader() {
               <li key={a.href}>
                 <a
                   href={a.href}
-                  className="block whitespace-nowrap px-2.5 sm:px-3 py-2.5 rounded-xl text-ink-700 hover:text-ink-900 hover:bg-white transition-colors"
+                  className="block whitespace-nowrap px-2.5 sm:px-3 py-2.5 text-ink-700 hover:text-ink-900 hover:bg-white transition-colors"
                 >
                   {a.label}
                 </a>

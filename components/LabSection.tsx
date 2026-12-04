@@ -78,7 +78,7 @@ export default function LabSection({ id, eyebrow, title, plain, cta, code, child
           </div>
           <span
             aria-hidden="true"
-            className={`grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-100 text-lg transition-transform duration-300 ${
+            className={`grid h-10 w-10 shrink-0 place-items-center bg-brand-100 text-lg transition-transform duration-300 ${
               open ? "rotate-45" : ""
             }`}
           >
@@ -87,9 +87,9 @@ export default function LabSection({ id, eyebrow, title, plain, cta, code, child
         </div>
 
         {plain && (
-          <div className="mt-5 max-w-3xl rounded-2xl bg-brand-50 p-5">
+          <div className="mt-5 max-w-3xl bg-brand-50 p-5">
             <p className="mb-1 flex items-center gap-2 text-sm font-bold">
-              <span aria-hidden="true" className="grid h-6 w-6 place-items-center rounded-full bg-white text-xs">
+              <span aria-hidden="true" className="grid h-6 w-6 place-items-center bg-white text-xs">
                 i
               </span>
               In plain words
