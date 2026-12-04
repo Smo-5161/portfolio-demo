@@ -1,4 +1,4 @@
-// Root layout: metadata defaults, consent defaults, A/B test script, tracking (production only), header, contact block, footer and consent banner.
+// Root layout: metadata defaults, consent defaults, A/B test script, tracking (production only), header, footer (with the contact details) and consent banner.
 import TrackingEvents from "@/components/TrackingEvents";
 import Reveal from "@/components/Reveal";
 import type { Metadata, Viewport } from "next";
@@ -7,7 +7,6 @@ import Analytics, { consentDefaults } from "@/components/Analytics";
 import ConsentBanner from "@/components/ConsentBanner";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import ContactBlock from "@/components/ContactBlock";
 import { abScript } from "@/lib/ab-test";
 import { JsonLd, websiteJsonLd } from "@/lib/jsonld";
 import { GTM_ID } from "@/lib/tracking";
@@ -72,7 +71,6 @@ export default function RootLayout({
         <JsonLd data={websiteJsonLd} />
         <SiteHeader />
         <div id="content">{children}</div>
-        <ContactBlock />
         <SiteFooter />
         <TrackingEvents portfolioPaths={routes.filter((r) => r.portfolio).map((r) => r.path)} />
         <ConsentBanner />

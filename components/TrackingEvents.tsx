@@ -20,6 +20,7 @@ function push(event: string, params: Record<string, unknown>) {
 /** Where on the page a link sits: header, footer, or the id of the closest section/article. */
 function locationOf(el: Element) {
   if (el.closest("header")) return "header";
+  if (el.closest("#contact")) return "contact";
   if (el.closest("footer")) return "footer";
   return el.closest("article[id], section[id]")?.id ?? "page";
 }
