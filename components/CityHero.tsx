@@ -326,8 +326,8 @@ export default function CityHero({ label }: { label: string }) {
       const look = new THREE.Vector3();
       const render = (t: number) => {
         const e = ease(p);
-        camera.position.set(lerp(-6, -60, e) + smx * 4, lerp(62, 150, e) + smy * 3, lerp(-95, -200, e));
-        look.set(lerp(0, 10, e), lerp(40, 0, e), lerp(60, 45, e));
+        camera.position.set(lerp(-6, -60, e) + smx * 4, lerp(30, 150, e) + smy * 3, lerp(-62, -200, e));
+        look.set(lerp(0, 10, e), lerp(48, 0, e), lerp(60, 45, e));
         camera.lookAt(look);
         camUniform.value.copy(camera.position);
         time.value = t;

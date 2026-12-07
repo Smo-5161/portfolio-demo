@@ -185,11 +185,11 @@ void main() {
   c *= 0.84 + 0.16 * sin(uv.y * 320.0); // scanlines
   if (uFrame > 0.5) {
     float inner = step(0.025, uv.x) * step(uv.x, 0.975) * step(0.015, uv.y) * step(uv.y, 0.985);
-    c = mix(vec3(0.85, 0.9, 1.0), c, inner);
+    c = mix(vec3(0.5, 0.55, 0.65), c, inner);
   }
   // now and then a sign stutters
   float flick = step(0.985, fract(sin(floor(uTime * 8.0) * 12.9898 + seed) * 43758.5453));
-  c *= (2.0 - flick * 1.4);
+  c *= (kind > 3.5 ? 1.25 : 1.8) * (1.0 - flick * 0.7);
   gl_FragColor = vec4(applyFog(c, vDepth), 1.0);
 }`;
 

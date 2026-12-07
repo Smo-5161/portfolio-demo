@@ -67,7 +67,7 @@ export function buildCity() {
     const x = i * C + (n ? 0 : (r(1) - 0.5) * 2.5), z = j * C + 6 + (n ? 0 : (r(2) - 0.5) * 2.5);
     if (!n && (riverDist(x, z) < 3 || r(3) < 0.1)) continue;
     if (!n && Math.abs(x) < 46 && z > 8 && z < 34) continue; // waterfront: the signed towers stand in front
-    if (!n && Math.hypot(x + 6, z + 95) < 30) continue; // room around the camera's starting point
+    if (!n && Math.hypot(x + 6, z + 62) < 22) continue; // room around the camera's starting point
     const base = n ? Math.max(4, land(x, z)) : land(x, z);
     const core = Math.abs(i) < 9 && j > -2 && j < 14;
     const bank = sm(0, 40, riverDist(x, z));
