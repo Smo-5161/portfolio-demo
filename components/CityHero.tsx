@@ -53,11 +53,11 @@ const land = (x: number, z: number) => {
 };
 
 // Linear-space colours.
-const BODY: number[][] = [[0.03, 0.07, 0.13], [0.025, 0.08, 0.09], [0.045, 0.04, 0.055], [0.035, 0.045, 0.09], [0.07, 0.06, 0.055]];
+const BODY: number[][] = [[0.05, 0.11, 0.2], [0.04, 0.12, 0.14], [0.07, 0.06, 0.09], [0.06, 0.07, 0.15], [0.1, 0.085, 0.08]];
 const LED: number[][] = [[1, 0.12, 0.5], [0.12, 0.85, 1], [1, 0.6, 0.15], [0.5, 0.35, 1], [0.12, 0.8, 0.7], [1, 0.35, 0.12]];
 // style: 0 none, 1 bands, 2 outline, 3 wash, 4 rock podium
 type Box = { x: number; z: number; y: number; w: number; d: number; h: number; seed: number; body: number[]; led: number[]; style: number };
-type Tower = { x: number; z: number; top: number; w: number; d: number; n?: Sign; ant: boolean };
+type Tower = { x: number; z: number; top: number; yb: number; w: number; d: number; n?: Sign; ant: boolean; seed: number };
 
 function buildCity() {
   const C = 10, boxes: Box[] = [], towers: Tower[] = [];
@@ -71,23 +71,27 @@ function buildCity() {
     const core = Math.abs(i) < 9 && j > -2 && j < 14;
     const bank = sm(0, 40, riverDist(x, z));
     const tall = r(4);
-    const h = n ? n[1] : (core ? 10 + Math.pow(tall, 1.6) * 75 : 5 + Math.pow(tall, 2.4) * 55) * (0.35 + 0.65 * bank);
+    // Low houses on the near bank, in front of the camera's starting point.
+    const fore = z < -28 && Math.abs(x) < 80;
+    if (!n && Math.hypot(x + 6, z + 42) < 14) continue;
+    const h = n ? n[1] : fore ? 4 + tall * 9 : (core ? 14 + Math.pow(tall, 1.4) * 120 : 5 + Math.pow(tall, 2.4) * 60) * (0.35 + 0.65 * bank);
     const w = n ? 7 : 3.5 + r(5) * 4.5, d = n ? 7 : 3.5 + r(6) * 4.5;
     const seed = i * 97 + j;
     const body = BODY[Math.floor(r(14) * BODY.length)];
-    const led = h > 30 && r(11) < 0.7 ? LED[Math.floor(r(12) * LED.length)] : [0, 0, 0];
+    const led = h > 25 && r(11) < 0.85 ? LED[Math.floor(r(12) * LED.length)] : [0, 0, 0];
     const style = led[0] + led[1] + led[2] > 0 ? 1 + Math.floor(r(15) * 3) : 0;
     // Hillside podium in rock, from below the ground up to the building's foot.
     if (base > 1.5) boxes.push({ x, z, y: -2, w: w + 2, d: d + 2, h: base + 2, seed, body, led: [0, 0, 0], style: 4 });
-    let y = base, ww = w, dd = d, left = h;
+    let y = base, ww = w, dd = d, left = h, yb = base;
     const nt = n ? 1 : h > 40 ? 1 + Math.floor(r(7) * 3) : 1;
     for (let t = 0; t < nt; t++) {
       const th = t === nt - 1 ? left : left * (0.45 + r(8 + t) * 0.25);
       boxes.push({ x, z, y, w: ww, d: dd, h: th, seed: seed + t * 0.37, body, led, style: t === nt - 1 ? style : 0 });
+      yb = y;
       y += th; left -= th;
       if (t < nt - 1) { ww *= 0.72; dd *= 0.72; }
     }
-    towers.push({ x, z, top: y, w: ww, d: dd, n, ant: h > 55 && r(13) < 0.6 });
+    towers.push({ x, z, top: y, yb, w: ww, d: dd, n, ant: h > 55 && r(13) < 0.6, seed });
   }
   return { boxes, towers };
 }
@@ -138,7 +142,7 @@ void main() {
   float diff = 0.45 + 0.55 * max(dot(n, normalize(vec3(-0.5, 0.6, -0.45))), 0.0);
   vec3 V = normalize(uCam - vWorld);
   float fres = pow(1.0 - max(dot(V, n), 0.0), 4.0);
-  vec3 sky = mix(vec3(0.35, 0.12, 0.10), vec3(0.06, 0.05, 0.16), clamp(vWorld.y / 160.0, 0.0, 1.0));
+  vec3 sky = mix(vec3(0.4, 0.12, 0.3), vec3(0.08, 0.06, 0.2), clamp(vWorld.y / 160.0, 0.0, 1.0));
   vec3 col = vBody * diff;
   vec3 emis = vec3(0.0);
   float h = vLocal.y;
@@ -162,10 +166,15 @@ void main() {
     // whole floors tend to be lit or dark together, like offices and flats
     float floorLit = step(0.35, hash(vec3(c.y, seed, faceId)));
     float lit = step(0.45, r) * floorLit;
-    vec3 wc = mix(vec3(1.0, 0.66, 0.34), vec3(0.7, 0.85, 1.0), step(0.88, hash(vec3(c.yx, seed))));
+    // offices (tall towers) mostly cool white, homes mostly warm
+    float cool = vSize.y > 40.0 ? 0.75 : 0.12;
+    vec3 wc = mix(vec3(1.0, 0.66, 0.34), vec3(0.72, 0.88, 1.0), step(1.0 - cool, hash(vec3(c.yx, seed))));
     emis += wc * win * lit * (0.25 + 0.6 * hash(vec3(c, seed + 1.0)));
     col = mix(col, col * 0.55 + sky * 0.25, win);
     col += sky * fres * 0.9;
+    col += 0.035 * step(f.x, 0.07); // mullions
+    // coloured light spilling up from the street and from the building's own neon
+    col += vec3(0.10, 0.04, 0.18) * exp(-(vWorld.y - 0.0) / 30.0) + vLed * 0.06;
     // facade lighting
     if (style > 0.5 && style < 1.5) {
       float band = smoothstep(2.75, 2.95, abs(fract(h / 6.0) - 0.5) * 6.0); // thin line every 6 m
@@ -225,6 +234,54 @@ void main() {
   gl_FragColor = vec4(mix(c, uFogColor, fog), 1.0);
 }`;
 
+const SCREEN_VS = /* glsl */ `
+attribute vec2 aInfo;
+varying vec2 vUv;
+varying vec2 vInfo;
+varying float vDepth;
+void main() {
+  vUv = uv; vInfo = aInfo;
+  vec4 mv = viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0);
+  vDepth = -mv.z;
+  gl_Position = projectionMatrix * mv;
+}`;
+
+const SCREEN_FS = /* glsl */ `
+uniform float uTime;
+uniform vec3 uFogColor;
+uniform float uFogDensity;
+varying vec2 vUv;
+varying vec2 vInfo;
+varying float vDepth;
+vec3 pal(float t) { return 0.5 + 0.5 * cos(6.2831 * (vec3(0.0, 0.33, 0.67) + t)); }
+void main() {
+  vec2 uv = vUv;
+  float seed = vInfo.x, kind = vInfo.y, t = uTime * 0.6 + seed;
+  vec3 c;
+  if (kind < 0.5) { // drifting colour fields
+    float v = sin(uv.x * 6.0 + t) + sin(uv.y * 8.0 - t * 1.3) + sin((uv.x + uv.y) * 5.0 + t * 0.7);
+    c = mix(vec3(1.0, 0.08, 0.55), vec3(0.08, 0.75, 1.0), 0.5 + 0.5 * sin(v));
+  } else if (kind < 1.5) { // hexagon grid with a pulse
+    vec2 p = uv * vec2(5.0, 9.0);
+    p.x += mod(floor(p.y), 2.0) * 0.5;
+    float d = length(fract(p) - 0.5);
+    float pulse = 0.5 + 0.5 * sin(t * 2.0 - length(uv - 0.5) * 12.0);
+    c = vec3(0.1, 1.0, 0.8) * step(0.32, d) * step(d, 0.42) * (0.3 + pulse) + vec3(0.01, 0.03, 0.05);
+  } else if (kind < 2.5) { // equaliser bars
+    float bx = floor(uv.x * 10.0);
+    float hgt = 0.15 + 0.75 * abs(sin(t * 1.7 + bx * 1.3));
+    c = mix(vec3(1.0, 0.55, 0.05), vec3(1.0, 0.05, 0.4), uv.y) * step(uv.y, hgt) * step(0.18, fract(uv.x * 10.0)) + vec3(0.03, 0.0, 0.05);
+  } else { // rings
+    float d = length((uv - 0.5) * vec2(1.0, 1.6));
+    c = pal(d * 1.5 - t * 0.3) * (0.55 + 0.45 * sin(d * 30.0 - t * 4.0));
+  }
+  c *= 0.82 + 0.18 * sin(uv.y * 320.0); // scanlines
+  float inner = step(0.025, uv.x) * step(uv.x, 0.975) * step(0.015, uv.y) * step(uv.y, 0.985);
+  c = mix(vec3(0.85, 0.9, 1.0), c, inner) * 2.0;
+  float fog = 1.0 - exp(-uFogDensity * uFogDensity * vDepth * vDepth);
+  gl_FragColor = vec4(mix(c, uFogColor, fog), 1.0);
+}`;
+
 const SKY_VS = /* glsl */ `
 varying vec3 vDir;
 void main() {
@@ -238,28 +295,34 @@ varying vec3 vDir;
 void main() {
   float y = vDir.y;
   vec3 top = vec3(0.004, 0.005, 0.02);
-  vec3 mid = vec3(0.03, 0.02, 0.08);
-  vec3 glow = vec3(0.5, 0.16, 0.09);
+  vec3 mid = vec3(0.07, 0.035, 0.13);
+  vec3 glow = vec3(0.55, 0.14, 0.28);
   vec3 c = mix(mid, top, smoothstep(0.05, 0.6, y));
   c = mix(c, glow, exp(-max(y, 0.0) * 16.0) * 0.75);
   c = mix(c, uFogColor, smoothstep(0.03, -0.05, y));
   gl_FragColor = vec4(c, 1.0);
 }`;
 
-const FOG_COLOR: [number, number, number] = [0.07, 0.045, 0.09];
-const FOG_DENSITY = 0.0042;
+const FOG_COLOR: [number, number, number] = [0.11, 0.06, 0.16];
+const FOG_DENSITY = 0.0036;
 
-function signTexture(n: Sign) {
+// Neon sign: glowing letters and frame on a dark panel.
+const NEON = ["#ff3fb4", "#ffc23f", "#b07bff", "#3fffc8"];
+function signTexture(n: Sign, k: number) {
   const c = document.createElement("canvas");
   c.width = 512; c.height = n[2] === "tool" ? 128 : 160;
   const g = c.getContext("2d");
   if (!g) return c;
-  g.fillStyle = n[2] === "claude" ? "#e8995b" : n[2] === "skill" ? "#d3e8e6" : "#f9dfc9";
+  const col = n[2] === "claude" ? "#ff9a4a" : n[2] === "skill" ? "#3fe0ff" : NEON[k % NEON.length];
+  g.fillStyle = "#07040d";
   g.fillRect(0, 0, c.width, c.height);
-  g.fillStyle = n[2] === "claude" ? "#1b2427" : "#0d3a40";
-  g.font = `800 ${Math.min(c.height * 0.62, 900 / n[0].length)}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+  g.strokeStyle = col; g.lineWidth = 6; g.shadowColor = col; g.shadowBlur = 18;
+  g.strokeRect(10, 10, c.width - 20, c.height - 20);
+  g.fillStyle = col;
+  g.font = `700 ${Math.min(c.height * 0.58, 860 / n[0].length)}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
   g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillText(n[0], c.width / 2, c.height / 2 + 4);
+  g.shadowBlur = 28; g.fillText(n[0], c.width / 2, c.height / 2 + 4);
+  g.shadowBlur = 0; g.fillStyle = "#ffffff"; g.globalAlpha = 0.55; g.fillText(n[0], c.width / 2, c.height / 2 + 4);
   return c;
 }
 
@@ -293,7 +356,7 @@ export default function CityHero({ label }: { label: string }) {
       }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.75));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.0;
+      renderer.toneMappingExposure = 1.1;
 
       const scene = new THREE.Scene();
       const fogColor = new THREE.Color(...FOG_COLOR);
@@ -339,20 +402,48 @@ export default function CityHero({ label }: { label: string }) {
       scene.add(city);
 
       // Signs on the front of the named towers
+      let signIndex = 0;
       for (const t of towers) {
         if (!t.n) continue;
-        const tex = new THREE.CanvasTexture(signTexture(t.n));
+        const tex = new THREE.CanvasTexture(signTexture(t.n, signIndex++));
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = 4;
         const hgt = t.n[2] === "tool" ? 3.2 : 4.6;
         const sign = new THREE.Mesh(
           new THREE.PlaneGeometry(t.w - 1.2, hgt),
-          new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(0.85, 0.85, 0.85), toneMapped: false }),
+          new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(2.2, 2.2, 2.2), toneMapped: false }),
         );
         sign.position.set(t.x, t.top - hgt / 2 - 1, t.z - t.d / 2 - 0.06);
         sign.rotation.y = Math.PI;
         scene.add(sign);
       }
+
+      // Animated screens on the tall towers (original abstract graphics, drawn in the shader)
+      const screens = towers.filter((t) => !t.n && t.top - t.yb > 40 && Math.abs(t.x) < 140 && t.z < 170 && hash(t.seed, 5, 5) < 0.55);
+      const bgeo = new THREE.PlaneGeometry(1, 1);
+      const info = new Float32Array(screens.length * 2);
+      screens.forEach((t, i) => info.set([hash(t.seed, 6, 6) * 100, Math.floor(hash(t.seed, 7, 7) * 4)], i * 2));
+      bgeo.setAttribute("aInfo", new THREE.InstancedBufferAttribute(info, 2));
+      const screenTime = { value: 0 };
+      const boards = new THREE.InstancedMesh(bgeo, new THREE.ShaderMaterial({
+        vertexShader: SCREEN_VS, fragmentShader: SCREEN_FS,
+        uniforms: { uTime: screenTime, uFogColor: { value: fogColor }, uFogDensity: { value: FOG_DENSITY } },
+      }), screens.length);
+      const q = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), upY = new THREE.Vector3(0, 1, 0);
+      screens.forEach((t, i) => {
+        const face = Math.floor(hash(t.seed, 8, 8) * 3); // 0 front, 1 left, 2 right
+        const span = face === 0 ? t.w : t.d;
+        const bw = span * 0.82, bh = Math.min((t.top - t.yb) * 0.4, bw * (1.2 + hash(t.seed, 9, 9)));
+        const yc = t.yb + (t.top - t.yb) * (0.35 + hash(t.seed, 10, 10) * 0.35);
+        if (face === 0) { ps.set(t.x, yc, t.z - t.d / 2 - 0.1); q.setFromAxisAngle(upY, Math.PI); }
+        else if (face === 1) { ps.set(t.x - t.w / 2 - 0.1, yc, t.z); q.setFromAxisAngle(upY, -Math.PI / 2); }
+        else { ps.set(t.x + t.w / 2 + 0.1, yc, t.z); q.setFromAxisAngle(upY, Math.PI / 2); }
+        sc.set(bw, bh, 1);
+        m4.compose(ps, q, sc);
+        boards.setMatrixAt(i, m4);
+      });
+      boards.frustumCulled = false;
+      scene.add(boards);
 
       // Antennas with blinking red lights
       const ants = towers.filter((t) => t.ant);
@@ -422,7 +513,7 @@ export default function CityHero({ label }: { label: string }) {
       const water = new Reflector(new THREE.PlaneGeometry(900, 900), {
         clipBias: 0.003,
         textureWidth: 512, textureHeight: 512,
-        color: 0x8a8aa8,
+        color: 0xa8a8c8,
         shader: {
           name: "CityWater",
           uniforms: {
@@ -440,7 +531,7 @@ export default function CityHero({ label }: { label: string }) {
       // Post-processing: bloom on windows, neon and signs
       const composer = new EffectComposer(renderer);
       composer.addPass(new RenderPass(scene, camera));
-      composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), small ? 0.45 : 0.6, 0.35, 1.05));
+      composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), small ? 0.8 : 1.0, 0.55, 0.95));
       composer.addPass(new OutputPass());
 
       const resize = () => {
@@ -463,11 +554,12 @@ export default function CityHero({ label }: { label: string }) {
       const look = new THREE.Vector3();
       const render = (time: number) => {
         const t = ease(p);
-        camera.position.set(lerp(-6, -60, t) + smx * 4, lerp(4, 140, t) + smy * 3, lerp(-14, -175, t));
-        look.set(lerp(0, 10, t), lerp(44, 0, t), lerp(40, 45, t));
+        camera.position.set(lerp(-6, -60, t) + smx * 4, lerp(16, 140, t) + smy * 3, lerp(-42, -175, t));
+        look.set(lerp(0, 10, t), lerp(38, 0, t), lerp(45, 45, t));
         camera.lookAt(look);
         camUniform.value.copy(camera.position);
         waterUniforms.uTime.value = time;
+        screenTime.value = time;
         beaconMat.color.setRGB(0.3 + 3.7 * Math.max(0, Math.sin(time * 2.2)), 0.2, 0.15);
         moveTraffic(time);
         composer.render();
