@@ -104,7 +104,7 @@ export default function LabSection({ id, eyebrow, title, plain, cta, code, child
             onClick={(e) => e.stopPropagation()}
             className="btn btn-primary mt-5"
           >
-            {cta.label} →
+            {cta.label}
           </a>
         )}
 

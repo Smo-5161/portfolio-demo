@@ -267,7 +267,7 @@ export default function ArchitectureLabPage() {
         </div>
       </div>
 
-      <nav aria-label="Report sections" className="sticky top-16 z-40 bg-surface/85 backdrop-blur-md border-b border-stroke">
+      <nav aria-label="Report sections" className="sticky top-16 z-40 bg-surface border-b border-stroke">
         <ul className="max-w-6xl mx-auto px-6 py-2 flex gap-1 overflow-x-auto text-sm whitespace-nowrap">
           {toc.map((t) => (
             <li key={t.id}>

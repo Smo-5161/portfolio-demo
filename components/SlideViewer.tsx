@@ -39,7 +39,6 @@ export default function SlideViewer({ title, slides, labels, pdf, width = 1600, 
         if (e.key === "ArrowRight") go(i + 1);
         if (e.key === "ArrowLeft") go(i - 1);
       }}
-      className="outline-none"
     >
       <div className="relative overflow-hidden border border-stroke bg-surface">
         <Image
