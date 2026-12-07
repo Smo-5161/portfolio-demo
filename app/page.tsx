@@ -1,5 +1,6 @@
 // Home page: hero (3D night city), CV and letters, three skills with proof, and the portfolio grid.
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import Image, { type StaticImageData } from "next/image";
 import { isEmptySection } from "@/lib/portfolio-data";
 import cvPreview from "@/public/cv/cv-preview.webp";
@@ -18,6 +19,7 @@ import { aiBots } from "@/lib/ai-bots";
 import { faq } from "@/lib/faq";
 import { trackingEvents } from "@/data/lab";
 import SkillsSlide from "@/components/SkillsSlide";
+import PortfolioZoom from "@/components/PortfolioZoom";
 import CityHero, { CITY_SIGNS } from "@/components/CityHero";
 import { AB_TEST, ctaScript } from "@/lib/ab-test";
 
@@ -33,6 +35,9 @@ const cityLabel = `Night city by a river, inspired by Chongqing. The towers in f
 const cityScript =
   "if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('city-on','header-clear')";
 
+
+// One muted outline colour per portfolio section, so the eight cards read as different parts.
+const EDGES = ["#5f8f8a", "#9a8a6a", "#6b7ea3", "#9a7480", "#7f8f62", "#8a7a9e", "#a08560", "#5f8fa3"];
 
 // Counts read from the site's own data, never typed by hand.
 const conversions = trackingEvents.filter((e) => e.type === "conversion").length;
@@ -158,7 +163,7 @@ function Thumbnail({ thumb, tone }: { thumb?: Thumb; tone: string }) {
 
 export default function Home() {
   return (
-    <main>
+    <main className="snap-page">
       <JsonLd data={profilePageJsonLd} />
 
       {/* Hero: night city drawn on a canvas (components/CityHero.tsx), the camera flies up and back
@@ -294,10 +299,11 @@ export default function Home() {
           <ul className="grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {projects.map((p, i) => {
               const tone = i % 2 ? "bg-accent-50" : "bg-brand-50";
+              const edge = { "--edge": EDGES[i % EDGES.length] } as CSSProperties;
               return isEmptySection(p.href) ? (
                 // No content yet: shown as upcoming, not linked to an empty page.
                 <li key={p.href}>
-                  <div className="card block h-full overflow-hidden border-dashed!">
+                  <div className="card edge block h-full overflow-hidden border-dashed!" style={edge}>
                     <Thumbnail thumb={p.thumb} tone={tone} />
                     <div className="p-5">
                       {/* Badge kept outside the heading so the h3 text is just the section name. */}
@@ -311,7 +317,7 @@ export default function Home() {
                 </li>
               ) : (
                 <li key={p.href}>
-                  <Link href={p.href} className="card card-interactive block h-full overflow-hidden">
+                  <Link href={p.href} data-zoom className="card edge card-interactive block h-full overflow-hidden" style={edge}>
                     <Thumbnail thumb={p.thumb} tone={tone} />
                     <div className="p-5">
                       <h3 className="mb-1 text-lg">{p.label}</h3>
@@ -323,6 +329,7 @@ export default function Home() {
             })}
           </ul>
         </div>
+        <PortfolioZoom />
       </section>
     </main>
   );

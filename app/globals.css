@@ -234,12 +234,11 @@
     overflow: hidden;
     background: linear-gradient(180deg, #05060f 0%, #1a1230 60%, #4a2533 100%);
   }
-  .city-on .city-hero { height: calc(220svh - 4rem); }
+  .city-on .city-hero { height: calc(320svh - 4rem); }
   .city-on .city-pin { position: sticky; top: 0; height: 100svh; }
   /* The hero runs under the header, which is see-through while it covers the city. */
   .city-on .city-hero { margin-top: -4rem; }
   .header-clear header {
-    background: transparent !important; /* over the utility classes of the header */
     border-color: transparent !important;
     backdrop-filter: none !important;
   }
@@ -279,7 +278,7 @@
     margin-top: -40svh;
   }
   @media (max-width: 767px) {
-    .city-on .city-hero { height: calc(170svh - 4rem); }
+    .city-on .city-hero { height: calc(230svh - 4rem); }
   }
 
   /* Home: CV in front, a recommendation letter peeking out behind; they spread on hover
@@ -358,11 +357,11 @@
 /* The title and the card share one background: the skills fill the whole screen. */
 .hs-ready .hs-pin {
   position: sticky;
-  top: 4rem;
-  height: calc(100vh - 4rem);
+  top: 0;
+  height: 100vh;
   display: flex;
   flex-direction: column;
-  padding-top: 3rem;
+  padding-top: 6rem;
   overflow: hidden;
   background: var(--color-panel);
 }
@@ -415,4 +414,53 @@
 /* Lab sections targeted by the URL hash are open from the first paint (see LabSection). */
 section:target:not([data-ready]) > .lab-panel {
   grid-template-rows: 1fr;
+}
+
+/* Header: slides away while the page scrolls down, comes back on the way up or on keyboard
+   focus (components/HeaderScroll.tsx). Over the city it is see-through, with a dark veil at the
+   top so its links stay readable. */
+.header-hidden header:not(:focus-within) {
+  transform: translateY(-100%);
+}
+.header-clear header {
+  background: linear-gradient(#05060fd9, #05060f00) !important;
+}
+.header-clear header a:not(.btn) {
+  color: #fff;
+  text-shadow: 0 1px 6px #000c;
+}
+
+/* Portfolio cards: a muted outline colour per section. */
+.card.edge {
+  border: 2px solid var(--edge);
+}
+
+/* Home: the page moves a whole section at a time; tall sections (the city, the skills) still
+   scroll inside. */
+html:has(.snap-page) {
+  scroll-snap-type: y mandatory;
+}
+.snap-page > section,
+html:has(.snap-page) footer {
+  scroll-snap-align: start;
+}
+
+/* Portfolio card zoom (components/PortfolioZoom.tsx): the card grows to fill the screen, then
+   the section page opens. */
+.zoom-ghost {
+  position: fixed;
+  z-index: 70;
+  margin: 0;
+  pointer-events: none;
+  transform-origin: center;
+  transition: transform 520ms cubic-bezier(0.6, 0, 0.3, 1), opacity 520ms ease;
+}
+.zoom-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 71;
+  background: var(--color-surface);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease 300ms;
 }
