@@ -1,7 +1,8 @@
 "use client";
 
 // Home hero background: a night city inspired by Chongqing (hills, two rivers, cable-stayed
-// bridges) drawn on a 2D canvas, no library and no video file. The towers by the river carry
+// bridges, towers lit in colour, reflections, traffic) drawn on a 2D canvas, no library and no
+// video file. The towers by the river carry
 // skill and tool names; scrolling flies the camera up and back over the city.
 // - The hero text is plain HTML on top of the canvas; the canvas is only a picture.
 // - It starts once the main thread is idle, so it does not delay the first paint.
@@ -13,9 +14,10 @@ type V2 = [number, number];
 type V3 = [number, number, number];
 type Sign = [label: string, height: number, kind: "skill" | "claude" | "tool"];
 type Tier = { x0: number; x1: number; z0: number; z1: number; y0: number; y1: number; rock?: boolean };
+type LedStyle = "bands" | "edges" | "wash";
 type Building = {
   x: number; z: number; tiers: Tier[]; top: number; base: number; n?: Sign; tint: number;
-  wc: string; led: string | null; ant: boolean; seed: number;
+  body: string; wc: string; led: string | null; style: LedStyle; ant: boolean; seed: number;
 };
 type Bridge = { x: number; z: number; axis: "x" | "z"; len: number };
 
@@ -27,10 +29,15 @@ export const CITY_SIGNS: Record<string, Sign> = {
   "-3,5": ["Factorial", 40, "tool"], "3,5": ["Lovable", 38, "tool"], "-5,2": ["TypeScript", 20, "tool"], "5,2": ["Tailwind", 20, "tool"],
 };
 
-const WIN = ["#f9dfc9", "#eef4f2", "#ffd9a8", "#9fd6d0"];
-const LED = ["#3fd0c6", "#e8995b", "#eef4f2", "#7fb8ff"];
-const HAZE: V3 = [42, 83, 87];
-const FOGD = 290;
+// Night palette: warm windows, facade lighting in vivid colours (Chongqing's riverfront towers
+// are lit in bands, outlines and full washes), bodies in glass, teal and warm concrete.
+const WIN = ["#ffd9a8", "#ffe7c4", "#f9dfc9", "#fff3dd", "#bfe6ff"];
+const LED = ["#ff4fa3", "#3fe0ff", "#ffb547", "#8d7bff", "#3fd0c6", "#ff7a45", "#ffffff"];
+const BODY = ["#173e5a", "#143a40", "#2d2a35", "#1c2840", "#33302e"];
+const HAZE: V3 = [52, 46, 78];
+const FOGD = 380;
+// Light haze up to 70% of the range, then full haze at FOGD, where buildings stop being drawn.
+const fogAt = (d: number) => 0.75 * sm(60, FOGD * 0.7, d) + 0.25 * sm(FOGD * 0.7, FOGD, d);
 
 const hash = (a: number, b: number, c: number) => {
   const v = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453;
@@ -84,8 +91,11 @@ function buildCity(): Building[] {
       y += th; left -= th; ww *= 0.72; dd *= 0.72;
     }
     B.push({
-      x, z, tiers, top: y, base, n, tint: 0.85 + r(9) * 0.3, wc: WIN[Math.floor(r(10) * 4)],
-      led: h > 45 && r(11) < 0.45 ? LED[Math.floor(r(12) * 4)] : null, ant: h > 55 && r(13) < 0.6, seed: i * 97 + j,
+      x, z, tiers, top: y, base, n, tint: 0.85 + r(9) * 0.3, body: BODY[Math.floor(r(14) * BODY.length)],
+      wc: WIN[Math.floor(r(10) * WIN.length)],
+      led: h > 30 && r(11) < 0.7 ? LED[Math.floor(r(12) * LED.length)] : null,
+      style: (["bands", "edges", "wash"] as const)[Math.floor(r(15) * 3)],
+      ant: h > 55 && r(13) < 0.6, seed: i * 97 + j,
     });
   }
   return B;
@@ -131,10 +141,19 @@ export default function CityHero({ label }: { label: string }) {
     };
     const line = (s: [V2, V2] | null) => { if (s) { ctx.moveTo(s[0][0], s[0][1]); ctx.lineTo(s[1][0], s[1][1]); } };
     const all = (q: (V2 | null)[]): q is V2[] => q.every(Boolean);
+    // Neon stroke of the current path: a wide faint halo, then a thin bright line.
+    const glow = (col: string, fog: number, near: boolean) => {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = 0.25 * (1 - fog); ctx.lineWidth = near ? 6 : 3; ctx.stroke();
+      ctx.globalAlpha = 0.9 * (1 - fog); ctx.lineWidth = near ? 1.4 : 0.9; ctx.stroke();
+      ctx.restore();
+    };
 
     const sign = (n: Sign, TL: V2, TR: V2, BL: V2, BR: V2) => {
       const col = n[2] === "claude" ? "#e8995b" : n[2] === "skill" ? "#d3e8e6" : "#f9dfc9";
-      ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = 22; poly([TL, TR, BR, BL]); ctx.fillStyle = col; ctx.fill(); ctx.restore();
+      ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = 26; poly([TL, TR, BR, BL]); ctx.fillStyle = col; ctx.fill(); ctx.restore();
       const sw = 240, sh = 60;
       ctx.save();
       ctx.transform((TR[0] - TL[0]) / sw, (TR[1] - TL[1]) / sw, (BL[0] - TL[0]) / sh, (BL[1] - TL[1]) / sh, TL[0], TL[1]);
@@ -151,7 +170,7 @@ export default function CityHero({ label }: { label: string }) {
     ];
 
     const drawBuilding = (b: Building, dist: number) => {
-      const fog = sm(40, FOGD, dist), near = dist < 125;
+      const fog = fogAt(dist), near = dist < 170;
       b.tiers.forEach((t, ti) => {
         const last = ti === b.tiers.length - 1;
         sides(t).forEach(([nrm, e], si) => {
@@ -160,11 +179,26 @@ export default function CityHero({ label }: { label: string }) {
           const q = [P(e[0][0], t.y0, e[0][1]), P(e[1][0], t.y0, e[1][1]), P(e[1][0], t.y1, e[1][1]), P(e[0][0], t.y1, e[0][1])];
           if (!all(q)) return;
           poly(q);
-          ctx.fillStyle = t.rock ? fogc("#1a2e2c", fog, si % 2 ? 0.8 : 1) : fogc(si % 2 ? "#0f2d33" : "#143a40", fog, b.tint);
+          if (t.rock) ctx.fillStyle = fogc("#2a2a30", fog, si % 2 ? 0.75 : 1);
+          else {
+            // Faces turned to the left catch the city glow, the others stay darker; the top of
+            // each face is lighter than its foot.
+            const k = (si % 2 ? 0.7 : 1.05) * b.tint;
+            if (near) {
+              const g = ctx.createLinearGradient(0, Math.max(q[0][1], q[1][1]), 0, Math.min(q[2][1], q[3][1]));
+              g.addColorStop(0, fogc(b.body, fog, k * 0.55)); g.addColorStop(1, fogc(b.body, fog, k * 1.25));
+              ctx.fillStyle = g;
+            } else ctx.fillStyle = fogc(b.body, fog, k);
+          }
           ctx.fill();
+          if (!t.rock && b.led && b.style === "wash" && last) { // facade washed in colour from below
+            const g = ctx.createLinearGradient(0, Math.max(q[0][1], q[1][1]), 0, Math.min(q[2][1], q[3][1]));
+            g.addColorStop(0, b.led); g.addColorStop(0.7, "rgba(0,0,0,0)");
+            ctx.globalAlpha = 0.55 * (1 - fog); poly(q); ctx.fillStyle = g; ctx.fill(); ctx.globalAlpha = 1;
+          }
           if (t.rock) { // terraces on the hillside
             if (near) {
-              ctx.strokeStyle = fogc("#2c4644", fog); ctx.lineWidth = 1; ctx.beginPath();
+              ctx.strokeStyle = fogc("#ffd9a8", fog, 0.35); ctx.lineWidth = 1; ctx.beginPath();
               for (let yy = 3; yy < t.y1; yy += 3.5) line(seg3([e[0][0], yy, e[0][1]], [e[1][0], yy, e[1][1]]));
               ctx.stroke();
             }
@@ -173,32 +207,38 @@ export default function CityHero({ label }: { label: string }) {
           const L = Math.hypot(e[1][0] - e[0][0], e[1][1] - e[0][1]);
           if (near) { // rows of windows drawn as dashed lines
             ctx.strokeStyle = b.wc;
-            for (let yy = t.y0 + 1.4, r = 0; yy < t.y1 - 0.8; yy += 2.4, r++) {
+            for (let yy = t.y0 + 1.2, r = 0; yy < t.y1 - 0.8; yy += 1.8, r++) {
               const s = seg3([e[0][0], yy, e[0][1]], [e[1][0], yy, e[1][1]]);
               if (!s) continue;
               const pxu = Math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]) / L;
               if (pxu < 0.9) continue;
               const hr = hash(b.seed, ti * 7 + si, r);
-              ctx.globalAlpha = (0.25 + 0.65 * hr) * (1 - fog);
-              ctx.lineWidth = Math.max(0.6, pxu * 0.9);
-              ctx.setLineDash([pxu * 0.55, pxu * (0.7 + hr * 1.8)]);
+              ctx.globalAlpha = (0.2 + 0.75 * hr) * (1 - fog);
+              ctx.lineWidth = Math.max(0.6, pxu * 0.75);
+              ctx.setLineDash([pxu * 0.45, pxu * (0.35 + hr * 1.4)]);
               ctx.lineDashOffset = -pxu * 0.5 - hr * 10;
               ctx.beginPath(); line(s); ctx.stroke();
             }
             ctx.setLineDash([]); ctx.globalAlpha = 1;
-          } else if (fog < 0.95) { // distant lit windows
-            ctx.fillStyle = b.wc; ctx.globalAlpha = 0.8 * (1 - fog);
-            for (let k = 0; k < 5; k++) {
+          } else { // distant lit windows
+            ctx.fillStyle = b.wc; ctx.globalAlpha = 1 - fog;
+            for (let k = 0; k < 9; k++) {
               const u = hash(b.seed, si, k), v = hash(b.seed, si, k + 9);
               const p = P(e[0][0] + (e[1][0] - e[0][0]) * u, t.y0 + (t.y1 - t.y0) * v, e[0][1] + (e[1][1] - e[0][1]) * u);
               if (p) ctx.fillRect(p[0], p[1], 1.4, 1.4);
             }
             ctx.globalAlpha = 1;
           }
-          if (b.led && last) {
-            ctx.strokeStyle = b.led; ctx.globalAlpha = 0.75 * (1 - fog); ctx.lineWidth = near ? 1.5 : 1; ctx.beginPath();
-            for (let yy = t.y1 - 1; yy > t.y0 + 2; yy -= near ? 9 : 18) line(seg3([e[0][0], yy, e[0][1]], [e[1][0], yy, e[1][1]]));
-            ctx.stroke(); ctx.globalAlpha = 1;
+          if (b.led && last && b.style !== "wash") {
+            ctx.beginPath();
+            if (b.style === "bands") {
+              for (let yy = t.y1 - 1; yy > t.y0 + 2; yy -= near ? 6 : 12) line(seg3([e[0][0], yy, e[0][1]], [e[1][0], yy, e[1][1]]));
+            } else { // outline: both vertical edges and the top edge
+              line(seg3([e[0][0], t.y0, e[0][1]], [e[0][0], t.y1, e[0][1]]));
+              line(seg3([e[1][0], t.y0, e[1][1]], [e[1][0], t.y1, e[1][1]]));
+              line(seg3([e[0][0], t.y1, e[0][1]], [e[1][0], t.y1, e[1][1]]));
+            }
+            glow(b.led, fog, near);
           }
           if (b.n && si === 0 && last) {
             const m = 0.6, top = t.y1 - 1.4, bot = t.y1 - (b.n[2] === "tool" ? 4.6 : 6.4), zz = t.z0 - 0.05;
@@ -208,7 +248,7 @@ export default function CityHero({ label }: { label: string }) {
         });
         if (cam.y > t.y1) {
           const q = [P(t.x0, t.y1, t.z0), P(t.x1, t.y1, t.z0), P(t.x1, t.y1, t.z1), P(t.x0, t.y1, t.z1)];
-          if (all(q)) { poly(q); ctx.fillStyle = t.rock ? fogc("#20383a", fog) : fogc("#1d4a50", fog, b.tint); ctx.fill(); }
+          if (all(q)) { poly(q); ctx.fillStyle = t.rock ? fogc("#33323a", fog) : fogc(b.body, fog, b.tint * 1.3); ctx.fill(); }
         }
       });
       if (b.ant) {
@@ -221,19 +261,19 @@ export default function CityHero({ label }: { label: string }) {
     };
 
     const drawBridge = (br: Bridge, dist: number) => {
-      const fog = sm(40, FOGD, dist), half = br.len / 2, y = 9;
+      const fog = fogAt(dist), half = br.len / 2, y = 9;
       const A = (k: number): V2 => (br.axis === "z" ? [br.x, br.z + k] : [br.x + k, br.z]);
       const o: V2 = br.axis === "z" ? [1.8, 0] : [0, 1.8];
       const a = A(-half), c = A(half);
       const deck = [P(a[0] - o[0], y, a[1] - o[1]), P(c[0] - o[0], y, c[1] - o[1]), P(c[0] + o[0], y, c[1] + o[1]), P(a[0] + o[0], y, a[1] + o[1])];
       if (all(deck)) { poly(deck); ctx.fillStyle = fogc("#2a3f42", fog); ctx.fill(); }
-      ctx.strokeStyle = fogc("#cfe5e2", fog); ctx.lineWidth = 1; ctx.beginPath();
+      ctx.beginPath();
       for (const s of [-0.32, 0.32]) {
         const p = A(br.len * s), tp: V3 = [p[0], y + 30, p[1]];
         line(seg3([p[0], 0, p[1]], tp));
         for (let k = -6; k <= 6; k++) { if (!k) continue; const q = A(br.len * s + k * 1.9); line(seg3(tp, [q[0], y, q[1]])); }
       }
-      ctx.stroke();
+      glow(br.x < 0 ? "#3fe0ff" : "#ffb547", fog, dist < 160);
       const l = seg3([a[0], y + 0.4, a[1]], [c[0], y + 0.4, c[1]]);
       if (l) {
         ctx.strokeStyle = "#ffd9a8"; ctx.globalAlpha = 1 - fog; ctx.lineWidth = 2; ctx.setLineDash([2, 5]);
@@ -247,7 +287,7 @@ export default function CityHero({ label }: { label: string }) {
           const q = [P(...pts[k][0]), P(...pts[k][1]), P(...pts[k + 1][1]), P(...pts[k + 1][0])];
           if (!all(q)) continue;
           const d = Math.hypot(pts[k][0][0] - cam.x, cam.y, pts[k][0][2] - cam.z);
-          poly(q); ctx.fillStyle = fogc("#06161b", sm(40, FOGD, d)); ctx.fill();
+          poly(q); ctx.fillStyle = fogc("#0b0d22", fogAt(d)); ctx.fill();
         }
       };
       const a: [V3, V3][] = [];
@@ -255,18 +295,53 @@ export default function CityHero({ label }: { label: string }) {
       const b: [V3, V3][] = [];
       for (let z = zc(78); z <= 380; z += 8) b.push([[xc(z) - R2, 0, z], [xc(z) + R2, 0, z]]);
       strip(a); strip(b);
-      ctx.globalAlpha = 0.5; // light reflections near the bank
-      for (let x = -200; x <= 200; x += 5) {
-        const h = hash(x, 3, 1);
-        if (h > 0.55) continue;
-        const zz = zc(x) + R1 - 1 - h * 6, d = Math.hypot(x - cam.x, cam.y, zz - cam.z);
-        if (d > 200) continue;
-        const s = seg3([x, 0, zz], [x, 0, zz - 2 - h * 6]);
+    };
+
+    // Reflections: each lit building near a bank throws a broken streak of its colours on the water.
+    const drawReflections = (list: [number, Building][]) => {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (const [d, b] of list) {
+        if (d > 240) continue;
+        const rd = riverDist(b.x, b.z);
+        if (rd > 26) continue;
+        // point on the water just off the bank, on the side facing the river centre
+        const toZ = zc(b.x) > b.z ? 1 : -1;
+        const wz = b.z + toZ * (rd + 4), wx = b.x;
+        const s = seg3([wx, 0, wz], [wx, 0, wz + toZ * Math.min(40, b.top * 0.9)]);
         if (!s) continue;
-        ctx.strokeStyle = WIN[Math.floor(h * 8) % 4]; ctx.lineWidth = Math.max(1, 135 / d);
+        const fog = fogAt(d), col = b.led ?? b.wc;
+        const g = ctx.createLinearGradient(s[0][0], s[0][1], s[1][0], s[1][1]);
+        g.addColorStop(0, col); g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.strokeStyle = g;
+        ctx.lineWidth = Math.max(1, (4 * f) / Math.max(d, 1) / 3);
+        ctx.globalAlpha = 0.45 * (1 - fog);
         ctx.beginPath(); line(s); ctx.stroke();
       }
-      ctx.globalAlpha = 1;
+      ctx.restore();
+    };
+
+    // Streets between the blocks, with the white and red lights of the traffic.
+    const drawStreets = () => {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.lineWidth = 1.2;
+      for (const [col, off] of [["#ffe7c4", -0.6], ["#ff5a4a", 0.6]] as const) {
+        ctx.strokeStyle = col; ctx.globalAlpha = 0.55; ctx.setLineDash([3, 4]);
+        ctx.beginPath();
+        for (let i = -12; i <= 12; i++) {
+          const x = (i + 0.5) * 10 + off;
+          let a: V3 | null = null;
+          for (let z = -60; z <= 200; z += 10) {
+            const ok = riverDist(x, z) > 2 && terrain(x, z) < 2;
+            const pnt: V3 = [x, 0.2, z];
+            if (ok && a) line(seg3(a, pnt));
+            a = ok ? pnt : null;
+          }
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
     };
 
     const size = () => {
@@ -291,10 +366,10 @@ export default function CityHero({ label }: { label: string }) {
       cy = Math.cos(yaw); sy = Math.sin(yaw); cp = Math.cos(pit); sp = Math.sin(pit);
       const hz = H / 2 + f * Math.tan(pit);
       const gs = ctx.createLinearGradient(0, hz - H, 0, hz);
-      gs.addColorStop(0, "#020c11"); gs.addColorStop(0.75, "#0f3036"); gs.addColorStop(1, "#3a5f5e");
+      gs.addColorStop(0, "#050816"); gs.addColorStop(0.55, "#16183a"); gs.addColorStop(0.85, "#4a2f5c"); gs.addColorStop(1, "#c46b55");
       ctx.fillStyle = gs; ctx.fillRect(0, 0, W, H);
       const gg = ctx.createLinearGradient(0, hz, 0, H);
-      gg.addColorStop(0, "#2a5357"); gg.addColorStop(0.25, "#0c2226"); gg.addColorStop(1, "#081a1d");
+      gg.addColorStop(0, "#5a3d5e"); gg.addColorStop(0.2, "#1a1a2c"); gg.addColorStop(1, "#0d0f1c");
       ctx.fillStyle = gg; ctx.fillRect(0, Math.max(0, hz), W, H);
       drawRivers();
       const items: [number, Building | Bridge, boolean][] = [];
@@ -302,19 +377,21 @@ export default function CityHero({ label }: { label: string }) {
         const mid = (b.base + b.top) / 2, c = cs(b.x, mid, b.z), rad = 8 + b.top * 0.6;
         if (c[2] < -rad) continue;
         const dist = Math.hypot(b.x - cam.x, mid - cam.y, b.z - cam.z);
-        if (dist > FOGD + 20) continue;
+        if (dist > FOGD) continue;
         const zz = Math.max(c[2], 1), sx = W / 2 + (c[0] * f) / zz, sy2 = H / 2 - (c[1] * f) / zz, sr = (rad * f) / zz;
         if (sx + sr < 0 || sx - sr > W || sy2 + sr < 0 || sy2 - sr > H) continue;
         items.push([dist, b, false]);
       }
       for (const br of bridges) items.push([Math.hypot(br.x - cam.x, 9 - cam.y, br.z - cam.z), br, true]);
       items.sort((a, b) => b[0] - a[0]);
+      drawReflections(items.filter((it): it is [number, Building, false] => !it[2]).map(([d, b]) => [d, b]));
+      drawStreets();
       for (const [d, it, isBridge] of items) {
         if (isBridge) drawBridge(it as Bridge, d);
         else drawBuilding(it as Building, d);
       }
       const hg = ctx.createLinearGradient(0, hz - 80, 0, hz + 60); // haze on the horizon
-      hg.addColorStop(0, "rgba(42,83,87,0)"); hg.addColorStop(0.6, "rgba(42,83,87,0.55)"); hg.addColorStop(1, "rgba(42,83,87,0)");
+      hg.addColorStop(0, "rgba(196,107,85,0)"); hg.addColorStop(0.6, "rgba(120,70,100,0.45)"); hg.addColorStop(1, "rgba(52,46,78,0)");
       ctx.fillStyle = hg; ctx.fillRect(0, hz - 80, W, 140);
     };
 
