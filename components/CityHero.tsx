@@ -7,7 +7,6 @@
 // - It starts once the main thread is idle, so it does not delay the first paint.
 // - It only redraws while something moves (scroll, mouse), and stops when off screen.
 // - With reduced motion it draws one still view of the whole city.
-// - The poster images were rendered from this code in a headless browser: re-render them if the scene changes.
 import { useEffect, useRef } from "react";
 
 type V2 = [number, number];
@@ -370,16 +369,5 @@ export default function CityHero({ label }: { label: string }) {
     };
   }, []);
 
-  // The poster is the first frame of the same scene, rendered ahead of time (public/home/), so the
-  // hero is complete at first paint; the canvas then draws the identical view on top and animates.
-  return (
-    <>
-      <picture>
-        <source media="(max-width: 767px)" srcSet="/home/city-mobile.webp" width={824} height={1702} />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/home/city-desktop.webp" width={1600} height={936} alt="" fetchPriority="high" className="city-poster" />
-      </picture>
-      <canvas ref={ref} role="img" aria-label={label} className="city-canvas" />
-    </>
-  );
+  return <canvas ref={ref} role="img" aria-label={label} className="city-canvas" />;
 }
