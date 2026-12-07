@@ -279,23 +279,9 @@
 
 }
 
-/* Home CV and skills (components/CvSkills.tsx). Default: the CV sheet, then the skills, one
+/* Home CV and skills (components/CvSkills.tsx). Default: the CV, then the skills, one
    under the other. Desktop with JS (.hz-ready): pinned frame; the CV scrolls inside it, then
    the frame slides sideways to the skills. */
-.cv-sheet {
-  background: var(--color-panel);
-  border: 1px solid var(--color-stroke);
-  padding: 2.5rem clamp(1.25rem, 4vw, 3.5rem);
-  box-shadow: var(--shadow-elev-1);
-}
-.cv-h {
-  font-size: 0.875rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  border-bottom: 1px solid var(--color-stroke);
-  padding-bottom: 0.25rem;
-}
 .hz-skills {
   background: #0b1416;
   color: #e9ecea;
@@ -404,4 +390,19 @@ html:has(.snap-page) footer {
 /* A card in a light scope stays white (the scope's own background would otherwise win). */
 .card.theme-light {
   background: var(--color-panel);
+}
+
+/* Recommendation letter shown in front of the page (components/LettersBoard.tsx). */
+.letter-dialog {
+  width: min(56rem, 100% - 2rem);
+  max-height: calc(100% - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color-stroke);
+  background: var(--color-panel);
+  color: var(--color-ink-900);
+  overflow-y: auto;
+}
+.letter-dialog::backdrop {
+  background: rgb(0 0 0 / 0.65);
 }

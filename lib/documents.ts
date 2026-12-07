@@ -114,6 +114,8 @@ export type Letter = {
   /** What the letter is about, in one line. */
   context: string;
   note?: string;
+  /** Shown above the letter: a link between the author and me that the reader should know. */
+  disclosure?: string;
   paragraphs: string[];
   list?: { after: number; items: string[] };
 };
@@ -147,6 +149,8 @@ export const letters: Letter[] = [
     date: "18 March 2026",
     context: "Internship, 13 May to 12 August 2024: rollout of the Factorial HR software.",
     note: "English translation by Antoine Smolar of a letter written in French. The signed French original (page 3 of the PDF) is the authoritative version.",
+    disclosure:
+      "Please note: the General Director of Services of SIRTOM is my mother. I guarantee that the facts are accurate and the letter objective, and it was approved by SIRTOM's elected President. I prefer to say so, and I understand if it changes how you weigh this letter.",
     paragraphs: [
       "Dear Sir or Madam,",
       "Mr Antoine Jean SMOLAR completed an internship as part of his studies at SIRTOM de la région Flers-Condé (the waste-management authority of the Flers-Condé area) from 13 May to 12 August 2024.",
