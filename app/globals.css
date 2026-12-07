@@ -429,10 +429,54 @@ html:has(.snap-page) footer {
   height: 4.5rem;
   margin-bottom: 0.75rem;
   border: 2px solid var(--color-brand-700);
+  border-radius: 50%; /* the only round shape of the site: the stops of the road */
   background: #0b1416;
-  font-size: 1.75rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+}
+.road-dot svg {
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-brand-700);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.road-dot .ri-bar,
+.road-dot .ri-block {
+  fill: var(--color-brand-700);
+  stroke: none;
+}
+.ri-bar { transform-box: fill-box; transform-origin: bottom; }
+.ri-block { transform-box: fill-box; transform-origin: center; }
+.ri-wave { transform-box: fill-box; transform-origin: center; opacity: 0; }
+/* Each symbol loops gently once its stop has appeared: a search wave, bars that rise, blocks
+   that stack. Still with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .road-on .road-dot-search .ri-wave {
+    animation: ri-wave 2.4s ease-out infinite;
+    animation-delay: calc(var(--i) * 1.32s + 0.4s);
+  }
+  .road-on .road-dot-chart .ri-bar {
+    animation: ri-grow 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+    animation-delay: calc(var(--i) * 1.32s + var(--d, 0s));
+  }
+  .road-on .road-dot-blocks .ri-block {
+    animation: ri-drop 3s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+    animation-delay: calc(var(--i) * 1.32s + var(--d, 0s));
+  }
+  .ri-bar:nth-of-type(2), .ri-block:nth-of-type(2) { --d: 0.15s; }
+  .ri-bar:nth-of-type(3), .ri-block:nth-of-type(3) { --d: 0.3s; }
+}
+@keyframes ri-wave {
+  0% { opacity: 0.9; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(1.9); }
+}
+@keyframes ri-grow {
+  0% { transform: scaleY(0.15); }
+  40%, 100% { transform: scaleY(1); }
+}
+@keyframes ri-drop {
+  0% { transform: translateY(-14px); opacity: 0; }
+  25%, 85% { transform: none; opacity: 1; }
+  100% { transform: none; opacity: 0; }
 }
 @media (min-width: 1024px) {
   .skills-road {
@@ -499,9 +543,33 @@ html:has(.snap-page) footer {
   cursor: default;
 }
 .road-more {
+  margin-top: 0.75rem;
   opacity: 0;
   transform: translateY(-4px);
   transition: opacity 200ms ease, transform 200ms ease;
+}
+@media (min-width: 1024px) {
+  /* On the road, the details open as a panel under the stop, over the rest. */
+  .road-more {
+    position: absolute;
+    z-index: 2;
+    top: 100%;
+    left: 0;
+    width: 22rem;
+    padding: 1.25rem;
+    background: #121e21;
+    border: 1px solid var(--color-stroke);
+    pointer-events: none;
+  }
+  .road-step:hover .road-more,
+  .road-step:focus-within .road-more {
+    pointer-events: auto;
+  }
+  .road-step:nth-child(3) .road-more {
+    left: auto;
+    right: 0;
+    text-align: left;
+  }
 }
 .road-step:hover .road-more,
 .road-step:focus-within .road-more {
@@ -510,29 +578,4 @@ html:has(.snap-page) footer {
 }
 @media (hover: none) {
   .road-more { opacity: 1; transform: none; }
-}
-
-/* CV: secondary sections that fold. */
-.cv-fold {
-  border-bottom: 1px solid var(--color-stroke);
-}
-.cv-fold summary {
-  cursor: pointer;
-  list-style: none;
-  display: flex;
-  justify-content: space-between;
-  padding: 0.75rem 0;
-  font-weight: 700;
-  font-size: 1.0625rem;
-}
-.cv-fold summary::-webkit-details-marker { display: none; }
-.cv-fold summary::after {
-  content: "+";
-  color: var(--color-brand-700);
-}
-.cv-fold[open] summary::after {
-  content: "\2212";
-}
-.cv-fold > ul {
-  padding-bottom: 1rem;
 }

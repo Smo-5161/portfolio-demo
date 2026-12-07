@@ -48,7 +48,7 @@ export default function CvSkills() {
       root.classList.toggle("hz-ready", on);
       if (on) {
         measure();
-        ro.observe(sheet); // folding sections open or close: the CV changes height
+        ro.observe(sheet); // the CV can change height (fonts, window width)
         window.addEventListener("scroll", onScroll, { passive: true });
         window.addEventListener("resize", measure);
       } else {

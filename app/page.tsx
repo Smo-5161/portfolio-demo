@@ -98,12 +98,40 @@ const skills = [
 
 type Thumb = { image: StaticImageData; alt: string };
 
-// The skills as a road: one verb and one number each, the number proven on this site.
+// The skills as a road: one verb and one small animated symbol each (search, chart, blocks).
 const road = [
-  { skill: skills[0], verb: "Be found", number: aiBots.length, caption: "AI crawlers allowed to read this site" },
-  { skill: skills[1], verb: "Measure", number: keyEvents, caption: "key events tracked, after consent" },
-  { skill: skills[2], verb: "Build", number: skills[2].proof.length, caption: "products, tools and a software rollout" },
-];
+  { skill: skills[0], verb: "Be found", icon: "search" },
+  { skill: skills[1], verb: "Measure", icon: "chart" },
+  { skill: skills[2], verb: "Build", icon: "blocks" },
+] as const;
+
+/** Symbol of a skill on the road; its small animation is in globals.css (.road-dot-*). */
+function RoadIcon({ name }: { name: "search" | "chart" | "blocks" }) {
+  if (name === "search")
+    return (
+      <svg viewBox="0 0 48 48" width="40" height="40">
+        <circle className="ri-wave" cx="20" cy="20" r="12" />
+        <circle cx="20" cy="20" r="10" />
+        <path d="M 28 28 L 38 38" />
+      </svg>
+    );
+  if (name === "chart")
+    return (
+      <svg viewBox="0 0 48 48" width="40" height="40">
+        <path d="M 8 40 H 40" />
+        <rect className="ri-bar" x="11" y="26" width="6" height="14" />
+        <rect className="ri-bar" x="21" y="18" width="6" height="22" />
+        <rect className="ri-bar" x="31" y="10" width="6" height="30" />
+      </svg>
+    );
+  return (
+    <svg viewBox="0 0 48 48" width="40" height="40">
+      <rect className="ri-block" x="10" y="28" width="12" height="12" />
+      <rect className="ri-block" x="26" y="28" width="12" height="12" />
+      <rect className="ri-block" x="18" y="12" width="12" height="12" />
+    </svg>
+  );
+}
 
 const projects: { href: string; label: string; text: string; thumb?: Thumb }[] = [
   {
@@ -267,20 +295,18 @@ export default function Home() {
                     </ol>
                   </section>
                 ))}
-                {/* Secondary sections fold away (native <details>: keyboard and screen readers work,
-                    the text stays in the HTML). Languages stay open. */}
-                <div className="mt-8 grid gap-x-10 gap-y-2 border-t border-stroke pt-4 md:grid-cols-2">
-                  <details className="cv-fold">
-                    <summary>Certifications</summary>
+                <div className="mt-8 grid gap-x-10 gap-y-6 border-t border-stroke pt-6 md:grid-cols-2 xl:grid-cols-4">
+                  <section aria-label="Certifications">
+                    <h3 className="text-lg mb-2">Certifications</h3>
                     <ul className="plain-list text-sm text-ink-700">
                       {resume.certifications.map((c) => (
                         <li key={c}>{c}</li>
                       ))}
                     </ul>
-                  </details>
+                  </section>
                   {cvPairs.map(([title, items]) => (
-                    <details key={title} className="cv-fold" open={title === "Languages"}>
-                      <summary>{title}</summary>
+                    <section key={title} aria-label={title}>
+                      <h3 className="text-lg mb-2">{title}</h3>
                       <ul className="plain-list text-sm text-ink-700">
                         {items.map(([k, v]) => (
                           <li key={k}>
@@ -288,7 +314,7 @@ export default function Home() {
                           </li>
                         ))}
                       </ul>
-                    </details>
+                    </section>
                   ))}
                 </div>
               </div>
@@ -304,13 +330,21 @@ export default function Home() {
                   <ol className="road-steps">
                     {road.map((r, i) => (
                       <li key={r.skill.id} id={r.skill.id} className="road-step" style={{ "--i": i } as CSSProperties} tabIndex={0}>
-                        <span className="road-dot">{r.number}</span>
+                        <span className={`road-dot road-dot-${r.icon}`} aria-hidden="true">
+                          <RoadIcon name={r.icon} />
+                        </span>
                         <h3 className="text-3xl">{r.verb}</h3>
                         {/* Details on hover, keyboard focus or tap. */}
                         <div className="road-more">
                           <p className="text-sm font-bold text-brand-700">{r.skill.label}</p>
-                          <p className="mt-1 text-sm text-ink-700">{r.caption}</p>
-                          <a href={r.skill.link.href} className="link mt-2 inline-block text-sm font-bold">
+                          <p className="mt-1 font-bold">{r.skill.title}</p>
+                          <p className="mt-1 text-sm text-ink-700">{r.skill.text}</p>
+                          <ul className="plain-list mt-3 text-sm text-ink-700">
+                            {r.skill.proof.map((x) => (
+                              <li key={x}>{x}</li>
+                            ))}
+                          </ul>
+                          <a href={r.skill.link.href} className="link mt-3 inline-block text-sm font-bold">
                             {r.skill.link.label}
                           </a>
                         </div>
