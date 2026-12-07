@@ -7,7 +7,7 @@ import type { SlideText } from "@/lib/types";
  */
 export default function SlideTranscript({ id, slides }: { id: string; slides: SlideText[] }) {
   return (
-    <details className="group mt-6 border border-stroke bg-white">
+    <details className="group mt-6 border border-stroke bg-panel">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 font-bold text-ink-900 [&::-webkit-details-marker]:hidden">
         <span>Read the slides as text ({slides.length} slides)</span>
         <span aria-hidden="true" className="transition-transform group-open:rotate-45 text-xl leading-none">

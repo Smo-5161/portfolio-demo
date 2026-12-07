@@ -196,7 +196,7 @@ export default function VariantSelector() {
                     className="peer sr-only"
                   />
                   <span
-                    className={`grid h-11 min-w-14 place-items-center border px-3 text-sm transition-colors peer-checked:bg-brand-700 peer-checked:text-white peer-checked:border-brand-700 peer-focus-visible:outline-2 peer-focus-visible:outline-brand-700 ${
+                    className={`grid h-11 min-w-14 place-items-center border px-3 text-sm transition-colors peer-checked:bg-brand-700 peer-checked:text-on-brand peer-checked:border-brand-700 peer-focus-visible:outline-2 peer-focus-visible:outline-brand-700 ${
                       out ? "border-stroke text-ink-300 line-through" : "border-stroke hover:bg-brand-50"
                     }`}
                   >

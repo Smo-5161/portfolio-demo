@@ -6,10 +6,7 @@ import type { Project } from "@/lib/types";
 import SlideTranscript from "./SlideTranscript";
 import SlideViewer from "./SlideViewer";
 
-const panels = [
-  "bg-(image:--gradient-band)",
-  "bg-[linear-gradient(200deg,#f6d4bf_0%,#efe6dc_45%,#d3e8e6_100%)]",
-];
+const panels = ["bg-brand-50", "bg-accent-50"];
 
 /** The image beside the summary: the cover, else the first gallery image, else the first slide. */
 function coverOf(p: Project) {
@@ -45,13 +42,13 @@ export default function ProjectCard({
               href={cover.src}
               target="_blank"
               rel="noopener"
-              className="relative block aspect-[16/10] w-full overflow-hidden bg-white shadow-(--shadow-elev-2)"
+              className="relative block aspect-[16/10] w-full overflow-hidden bg-paper shadow-(--shadow-elev-2)"
             >
               <Image src={cover.src} alt={cover.alt} fill priority={first} sizes="(min-width: 1024px) 500px, 90vw" className="object-cover object-top" />
             </a>
           ) : (
             // No image for this project (the note says why): the note takes its place.
-            <p className="max-w-sm bg-white p-5 text-sm leading-relaxed text-ink-700 shadow-(--shadow-elev-2)">
+            <p className="max-w-sm bg-panel p-5 text-sm leading-relaxed text-ink-700 shadow-(--shadow-elev-2)">
               {p.note ?? "No screenshots for this project."}
             </p>
           )}
@@ -97,7 +94,7 @@ export default function ProjectCard({
           </span>
           <span
             aria-hidden="true"
-            className="grid h-8 w-8 place-items-center border border-stroke bg-white transition-transform group-open/details:rotate-180"
+            className="grid h-8 w-8 place-items-center border border-stroke bg-panel transition-transform group-open/details:rotate-180"
           >
             ↓
           </span>

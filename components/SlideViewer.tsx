@@ -74,7 +74,7 @@ export default function SlideViewer({ title, slides, labels, pdf, width = 1600, 
             onClick={() => go(i - 1)}
             disabled={i === 0}
             aria-label="Previous slide"
-            className="grid h-10 w-10 place-items-center border border-stroke bg-white hover:bg-brand-50 disabled:opacity-40"
+            className="grid h-10 w-10 place-items-center border border-stroke bg-panel hover:bg-brand-50 disabled:opacity-40"
           >
             ←
           </button>
@@ -86,7 +86,7 @@ export default function SlideViewer({ title, slides, labels, pdf, width = 1600, 
             onClick={() => go(i + 1)}
             disabled={i === slides.length - 1}
             aria-label="Next slide"
-            className="grid h-10 w-10 place-items-center bg-brand-700 text-white hover:bg-brand-900 disabled:opacity-40"
+            className="grid h-10 w-10 place-items-center bg-brand-700 text-on-brand hover:bg-brand-900 disabled:opacity-40"
           >
             →
           </button>

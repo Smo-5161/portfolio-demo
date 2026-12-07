@@ -194,7 +194,7 @@ export default function Home() {
                     sizes="(min-width: 1024px) 300px, 60vw"
                     className="h-auto w-full"
                   />
-                  <span className="absolute right-2.5 top-2.5 bg-brand-700 px-2.5 py-1.5 text-xs font-bold text-white">
+                  <span className="absolute right-2.5 top-2.5 bg-brand-700 px-2.5 py-1.5 text-xs font-bold text-on-brand">
                     Letters · PDF
                   </span>
                 </a>
@@ -206,7 +206,7 @@ export default function Home() {
                     sizes="(min-width: 1024px) 300px, 60vw"
                     className="h-auto w-full"
                   />
-                  <span className="absolute right-2.5 top-2.5 bg-brand-700 px-2.5 py-1.5 text-xs font-bold text-white">
+                  <span className="absolute right-2.5 top-2.5 bg-brand-700 px-2.5 py-1.5 text-xs font-bold text-on-brand">
                     CV · PDF
                   </span>
                 </a>
@@ -230,7 +230,7 @@ export default function Home() {
         {/* Skills (components/SkillsSlide.tsx): on desktop the block stays pinned and the skill
             cards slide from right to left as the page scrolls down. Without JS, with reduced
             motion or on narrow screens, the cards sit in a row that scrolls sideways by touch. */}
-        <div className="hs">
+        <div className="hs theme-light">
           <div className="hs-pin">
             <div className="max-w-6xl mx-auto w-full px-6">
               <h2 id="skills-title" className="text-4xl sm:text-5xl mb-8">
@@ -261,10 +261,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Portfolio on a deep teal band, set apart from the profile above. */}
-      <section id="portfolio" aria-labelledby="portfolio-title" className="scroll-mt-16 mt-16 bg-brand-900">
+      {/* Portfolio on a deep teal band. */}
+      <section id="portfolio" aria-labelledby="portfolio-title" className="scroll-mt-16 theme-teal">
         <div className="max-w-6xl mx-auto px-6 py-20">
-          <h2 id="portfolio-title" data-reveal className="text-4xl sm:text-5xl mb-10 text-white">
+          <h2 id="portfolio-title" data-reveal className="text-4xl sm:text-5xl mb-10">
             Portfolio
           </h2>
           <ul className="grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-4">

@@ -1,41 +1,102 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
-   Design system — deep teal (brand) + apricot (accent) on soft grey-green neutrals.
-   Bold, tight system type, square corners and soft gradient bands.
-   Every text/background pair meets WCAG AA (≥ 4.5:1), gradients included.
+   Design system, "signage": near-black pages, full-width bands of solid colour like transit
+   signs (deep teal for the portfolio, light teal for the contact, a light band for the
+   skills), Helvetica, square corners, no gradients. Each band is a scope (.theme-*) that
+   redefines the same tokens, so every component works on all of them.
+   Every text/background pair meets WCAG AA (>= 4.5:1).
 ------------------------------------------------------------------- */
 @theme {
   /* System fonts: nothing to download, no layout shift. */
   --font-sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   --font-mono: ui-monospace, Menlo, Consolas, monospace;
 
-  /* Ink (cool neutrals, tinted toward the brand teal) */
-  --color-ink-900: #1b2427; /* main text */
-  --color-ink-700: #3b484b;
-  --color-ink-500: #52605f; /* secondary text */
-  --color-ink-300: #9aa8a6; /* decor */
-  --color-ink-100: #e3eae9;
+  /* Ink: text on the night background */
+  --color-ink-900: #f1efea; /* main text */
+  --color-ink-700: #c8cbc9;
+  --color-ink-500: #9aa09e; /* secondary text, 7:1 */
+  --color-ink-300: #4a4f50; /* decor */
+  --color-ink-100: #1d2122;
 
-  /* Brand: deep teal */
-  --color-brand-900: #0d3a40; /* hover, strong headings */
-  --color-brand-700: #145c63; /* buttons, links, eyebrows */
-  --color-brand-100: #d3e8e6;
-  --color-brand-50: #ebf4f3;
+  /* Brand teal: actions, links */
+  --color-brand-900: #8fd3cc; /* hover */
+  --color-brand-700: #5fb8b0; /* buttons, links */
+  --color-brand-100: #1f3a3a; /* tinted surfaces */
+  --color-brand-50: #142224;
+  --color-on-brand: #0d0f10; /* text on a brand-700 fill */
 
-  /* Accent: apricot */
-  --color-accent-500: #e8995b; /* decor only (bars, dots) */
-  --color-accent-100: #f9dfc9;
-  --color-accent-50: #fcefe3;
+  /* Former apricot tints, now neutral (no orange on the site) */
+  --color-accent-500: #5fb8b0;
+  --color-accent-100: #1d2425;
+  --color-accent-50: #171c1d;
 
   /* Surfaces */
-  --color-surface: #e7eae6; /* page background (soft grey-green) */
-  --color-stroke: #d2d8d4;
+  --color-surface: #0d0f10; /* page background */
+  --color-panel: #16191a; /* cards, panels */
+  --color-stroke: #2a2d2e;
+  --color-paper: #fff; /* CV and letter pages */
 
-  --shadow-elev-1: 0 1px 2px rgb(27 36 39 / 0.06), 0 8px 24px -12px rgb(27 36 39 / 0.25);
-  --shadow-elev-2: 0 1px 2px rgb(27 36 39 / 0.06), 0 24px 56px -20px rgb(27 36 39 / 0.3);
-  --gradient-band: linear-gradient(168deg, #cfe5e2 0%, #e1ebe9 34%, #efe6dc 66%, #f6d4bf 100%);
+  --shadow-elev-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  --shadow-elev-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 24px 56px -20px rgb(0 0 0 / 0.7);
   --ease-out-soft: cubic-bezier(0.2, 0.65, 0.25, 1);
+}
+
+/* Bands: same token names, other values. */
+.theme-light {
+  --color-ink-900: #0d0f10;
+  --color-ink-700: #2d3233;
+  --color-ink-500: #4c5253;
+  --color-ink-300: #a8a59e;
+  --color-ink-100: #e2dfd8;
+  --color-brand-900: #0d3a40;
+  --color-brand-700: #145c63; /* 7:1 on the light band */
+  --color-brand-100: #d3e8e6;
+  --color-brand-50: #e4efed;
+  --color-on-brand: #fff;
+  --color-accent-500: #145c63;
+  --color-accent-100: #e5e1d9;
+  --color-accent-50: #ece9e2;
+  --color-surface: #f1efea;
+  --color-panel: #f1efea;
+  --color-stroke: #cfcac1;
+}
+.theme-teal {
+  --color-ink-900: #fff;
+  --color-ink-700: #e3f1ef;
+  --color-ink-500: #cfe5e2; /* 5.6:1 on the band */
+  --color-ink-300: #4f8a8f;
+  --color-ink-100: #1b6a71;
+  --color-brand-900: #e3f1ef;
+  --color-brand-700: #fff;
+  --color-brand-100: #2f7178;
+  --color-brand-50: #0f4a50;
+  --color-on-brand: #145c63;
+  --color-accent-50: #105057;
+  --color-surface: #145c63;
+  --color-panel: #0f4a50;
+  --color-stroke: #2f7178;
+}
+.theme-mint {
+  --color-ink-900: #0d0f10;
+  --color-ink-700: #12201f;
+  --color-ink-500: #1e3533; /* 6:1 on the band */
+  --color-ink-300: #3b6763;
+  --color-ink-100: #4fa59d;
+  --color-brand-900: #000;
+  --color-brand-700: #0d0f10;
+  --color-brand-100: #3b8c85;
+  --color-brand-50: #54ada5;
+  --color-on-brand: #5fb8b0;
+  --color-surface: #5fb8b0;
+  --color-panel: #5fb8b0;
+  --color-stroke: #0d0f10;
+}
+.theme-light,
+.theme-teal,
+.theme-mint {
+  background: var(--color-surface);
+  color: var(--color-ink-900);
 }
 
 @layer base {
@@ -65,14 +126,14 @@
   }
   /* On the deep teal header, a white focus ring stays visible. */
   header :focus-visible {
-    outline-color: #fff;
+    outline-color: var(--color-brand-700);
   }
 }
 
 @layer components {
   /* Card: white, square corners, flat until hovered */
   .card {
-    background: #fff;
+    background: var(--color-panel);
     border: 1px solid var(--color-stroke);
   }
   .card-interactive {
@@ -96,16 +157,16 @@
   }
   .btn-primary {
     background: var(--color-brand-700);
-    color: #fff;
+    color: var(--color-on-brand);
   }
   .btn-primary:hover {
     background: var(--color-brand-900);
     box-shadow: var(--shadow-elev-1);
   }
   .btn-secondary {
-    background: #fff;
+    background: transparent;
     color: var(--color-ink-900);
-    border: 1px solid var(--color-stroke);
+    border: 1px solid var(--color-ink-500);
   }
   .btn-secondary:hover {
     background: var(--color-brand-50);
@@ -120,7 +181,7 @@
     padding: 0 0.75rem;
     font-size: 0.75rem;
     font-weight: 700;
-    background: #fff;
+    background: var(--color-panel);
     border: 1px solid var(--color-stroke);
     color: var(--color-ink-700);
   }
@@ -174,7 +235,8 @@
 
   /* Gradient band: the full-width page header used on every page. */
   .hero-gradient {
-    background: var(--gradient-band);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-stroke);
   }
 
   /* Home: CV in front, a recommendation letter peeking out behind; they spread on hover
@@ -191,7 +253,7 @@
     top: 4%;
     width: 60%;
     overflow: hidden;
-    background: #fff;
+    background: var(--color-paper);
     box-shadow: var(--shadow-elev-2);
     transition: transform 550ms var(--ease-out-soft);
   }
@@ -249,10 +311,12 @@
 .hs-ready {
   padding-top: 0;
 }
+/* The title and the card share one background: the skills fill the whole screen. */
 .hs-ready .hs-pin {
   position: sticky;
   top: 4rem;
   height: calc(100vh - 4rem);
+  background: var(--color-panel);
   display: flex;
   flex-direction: column;
   padding-top: 3rem;
@@ -269,8 +333,7 @@
 .hs-ready .hs-card {
   width: 100vw;
   height: 100%;
-  border-inline: 0;
-  border-bottom: 0;
+  border: 0;
   align-content: center;
   padding: 3rem max(1.5rem, calc((100vw - 72rem) / 2 + 1.5rem));
   column-gap: 5rem;
