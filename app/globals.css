@@ -189,7 +189,7 @@
     height: calc(100svh - 4rem);
     min-height: 34rem;
     overflow: hidden;
-    background: radial-gradient(ellipse 80% 60% at 50% 70%, #14454b, #06181b);
+    background: linear-gradient(180deg, #05060f 0%, #1a1230 60%, #4a2533 100%);
   }
   .city-on .city-hero { height: calc(220svh - 4rem); }
   .city-on .city-pin { position: sticky; top: 4rem; }
