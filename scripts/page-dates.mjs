@@ -1,7 +1,8 @@
 // Writes lib/page-dates.json: for each page, the date of the last change to its own content
 // files (git author date). Run by the pre-commit hook (.githooks/pre-commit), where files
 // staged for the commit count as changed today, and again before every build ("prebuild").
-// Without git history (e.g. on the build server), the dates already in the file are kept.
+// Without full git history (the build server clones only the last commits, where every file
+// looks new), the dates already in the file are kept.
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
@@ -32,6 +33,10 @@ const git = (...args) => {
     return "";
   }
 };
+if (git("rev-parse", "--is-shallow-repository") !== "false") {
+  console.log("page dates: no full git history, keeping", OUT);
+  process.exit(0);
+}
 const today = new Date().toISOString().slice(0, 10);
 const staged = git("diff", "--cached", "--name-only").split("\n").filter(Boolean);
 
