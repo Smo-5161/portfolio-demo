@@ -349,7 +349,6 @@ export default function CityHero({ label }: { label: string }) {
       started = true;
       if (!still) { target = progress(); p = target; }
       draw();
-      cv.classList.add("is-on");
       if (still) return;
       window.addEventListener("scroll", onScroll, { passive: true });
       window.addEventListener("pointermove", onMove, { passive: true });
