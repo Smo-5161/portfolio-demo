@@ -1,7 +1,6 @@
 // Home page: hero (3D night city), CV and letters, three skills with proof, and the portfolio grid.
 import Link from "next/link";
 import Image, { type StaticImageData } from "next/image";
-import type { CSSProperties } from "react";
 import { isEmptySection } from "@/lib/portfolio-data";
 import cvPreview from "@/public/cv/cv-preview.webp";
 import lettersPreview from "@/public/cv/letters-preview.webp";
@@ -33,8 +32,6 @@ const cityLabel = `Night city by a river, inspired by Chongqing. The towers in f
 const cityScript =
   "if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('city-on')";
 
-/** Stagger index for the scroll reveal (components/Reveal.tsx). */
-const order = (i: number) => ({ "--i": i }) as CSSProperties;
 
 // Counts read from the site's own data, never typed by hand.
 const conversions = trackingEvents.filter((e) => e.type === "conversion").length;
@@ -172,19 +169,19 @@ export default function Home() {
         <div className="city-pin">
           <CityHero label={cityLabel} />
           <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
-            <h1 id="profile-title" data-reveal className="text-6xl sm:text-8xl mb-5">
+            <h1 id="profile-title" className="text-6xl sm:text-8xl mb-5">
               {contact.name}
             </h1>
-            <p data-reveal style={order(1)} className="text-xl sm:text-2xl text-brand-100 mb-5 max-w-2xl tracking-tight">
+            <p className="text-xl sm:text-2xl text-[#c4ccca] mb-5 max-w-2xl tracking-tight">
               {contact.tagline}
             </p>
-            <p data-reveal style={order(2)} className="text-lg text-white/90 mb-8 max-w-2xl leading-relaxed">
+            <p className="text-lg text-white/90 mb-8 max-w-2xl leading-relaxed">
               I make sites visible on Google and in AI answers, measure what visitors do, and build
               the tools a business runs on. Below: internships, school projects and side builds,
               with what worked and what is unfinished.
             </p>
-            <div data-reveal style={order(3)} className="flex flex-wrap justify-center gap-3">
-              <a href="#portfolio" className="btn bg-white text-brand-900 hover:bg-brand-50">
+            <div className="flex flex-wrap justify-center gap-3">
+              <a href="#portfolio" className="btn btn-primary">
                 View portfolio
               </a>
               {/* A/B test (lib/ab-test.ts): variant B swaps the wording before the first paint. */}
@@ -199,11 +196,12 @@ export default function Home() {
       </section>
 
       {/* CV and letters, right after the hero. */}
-      <section id="documents" aria-labelledby="documents-title" className="scroll-mt-16 hero-gradient">
+      <section id="documents" aria-labelledby="documents-title" className="scroll-mt-16 theme-light city-next">
+        <div className="rule-draw" aria-hidden="true" />
         <div className="max-w-6xl mx-auto px-6 py-20 grid gap-12 lg:grid-cols-2 lg:items-center">
           {/* CV and letters: images of page 1, each linking to its PDF. The labels on the
               pages are visible text; the hover only spreads the two pages apart. */}
-          <figure data-reveal className="w-full">
+          <figure className="w-full">
             <div className="doc-stack">
               <a href={LETTERS_PDF} target="_blank" rel="noopener" className="doc doc-letter">
                 <Image
@@ -212,7 +210,7 @@ export default function Home() {
                   sizes="(min-width: 1024px) 300px, 60vw"
                   className="h-auto w-full"
                 />
-                <span className="absolute right-2.5 top-2.5 bg-brand-700 px-2.5 py-1.5 text-xs font-bold text-white">
+                <span className="absolute right-2.5 top-2.5 bg-brand-700 px-2.5 py-1.5 text-xs font-bold text-on-brand">
                   Letters · PDF
                 </span>
               </a>
@@ -223,13 +221,13 @@ export default function Home() {
                   sizes="(min-width: 1024px) 300px, 60vw"
                   className="h-auto w-full"
                 />
-                <span className="absolute right-2.5 top-2.5 bg-brand-700 px-2.5 py-1.5 text-xs font-bold text-white">
+                <span className="absolute right-2.5 top-2.5 bg-brand-700 px-2.5 py-1.5 text-xs font-bold text-on-brand">
                   CV · PDF
                 </span>
               </a>
             </div>
           </figure>
-          <div data-reveal style={order(1)}>
+          <div>
             <h2 id="documents-title" className="text-4xl sm:text-5xl mb-5">
               CV and letters
             </h2>
@@ -250,12 +248,13 @@ export default function Home() {
       </section>
 
       <section aria-labelledby="skills-title">
+        <div className="rule-draw" aria-hidden="true" />
         {/* Skills, scrollytelling like the FOBBS landing (components/SkillsScroll.tsx): on desktop the
             proof panel on the left stays in place and changes as each skill on the right reaches the
             middle of the screen. Without JS, or below desktop width, each skill shows its proof
             right under its text. */}
         <div className="max-w-6xl mx-auto px-6 pt-24 pb-8">
-          <h2 id="skills-title" data-reveal className="text-4xl sm:text-5xl max-w-3xl mb-10 lg:mb-4">
+          <h2 id="skills-title" className="text-4xl sm:text-5xl max-w-3xl mb-10 lg:mb-4">
             Three skills, each proven on this site.
           </h2>
           <div className="gs">
@@ -272,7 +271,7 @@ export default function Home() {
                 <div className={`gs-proof${i === 0 ? " is-on" : ""}`}>
                   <ul className="grid w-full max-w-md gap-2.5">
                     {s.proof.map((l) => (
-                      <li key={l} className="bg-white px-4 py-3 font-bold shadow-(--shadow-elev-1)">
+                      <li key={l} className="bg-panel px-4 py-3 font-bold">
                         {l}
                       </li>
                     ))}
@@ -285,10 +284,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Portfolio on a deep teal band, set apart from the profile above. */}
-      <section id="portfolio" aria-labelledby="portfolio-title" className="scroll-mt-16 mt-16 bg-brand-900">
+      {/* Portfolio on a slightly lighter night panel. */}
+      <section id="portfolio" aria-labelledby="portfolio-title" className="scroll-mt-16 bg-panel border-t border-stroke">
         <div className="max-w-6xl mx-auto px-6 py-20">
-          <h2 id="portfolio-title" data-reveal className="text-4xl sm:text-5xl mb-10 text-white">
+          <h2 id="portfolio-title" className="text-4xl sm:text-5xl mb-10">
             Portfolio
           </h2>
           <ul className="grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -296,7 +295,7 @@ export default function Home() {
               const tone = i % 2 ? "bg-accent-50" : "bg-brand-50";
               return isEmptySection(p.href) ? (
                 // No content yet: shown as upcoming, not linked to an empty page.
-                <li key={p.href} data-reveal style={order(i % 4)}>
+                <li key={p.href}>
                   <div className="card block h-full overflow-hidden border-dashed!">
                     <Thumbnail thumb={p.thumb} tone={tone} />
                     <div className="p-5">
@@ -310,7 +309,7 @@ export default function Home() {
                   </div>
                 </li>
               ) : (
-                <li key={p.href} data-reveal style={order(i % 4)}>
+                <li key={p.href}>
                   <Link href={p.href} className="card card-interactive block h-full overflow-hidden">
                     <Thumbnail thumb={p.thumb} tone={tone} />
                     <div className="p-5">

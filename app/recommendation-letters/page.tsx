@@ -15,7 +15,7 @@ export default function LettersPage() {
     <main>
       <JsonLd data={breadcrumbJsonLd("/recommendation-letters", "Recommendation letters")} />
 
-      <div className="hero-gradient">
+      <div className="page-band">
         <div className="max-w-4xl mx-auto px-6 py-14">
           <nav aria-label="Breadcrumb" className="text-sm text-ink-500 mb-4">
             <Link href="/" className="link">

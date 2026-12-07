@@ -1,41 +1,67 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
-   Design system — deep teal (brand) + apricot (accent) on soft grey-green neutrals.
-   Bold, tight system type, square corners and soft gradient bands.
-   Every text/background pair meets WCAG AA (≥ 4.5:1), gradients included.
+   Design system, "continuous night": the site carries on the night of the city in the hero.
+   Near-black tinted teal, one light teal for actions and rules, Helvetica, square corners.
+   A few sections are light (.theme-light) to give the eye a rest; they redefine the same
+   tokens, so every component works on both. No gradients, no glow outside the city.
+   Every text/background pair meets WCAG AA (>= 4.5:1).
 ------------------------------------------------------------------- */
 @theme {
   /* System fonts: nothing to download, no layout shift. */
   --font-sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   --font-mono: ui-monospace, Menlo, Consolas, monospace;
 
-  /* Ink (cool neutrals, tinted toward the brand teal) */
-  --color-ink-900: #1b2427; /* main text */
-  --color-ink-700: #3b484b;
-  --color-ink-500: #52605f; /* secondary text */
-  --color-ink-300: #9aa8a6; /* decor */
-  --color-ink-100: #e3eae9;
+  /* Ink: text on the night background */
+  --color-ink-900: #e9ecea; /* main text, 16:1 */
+  --color-ink-700: #c4ccca;
+  --color-ink-500: #9aa7a5; /* secondary text, 7:1 */
+  --color-ink-300: #4a5856; /* decor */
+  --color-ink-100: #1a2629;
 
-  /* Brand: deep teal */
-  --color-brand-900: #0d3a40; /* hover, strong headings */
-  --color-brand-700: #145c63; /* buttons, links, eyebrows */
-  --color-brand-100: #d3e8e6;
-  --color-brand-50: #ebf4f3;
+  /* Brand teal: actions, links, rules */
+  --color-brand-900: #8fd3cc; /* hover */
+  --color-brand-700: #5fb8b0; /* buttons, links, 8.6:1 */
+  --color-brand-100: #1d3a3a; /* tinted surfaces */
+  --color-brand-50: #122426;
+  --color-on-brand: #0b1416; /* text on a brand-700 fill */
 
-  /* Accent: apricot */
-  --color-accent-500: #e8995b; /* decor only (bars, dots) */
-  --color-accent-100: #f9dfc9;
-  --color-accent-50: #fcefe3;
+  /* Former accent tints, now neutral night tints (no orange on the site) */
+  --color-accent-500: #5fb8b0;
+  --color-accent-100: #1b2a2c;
+  --color-accent-50: #142124;
 
   /* Surfaces */
-  --color-surface: #e7eae6; /* page background (soft grey-green) */
-  --color-stroke: #d2d8d4;
+  --color-surface: #0b1416; /* page background */
+  --color-panel: #121e21; /* cards, panels, page headers */
+  --color-stroke: #23302f;
+  --color-paper: #fff; /* CV and letter pages */
 
-  --shadow-elev-1: 0 1px 2px rgb(27 36 39 / 0.06), 0 8px 24px -12px rgb(27 36 39 / 0.25);
-  --shadow-elev-2: 0 1px 2px rgb(27 36 39 / 0.06), 0 24px 56px -20px rgb(27 36 39 / 0.3);
-  --gradient-band: linear-gradient(168deg, #cfe5e2 0%, #e1ebe9 34%, #efe6dc 66%, #f6d4bf 100%);
+  --shadow-elev-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  --shadow-elev-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 24px 56px -20px rgb(0 0 0 / 0.7);
   --ease-out-soft: cubic-bezier(0.2, 0.65, 0.25, 1);
+}
+
+/* Light sections: same token names, day values. */
+.theme-light {
+  --color-ink-900: #14191a;
+  --color-ink-700: #2d3536;
+  --color-ink-500: #4c5655;
+  --color-ink-300: #a39d93;
+  --color-ink-100: #e2ddd5;
+  --color-brand-900: #0d3a40;
+  --color-brand-700: #145c63; /* 7:1 on the light background */
+  --color-brand-100: #d3e8e6;
+  --color-brand-50: #e4efed;
+  --color-on-brand: #fff;
+  --color-accent-500: #145c63;
+  --color-accent-100: #e7e1d8;
+  --color-accent-50: #f1ede6;
+  --color-surface: #eeeae4;
+  --color-panel: #f7f5f1;
+  --color-stroke: #c9c3b8;
+  background: var(--color-surface);
+  color: var(--color-ink-900);
 }
 
 @layer base {
@@ -72,7 +98,7 @@
 @layer components {
   /* Card: white, square corners, flat until hovered */
   .card {
-    background: #fff;
+    background: var(--color-panel);
     border: 1px solid var(--color-stroke);
   }
   .card-interactive {
@@ -96,16 +122,16 @@
   }
   .btn-primary {
     background: var(--color-brand-700);
-    color: #fff;
+    color: var(--color-on-brand);
   }
   .btn-primary:hover {
     background: var(--color-brand-900);
     box-shadow: var(--shadow-elev-1);
   }
   .btn-secondary {
-    background: #fff;
+    background: transparent;
     color: var(--color-ink-900);
-    border: 1px solid var(--color-stroke);
+    border: 1px solid var(--color-ink-500);
   }
   .btn-secondary:hover {
     background: var(--color-brand-50);
@@ -120,7 +146,7 @@
     padding: 0 0.75rem;
     font-size: 0.75rem;
     font-weight: 700;
-    background: #fff;
+    background: var(--color-panel);
     border: 1px solid var(--color-stroke);
     color: var(--color-ink-700);
   }
@@ -172,16 +198,33 @@
     color: var(--color-brand-700);
   }
 
-  /* Gradient band: the full-width page header used on every page. */
-  .hero-gradient {
-    background: var(--gradient-band);
+  /* Page header band used on every page. */
+  .page-band {
+    background: var(--color-panel);
+    border-bottom: 1px solid var(--color-stroke);
+  }
+  /* Section change: a light teal rule drawn across the full width as it enters the screen.
+     Static (fully drawn) without support for scroll-driven animations or with reduced motion. */
+  .rule-draw {
+    height: 3px;
+    background: var(--color-brand-700);
+    transform-origin: left;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .rule-draw {
+        animation: rule-draw linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 35%;
+      }
+    }
   }
 
   /* Home hero: the city canvas fills a pinned screen; the section is lengthened for the camera
      flight only when html.city-on is set before the first paint (motion allowed, JS on). */
   .city-hero {
     position: relative;
-    background: #06181b;
+    background: #05060f;
     color: #fff;
   }
   .city-pin {
@@ -213,7 +256,13 @@
     right: 1.5rem;
     bottom: 1.25rem;
     font-size: 0.875rem;
-    color: var(--color-brand-100);
+    color: #c4ccca;
+  }
+  /* The section after the city rises over the last part of the flight. */
+  .city-on .city-next {
+    position: relative;
+    z-index: 1;
+    margin-top: -40svh;
   }
   @media (max-width: 767px) {
     .city-on .city-hero { height: calc(170svh - 4rem); }
@@ -233,7 +282,7 @@
     top: 4%;
     width: 60%;
     overflow: hidden;
-    background: #fff;
+    background: var(--color-paper);
     box-shadow: var(--shadow-elev-2);
     transition: transform 550ms var(--ease-out-soft);
   }
@@ -270,7 +319,7 @@
   margin-top: 1.25rem;
   display: grid;
   place-items: center;
-  background: var(--gradient-band);
+  background: var(--color-panel);
   padding: 1.5rem;
 }
 @media (min-width: 1024px) {
@@ -312,17 +361,6 @@
   }
 }
 
-/* Scroll reveal (components/Reveal.tsx): only once the script has run, so nothing is hidden
-   without JS; each element fades in and rises when it enters the screen. */
-.reveal-ready [data-reveal] {
-  transition: opacity 0.8s var(--ease-out-soft), transform 0.8s var(--ease-out-soft);
-  transition-delay: calc(var(--i, 0) * 90ms);
-}
-.reveal-ready [data-reveal]:not(.is-in) {
-  opacity: 0;
-  transform: translateY(24px);
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -331,6 +369,20 @@
   .card-interactive {
     transition: none;
   }
+}
+
+@keyframes rule-draw {
+  from { transform: scaleX(0); }
+}
+/* Page change (app/template.tsx): the new page slides up and fades in. */
+.page-enter {
+  animation: page-enter 280ms var(--ease-out-soft) backwards;
+}
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(18px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-enter { animation: none; }
 }
 
 /* Lab sections targeted by the URL hash are open from the first paint (see LabSection). */

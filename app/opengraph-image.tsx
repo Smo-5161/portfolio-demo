@@ -42,7 +42,7 @@ export default function OpengraphImage() {
           >
             AS
           </div>
-          <div style={{ width: 120, height: 8, borderRadius: 4, background: "#e8995b" }} />
+          <div style={{ width: 120, height: 8, borderRadius: 4, background: "#5fb8b0" }} />
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 88, fontWeight: 600, letterSpacing: -2, lineHeight: 1.1 }}>{contact.name}</div>

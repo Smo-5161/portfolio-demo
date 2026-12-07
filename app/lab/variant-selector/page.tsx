@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function VariantSelectorPage() {
   return (
     <main>
-      <div className="hero-gradient">
+      <div className="page-band">
         <div className="max-w-6xl mx-auto px-6 py-12">
           <nav aria-label="Breadcrumb" className="text-sm text-ink-500 mb-4">
             <Link href="/" className="link">

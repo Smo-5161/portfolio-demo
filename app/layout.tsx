@@ -1,6 +1,5 @@
 // Root layout: metadata defaults, consent defaults, A/B test script, tracking (production only), header, footer (with the contact details) and consent banner.
 import TrackingEvents from "@/components/TrackingEvents";
-import Reveal from "@/components/Reveal";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import Analytics, { consentDefaults } from "@/components/Analytics";
@@ -39,7 +38,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#e7eae6",
+  themeColor: "#0b1416",
 };
 
 // Tracking only on the production deployment: preview URLs and local dev stay out of GA4 and Clarity.
@@ -74,7 +73,6 @@ export default function RootLayout({
         <SiteFooter />
         <TrackingEvents portfolioPaths={routes.filter((r) => r.portfolio).map((r) => r.path)} />
         <ConsentBanner />
-        <Reveal />
       </body>
     </html>
   );

@@ -1,4 +1,4 @@
-// Site footer: one full-width gradient band with the contact details (phone, email, LinkedIn) on
+// Site footer: one light section with the contact details (phone, email, LinkedIn) on
 // top and the utility links below. #contact is the target of every "Get in touch" link.
 import { REPO_URL, contact } from "@/lib/site";
 import CookieSettingsButton from "./CookieSettingsButton";
@@ -13,10 +13,11 @@ const utility = "underline underline-offset-2 hover:text-ink-900";
 
 export default function SiteFooter() {
   return (
-    <footer className="bg-(image:--gradient-band)">
+    <footer className="theme-light">
+      <div className="rule-draw" aria-hidden="true" />
       <div className="max-w-6xl mx-auto px-6">
         <section id="contact" aria-labelledby="contact-title" className="scroll-mt-16 pt-14 pb-10">
-          <h2 id="contact-title" data-reveal className="text-3xl sm:text-4xl mb-8 max-w-[22ch]">
+          <h2 id="contact-title" className="text-3xl sm:text-4xl mb-8 max-w-[22ch]">
             Let&apos;s talk about a Digital Project Manager role.
           </h2>
           <address className="not-italic">
@@ -26,7 +27,7 @@ export default function SiteFooter() {
                   <a
                     href={i.href}
                     {...(i.external && { target: "_blank", rel: "noopener me" })}
-                    className="block bg-white p-4 transition-shadow hover:shadow-(--shadow-elev-1)"
+                    className="block border-t border-stroke py-4 transition-colors hover:text-brand-700"
                   >
                     <span className="block text-xs font-bold text-ink-500 mb-1">{i.label}</span>
                     <span className="block font-bold break-all">{i.value}</span>

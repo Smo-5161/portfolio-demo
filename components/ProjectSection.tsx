@@ -1,4 +1,4 @@
-// A portfolio section page: gradient header (title, date, links to each project), one panel per
+// A portfolio section page: header band (title, date, links to each project), one panel per
 // project, JSON-LD and links to the other sections.
 import Link from "next/link";
 import EmptyState from "./EmptyState";
@@ -25,7 +25,7 @@ export default function ProjectSection({ path, title, items, emptyMessage }: Pro
   return (
     <main>
       <JsonLd data={breadcrumbJsonLd(path, title)} />
-      <div className="hero-gradient">
+      <div className="page-band">
         <div className="max-w-6xl mx-auto px-6 pt-12 pb-11">
           <nav aria-label="Breadcrumb" className="text-sm text-ink-700 mb-4">
             <Link href="/" className="link">

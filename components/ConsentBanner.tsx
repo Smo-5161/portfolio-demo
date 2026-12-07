@@ -100,7 +100,7 @@ export default function ConsentBanner() {
       role="dialog"
       aria-labelledby="consent-title"
       aria-describedby="consent-text"
-      className="fixed inset-x-4 bottom-4 z-[60] mx-auto max-w-xl border border-stroke bg-white p-5 shadow-lg sm:inset-x-auto sm:right-6 sm:bottom-6"
+      className="fixed inset-x-4 bottom-4 z-[60] mx-auto max-w-xl border border-stroke bg-panel p-5 shadow-lg sm:inset-x-auto sm:right-6 sm:bottom-6"
     >
       <h2 id="consent-title" className="text-base mb-1">
         Cookies &amp; measurement

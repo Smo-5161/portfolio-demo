@@ -89,7 +89,7 @@ export default function LabSection({ id, eyebrow, title, plain, cta, code, child
         {plain && (
           <div className="mt-5 max-w-3xl bg-brand-50 p-5">
             <p className="mb-1 flex items-center gap-2 text-sm font-bold">
-              <span aria-hidden="true" className="grid h-6 w-6 place-items-center bg-white text-xs">
+              <span aria-hidden="true" className="grid h-6 w-6 place-items-center bg-panel text-xs">
                 i
               </span>
               In plain words
