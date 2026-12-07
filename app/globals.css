@@ -565,6 +565,13 @@ html:has(.snap-page) footer {
   .road-step:focus-within .road-more {
     pointer-events: auto;
   }
+  /* The two low stops open their panel upwards, so it stays on screen. */
+  .road-step:nth-child(1) .road-more,
+  .road-step:nth-child(3) .road-more {
+    top: auto;
+    bottom: 100%;
+    margin: 0 0 0.75rem;
+  }
   .road-step:nth-child(3) .road-more {
     left: auto;
     right: 0;
@@ -578,4 +585,9 @@ html:has(.snap-page) footer {
 }
 @media (hover: none) {
   .road-more { opacity: 1; transform: none; }
+}
+
+/* Home portfolio on white. */
+#portfolio.theme-light {
+  background: #fff;
 }

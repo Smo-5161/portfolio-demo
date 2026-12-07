@@ -360,8 +360,8 @@ export default function Home() {
       </section>
 
 
-      {/* Portfolio on a slightly lighter night panel. */}
-      <section id="portfolio" aria-labelledby="portfolio-title" className="scroll-mt-16 bg-panel border-t border-stroke">
+      {/* Portfolio on white. */}
+      <section id="portfolio" aria-labelledby="portfolio-title" className="scroll-mt-16 theme-light">
         <div className="max-w-6xl mx-auto px-6 py-20">
           <h2 id="portfolio-title" className="text-4xl sm:text-5xl mb-10">
             Portfolio
