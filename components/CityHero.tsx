@@ -73,7 +73,7 @@ function buildCity() {
     const tall = r(4);
     // Low houses on the near bank, in front of the camera's starting point.
     const fore = z < -28 && Math.abs(x) < 80;
-    if (!n && Math.hypot(x + 6, z + 95) < 16) continue;
+    if (!n && Math.hypot(x + 6, z + 95) < 30) continue;
     const h = n ? n[1] : fore ? 4 + tall * 9 : (core ? 14 + Math.pow(tall, 1.4) * 120 : 5 + Math.pow(tall, 2.4) * 60) * (0.35 + 0.65 * bank);
     const w = n ? 7 : 3.5 + r(5) * 4.5, d = n ? 7 : 3.5 + r(6) * 4.5;
     const seed = i * 97 + j;
@@ -554,8 +554,8 @@ export default function CityHero({ label }: { label: string }) {
       const look = new THREE.Vector3();
       const render = (time: number) => {
         const t = ease(p);
-        camera.position.set(lerp(-6, -60, t) + smx * 4, lerp(24, 150, t) + smy * 3, lerp(-95, -200, t));
-        look.set(lerp(0, 10, t), lerp(42, 0, t), lerp(60, 45, t));
+        camera.position.set(lerp(-6, -60, t) + smx * 4, lerp(62, 150, t) + smy * 3, lerp(-95, -200, t));
+        look.set(lerp(0, 10, t), lerp(40, 0, t), lerp(60, 45, t));
         camera.lookAt(look);
         camUniform.value.copy(camera.position);
         waterUniforms.uTime.value = time;
