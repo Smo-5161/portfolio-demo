@@ -251,8 +251,8 @@ export default function Home() {
       <section aria-labelledby="skills-title">
         <div className="rule-draw" aria-hidden="true" />
         {/* Skills (components/SkillsSlide.tsx): on desktop the block is pinned, one card fills the
-            screen and the cards slide from right to left with the scroll; the page snaps on each
-            card. Without JS, with reduced motion or on narrow screens, the cards sit in a row that
+            screen and the cards slide from right to left with the scroll; one wheel gesture moves
+            one card. Without JS, with reduced motion or on narrow screens, the cards sit in a row that
             scrolls sideways by touch. */}
         <div className="hs">
           <div className="hs-pin">

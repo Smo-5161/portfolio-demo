@@ -324,11 +324,8 @@
 
 /* Home skills (components/SkillsSlide.tsx). Default: the cards sit in a row that scrolls
    sideways (snap to each card). Desktop with JS and motion allowed (.hs-ready): the block is
-   pinned under the header, one card fills the rest of the screen, and the row follows the
-   scroll; the page snaps on each card. */
-html {
-  scroll-snap-type: y proximity;
-}
+   pinned under the header, one card fills the rest of the screen, the row follows the scroll,
+   and one wheel gesture moves one card. */
 .hs {
   position: relative;
   padding-top: 6rem;
@@ -354,13 +351,6 @@ html {
     grid-template-columns: 1.1fr 1fr;
     align-items: start;
   }
-}
-.hs-snap {
-  position: absolute;
-  left: 0;
-  height: 1px;
-  width: 1px;
-  scroll-snap-align: start;
 }
 .hs-ready {
   padding-top: 0;
