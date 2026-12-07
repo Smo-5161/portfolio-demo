@@ -123,7 +123,7 @@ export default function CityHero({ label }: { label: string }) {
         const hgt = t.n[2] === "tool" ? 4.2 : 6.4;
         const sign = new THREE.Mesh(
           new THREE.PlaneGeometry(t.w - 1.2, hgt),
-          new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(2.2, 2.2, 2.2), toneMapped: false }),
+          new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(1.1, 1.1, 1.1), toneMapped: false }),
         );
         sign.position.set(t.x, t.top - hgt / 2 - 1, t.z - t.d / 2 - 0.06);
         sign.rotation.y = Math.PI;
