@@ -4,7 +4,7 @@
 // bridges) drawn on a 2D canvas, no library and no video file. The towers by the river carry
 // skill and tool names; scrolling flies the camera up and back over the city.
 // - The hero text is plain HTML on top of the canvas; the canvas is only a picture.
-// - It starts after the page has loaded and is idle, so it does not delay the first paint.
+// - It starts once the main thread is idle, so it does not delay the first paint.
 // - It only redraws while something moves (scroll, mouse), and stops when off screen.
 // - With reduced motion it draws one still view of the whole city.
 import { useEffect, useRef } from "react";
@@ -356,12 +356,9 @@ export default function CityHero({ label }: { label: string }) {
     };
     window.addEventListener("resize", onResize);
 
-    // Start once the page has loaded and the main thread is free.
-    const idle = (cb: () => void) =>
-      typeof window.requestIdleCallback === "function" ? window.requestIdleCallback(cb, { timeout: 2500 }) : window.setTimeout(cb, 300);
-    const go = () => idle(start);
-    if (document.readyState === "complete") go();
-    else window.addEventListener("load", go, { once: true });
+    // Start as soon as the main thread is free, after the text has been painted.
+    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(start, { timeout: 600 });
+    else window.setTimeout(start, 100);
 
     return () => {
       stopped = true;
@@ -370,7 +367,6 @@ export default function CityHero({ label }: { label: string }) {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("resize", onResize);
-      window.removeEventListener("load", go);
     };
   }, []);
 
