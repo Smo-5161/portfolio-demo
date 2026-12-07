@@ -14,9 +14,6 @@ import thumbLab from "@/public/lab/clarity-click-heatmap.webp";
 import { pageMetadata } from "@/lib/seo";
 import { JsonLd, profilePageJsonLd } from "@/lib/jsonld";
 import { contact, formatDate, pageUpdated } from "@/lib/site";
-import { aiBots } from "@/lib/ai-bots";
-import { faq } from "@/lib/faq";
-import { trackingEvents } from "@/data/lab";
 import CvSkills from "@/components/CvSkills";
 import PortfolioZoom from "@/components/PortfolioZoom";
 import CityHero, { CITY_SIGNS } from "@/components/CityHero";
@@ -47,50 +44,46 @@ const cvPairs: [string, [string, string][]][] = [
 // One muted outline colour per portfolio section, so the eight cards read as different parts.
 const EDGES = ["#5f8f8a", "#9a8a6a", "#6b7ea3", "#9a7480", "#7f8f62", "#8a7a9e", "#a08560", "#5f8fa3"];
 
-// Counts read from the site's own data, never typed by hand.
-const conversions = trackingEvents.filter((e) => e.type === "conversion").length;
-const keyEvents = trackingEvents.filter((e) => e.type === "key_event").length;
-
 // Wording rule: describe what Antoine has actually done or trained on, never more.
 const skills = [
   {
     id: "skill-search",
     label: "SEO & GEO",
-    title: "Visibility on Google and AI answers",
-    text: "Site architecture, structured data, AI crawler rules, llms.txt, a FAQ written to be cited.",
+    title: "Visibility on Google and in AI answers",
+    text: "I structure a site so search engines and AI assistants find it, understand it and quote it.",
     proof: [
-      `${aiBots.length} AI crawlers allowed in robots.txt`,
-      "Person and ProfilePage structured data",
-      `${faq.length} sourced FAQ answers`,
-      "Declared to Google Search Console and Bing Webmaster Tools",
-      "Home page: PageSpeed 100 in accessibility, best practices and SEO, 95 in mobile performance, as of December 2026",
+      "Site architecture and internal linking that crawlers follow",
+      "Technical SEO: titles, headings, structured data, page speed",
+      "GEO: content and FAQs written to be quoted by ChatGPT, Gemini or Perplexity",
+      "Crawler rules for AI robots, and llms.txt",
+      "Applied on a 64-page website redesign",
     ],
-    link: { href: "/architecture-lab", label: "See the Lab" },
+    link: { href: "/websites", label: "See the website case" },
   },
   {
     id: "skill-tracking",
     label: "Tracking & CRO",
-    title: "Measuring visitor behaviour",
-    text: "GTM, GA4 and Clarity behind consent. Heatmap and funnel reading: fundamentals, in training.",
+    title: "Measuring what visitors do",
+    text: "I set up the measurement a team needs to decide: what visitors do, where they stop, what makes them act.",
     proof: [
-      `${conversions} conversion, ${keyEvents} key events`,
-      "Live A/B test on the wording of a button",
-      "Clarity heatmaps and recordings, after consent",
-      "Nothing fires before consent",
+      "Tracking plans: conversions, key events and their parameters",
+      "Google Tag Manager, GA4 and Microsoft Clarity, set up hands-on",
+      "Consent handled properly, with Consent Mode v2",
+      "A/B tests designed end to end, from hypothesis to analysis plan",
     ],
-    link: { href: "/architecture-lab#ab-test", label: "See the A/B test" },
+    link: { href: "/architecture-lab#tracking", label: "See it on this site" },
   },
   {
     id: "skill-build",
     label: "Build & transform",
-    title: "Tools for a team",
-    text: "UI/UX and no-code with Claude Code; self-taught on Odoo, n8n and Claude/Mistral.",
+    title: "Tools and prototypes for a team",
+    text: "I turn a business need into a working tool quickly, and bring the people who use it along.",
     proof: [
-      "FOBBS: AI SaaS MVP",
-      "Factorial: HR software for all 73 staff, with training",
-      "DABI: exam-prep course with AI grading",
-      "ChauffeChauffe: CRM and ERP prototype",
-      "Kompute: MVP for AI jobs on idle gaming GPUs",
+      "Working prototypes and MVPs with Claude Code, like FOBBS",
+      "Software rollouts with training: Factorial for 73 staff",
+      "Business needs turned into features, like a team CRM/ERP prototype",
+      "Self-taught on Odoo, n8n, Claude and Mistral",
+      "A bridge between business teams and developers",
     ],
     link: { href: "/internal-tools", label: "See the internal tools" },
   },

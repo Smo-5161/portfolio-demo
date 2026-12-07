@@ -54,18 +54,18 @@ const pageDetails: Record<string, { rendering: string; content: string }> = {
 
 const machineFiles = [
   { path: "/robots.txt", role: "Crawl rules, AI crawlers allowed, sitemap link" },
-  { path: "/sitemap.xml", role: "Every page with priority and update frequency" },
-  { path: "/llms.txt", role: "Markdown summary of the site for LLMs (an emerging convention: whether major AI engines actually use it is not yet proven)" },
+  { path: "/sitemap.xml", role: "Every page with its last update" },
+  { path: "/llms.txt", role: "Markdown summary for LLMs (emerging convention, use by AI engines unproven)" },
 ];
 
 const stack = [
-  { name: "Next.js (App Router)", why: "Pages are rendered on the server: the full HTML is in the first response." },
-  { name: "React Server Components", why: "Content ships as HTML, not JavaScript. Interactive parts run in the browser but receive their content from the server: the cookie banner, collapsible report sections, the 3D city of the home hero (three.js), the CV-to-skills scroll and the letter reader." },
-  { name: "TypeScript (strict)", why: "Typed content (projects, FAQ, tracking plan): a broken entry fails the build, not the page." },
-  { name: "Tailwind CSS v4", why: "Design tokens in one file (globals.css), no runtime CSS-in-JS." },
-  { name: "JSON & TS data files", why: "Content is separated from layout and reused for HTML, JSON-LD, sitemap and llms.txt." },
-  { name: "three.js", why: "The 3D city behind the home hero, loaded in its own chunk once the visitor scrolls, moves or after 3 s; never on software-only graphics. Decorative: the text is plain HTML." },
-  { name: "Vercel", why: "Edge CDN, HTTPS and automatic deploys from GitHub on every push." },
+  { name: "Next.js (App Router)", why: "Server rendering: the full HTML is in the first response." },
+  { name: "React Server Components", why: "Content ships as HTML; interactive parts get their text from the server." },
+  { name: "TypeScript (strict)", why: "Typed content: a broken entry fails the build, not the page." },
+  { name: "Tailwind CSS v4", why: "Design tokens in one file." },
+  { name: "JSON & TS data files", why: "Content apart from layout, reused for HTML, JSON-LD, sitemap and llms.txt." },
+  { name: "three.js", why: "Decorative 3D hero, loaded after the first interaction or 3 s, skipped without hardware graphics." },
+  { name: "Vercel", why: "CDN, HTTPS, a deploy on every push." },
 ];
 
 const landmarks = [
@@ -78,30 +78,30 @@ const landmarks = [
 ];
 
 const jsonLdBlocks = [
-  { type: "WebSite", where: "Every page", why: "Names the site and links it to its author.", data: websiteJsonLd },
+  { type: "WebSite", where: "Every page", why: "Names the site and its author.", data: websiteJsonLd },
   {
     type: "ProfilePage + Person",
     where: "Home page",
-    why: "Google's type for a page about one person: who the site is about, with contacts and skills.",
+    why: "Who the site is about: contacts, education, skills.",
     data: profilePageJsonLd,
   },
-  { type: "FAQPage", where: "FAQ page (/faq)", why: `${faq.length} questions and answers, easy for LLMs to quote. It marks up content that is visible on the page, as Google requires.`, data: faqJsonLd },
+  { type: "FAQPage", where: "FAQ page (/faq)", why: `The ${faq.length} visible questions and answers.`, data: faqJsonLd },
   {
     type: "ItemList + CreativeWork",
     where: "Project pages",
-    why: "Each project is a work credited to Antoine Smolar.",
+    why: "Each project, credited to me.",
     data: projectListJsonLd("Websites", sites as Project[]),
   },
   {
     type: "TechArticle",
     where: "This Lab page",
-    why: "Presents this report as a technical article, with its author and its publication and update dates.",
+    why: "This report, with author and dates.",
     data: labArticleJsonLd,
   },
   {
     type: "BreadcrumbList",
     where: "Every inner page",
-    why: "Shows the page's place in the site (Home › Websites) in search results.",
+    why: "The page's place in the site.",
     data: breadcrumbJsonLd("/websites", "Websites"),
   },
 ];
@@ -110,10 +110,10 @@ const jsonLdBlocks = [
 const jsonLdTypes = [...new Set(jsonLdBlocks.flatMap((b) => b.type.split(" + ")))];
 
 const faqRules = [
-  { title: "Natural phrasing", text: "Questions are written the way someone would ask ChatGPT, not as keywords." },
-  { title: "Answer first", text: "The first sentence answers the question on its own, with a figure." },
-  { title: "Sourced data", text: "Every figure links to its source at the end of the answer." },
-  { title: "Visible, never hidden", text: "The FAQ sits on its own page rather than being hidden: text shown to robots but not to visitors breaks Google’s spam policies." },
+  { title: "Natural phrasing", text: "As someone would ask ChatGPT, not keywords." },
+  { title: "Answer first", text: "The first sentence answers, with a figure." },
+  { title: "Sourced", text: "Every figure links to its source." },
+  { title: "Visible", text: "Its own page: hidden text breaks Google’s spam policies." },
 ];
 
 const tones = ["bg-brand-100", "bg-accent-100", "bg-accent-50", "bg-brand-50"];
@@ -206,50 +206,35 @@ export default function ArchitectureLabPage() {
           <p className="eyebrow mb-2">Proof of work</p>
           <h1 className="text-4xl sm:text-6xl mb-4">Architecture &amp; SEO/GEO/CRO Lab</h1>
           <p className="text-lg text-ink-700 max-w-3xl mb-8">
-            How this site is built to be found by Google, understood and quoted by AI engines,
-            and measured end to end. Every number below is read from the site&apos;s own
-            configuration, not typed by hand.
+            How this site is built to be found by Google, quoted by AI engines and measured. Numbers
+            are read from the site&apos;s configuration.
           </p>
           <p className="text-sm text-ink-500 -mt-6 mb-8">
             By Antoine Smolar · Last updated <time dateTime={pageUpdated("/architecture-lab")}>{formatDate(pageUpdated("/architecture-lab"))}</time>{" "}
-            · Dates and statuses across the site are reviewed regularly and written as “as of”, so they stay accurate.
-          </p>
-          <p className="theme-light bg-panel text-sm text-ink-700 max-w-3xl mb-8 -mt-4 border border-stroke px-4 py-3">
-            <strong className="font-bold">No tech background?</strong> Each section below is a card
-            with a short{" "}
-            <span className="bg-brand-50 px-2 py-0.5">In plain words</span>{" "}
-            explanation. Click a card to open the technical details.
+            · Dates are written “as of”.
           </p>
           <div className="theme-light bg-panel mb-8 max-w-3xl border border-stroke p-5">
-            <p className="text-sm text-ink-700 mb-4">
-              <strong className="font-bold text-ink-900">Built with AI, directed by me.</strong> This
-              site was vibe-coded: Claude wrote the code as a coding partner. What I brought is the part
-              that makes it work for search and AI engines: the site architecture, the semantic markup
-              and heading structure, robots.txt and the AI crawler policy, structured data, llms.txt,
-              the GEO-ready FAQ, the choice of stack and the tracking plan. All of it was set out in a
-              written brief and a set of project rules the assistant had to follow.
+            <p className="text-ink-900 mb-4 border-l-2 border-brand-700 pl-4">
+              <strong className="font-bold">I am not a developer or an engineer.</strong> I bridge
+              business and tech: I build working prototypes fast, and I can run and follow tech
+              projects with a business view. I would not ship a production app for the public in two
+              weeks with Claude.
+            </p>
+            <p className="text-sm text-ink-700 mb-3">
+              <strong className="font-bold text-ink-900">Built with AI, directed by me.</strong> Claude
+              wrote the code. I set the architecture, markup, robots.txt and AI crawler policy,
+              structured data, llms.txt, the FAQ, the stack and the tracking plan, in a written brief
+              and project rules. One folder per role, content in data files, a comment atop every file.
+            </p>
+            <p className="text-sm text-ink-700 mb-3">
+              <strong className="font-bold text-ink-900">Small on purpose.</strong> Declared in Search
+              Console and Bing Webmaster Tools; Google indexed the home page the next day. Visitors come
+              from my CV and LinkedIn, so no custom domain yet (one variable switches every URL) and no
+              live server-side tracking (no useful data at this traffic). Both are designed, not deployed.
             </p>
             <p className="text-sm text-ink-700 mb-4">
-              <strong className="font-bold text-ink-900">Vibe-coded, but organised.</strong> I watch how
-              the files are laid out: one folder per role (pages, components, data, shared logic), the
-              project content in data files rather than buried in the code, and a comment at the top of
-              each file saying what it does. Anyone, me included, can open the code later and read or change one small piece
-              without having to understand everything.
-            </p>
-            <p className="text-sm text-ink-700 mb-4">
-              <strong className="font-bold text-ink-900">Why this site stays small on purpose.</strong>{" "}
-              The site is declared in Google Search Console and Bing Webmaster Tools, and Google indexed
-              its home page the day after. But it is a skills showcase, not a traffic project: most
-              visitors arrive from my CV and LinkedIn. That explains two deliberate choices.{" "}
-              <strong className="font-bold text-ink-900">No custom domain:</strong> I know a domain of
-              my own builds trust, makes the site easier to remember and keeps backlinks portable, but for
-              a student showcase whose visitors mostly come from my CV and LinkedIn, the yearly cost
-              isn&apos;t worth it yet. The site is ready for the switch: one environment variable changes
-              every canonical URL, sitemap entry and structured-data link, and the old address would
-              redirect to the new one.{" "}
-              <strong className="font-bold text-ink-900">No live server-side tracking:</strong> running a
-              server container for a handful of visits would only burn resources for no useful data. Both
-              are designed and documented, not deployed.
+              Each card has an <span className="bg-brand-50 px-1.5 py-0.5">In plain words</span> summary;
+              click it for the technical details.
             </p>
             <div className="flex flex-wrap gap-2">
               <a href={REPO_URL} target="_blank" rel="noopener" className="btn btn-primary">
@@ -294,10 +279,10 @@ export default function ArchitectureLabPage() {
         <Section
           id="architecture"
           code={["lib/site.ts", "app/sitemap.ts", "app/llms.txt/route.ts", "next.config.ts"]}
-          plain="A website is a bit like a building: if every room can be reached from the lobby in one step, nobody gets lost, and neither do search engines, which find pages by following links. The “files made for machines” are the reception desk for robots: a map of the site, the house rules, and a short summary for AI assistants."
+          plain="Every page is one click from the home page, so neither visitors nor search engines get lost. Robots also get a site map, house rules and a summary."
           eyebrow="01"
           title="Site architecture"
-          intro="A flat structure: every page is one click from the home page, every section has its own anchor, and content lives in data files reused everywhere."
+          intro="Flat structure, an anchor per section, content in data files reused everywhere."
         >
           <div className="lab-block">
             <p className="font-mono text-sm mb-4">
@@ -327,8 +312,7 @@ export default function ArchitectureLabPage() {
               ))}
             </ul>
             <p className="text-sm text-ink-700 mt-6">
-              Old French URLs (<code>/sites-web</code>, <code>/outils-internes</code>) redirect
-              permanently (301) to their English versions, so no link breaks.
+              Old French URLs (<code>/sites-web</code>, <code>/outils-internes</code>) redirect (301) to the English ones.
             </p>
           </div>
         </Section>
@@ -337,10 +321,9 @@ export default function ArchitectureLabPage() {
         <Section
           id="stack"
           code={["package.json", "app/layout.tsx", "app/globals.css"]}
-          plain="Lots of sites send an almost empty page and build it in your browser. Search engines and AI assistants often don’t wait, so they see very little. Here the server sends the finished page straight away: faster for visitors, and Google or ChatGPT can read every word."
+          plain="The server sends the finished page, so Google and AI assistants read every word without running scripts."
           eyebrow="02"
           title="Code & stack"
-          intro="The site is built so that a crawler or an LLM gets the full content in plain HTML, without running any JavaScript."
         >
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {stack.map((s, i) => (
@@ -367,10 +350,9 @@ export default function ArchitectureLabPage() {
         <Section
           id="markup"
           code={["lib/jsonld.tsx", "lib/seo.ts"]}
-          plain="HTML tags are labels on a filing cabinet (“main title”, “section”, “contact address”) that help Google and AI tools understand each part of a page. JSON-LD adds a kind of ID card machines read directly: who the site belongs to, what he does, where to find him."
+          plain="Tags label each part of a page; JSON-LD is an ID card machines read directly."
           eyebrow="03"
           title="Semantic markup & structured data"
-          intro="HTML tags describe what each block is, and JSON-LD states the facts explicitly so search engines and LLMs don't have to guess."
         >
           <div className="grid gap-6 lg:grid-cols-2">
             <div className="lab-block">
@@ -416,18 +398,14 @@ export default function ArchitectureLabPage() {
         <Section
           id="robots"
           code={["lib/ai-bots.ts", "app/robots.txt/route.ts"]}
-          plain="robots.txt is the site’s doorman: it tells robots what they may read. AI companies send different robots to learn from pages, find pages to quote, or open a page when someone asks about it. I list each one and let them all in, because I want this portfolio to be found and quoted."
+          plain="robots.txt tells robots what they may read. AI companies send robots to train models, to index pages for AI search, or to open a page when asked. All are allowed: I want this portfolio found and quoted."
           eyebrow="04"
           title="robots.txt & AI crawlers"
           intro={
             <>
-              AI crawlers do three different jobs: collecting pages to train models, indexing pages
-              for AI search, and fetching a page live when a user asks about it. robots.txt names them
-              in one group per job, so each can be allowed or blocked separately. On this public
-              portfolio all three are allowed on purpose; a site protecting its content would usually
-              block training only. Two extra groups cover a generic crawler (GoogleOther) and
-              undocumented tokens reported by third parties. Deprecated tokens (anthropic-ai, Claude-Web) were removed. See the
-              live file at{" "}
+              One group per job, each allowable on its own (a site protecting its content would usually
+              block training only), plus GoogleOther and undocumented tokens; deprecated ones removed. Live
+              file:{" "}
               <a href="/robots.txt" className="link">
                 /robots.txt
               </a>
@@ -472,10 +450,10 @@ Sitemap: /sitemap.xml`}
         <Section
           id="faq-structure"
           code={["lib/faq.ts", "app/faq/page.tsx"]}
-          plain="AI assistants like short, clear, sourced answers they can quote, so every answer here starts with the answer itself, then context, then its source. It’s a demonstration of the method rather than content for visitors, so it has its own page, linked from the footer. It isn’t hidden: showing robots text people can’t see is a trick Google penalises."
+          plain="Short, sourced answers AI can quote: answer first, then context, then source. On its own visible page, never hidden."
           eyebrow="05"
           title="FAQ for GEO"
-          intro={<>Generative engines quote short, self-contained, sourced answers. Every FAQ entry follows the same anatomy. On this portfolio the FAQ is a demonstration of SEO/GEO structuring rather than content for visitors, so it lives on a dedicated page, <a href="/faq" className="link">/faq</a>, linked from the footer, instead of the home page. It opens with three questions about me, so an AI asked “Who is Antoine Smolar?” finds a direct, sourced answer. Since 2023 Google only shows FAQ rich results for government and health sites: the FAQPage markup here targets meaning and LLMs, not rich snippets. Every figure is observed data (no forecasts) and the page shows its last update date.</>}
+          intro={<>On <a href="/faq" className="link">/faq</a>, linked from the footer, with three questions about me first. Google limits FAQ rich results to government and health sites since 2023, so the markup targets LLMs. Observed data only, with an update date.</>}
         >
           <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
             <div className="lab-block">
@@ -514,10 +492,10 @@ Sitemap: /sitemap.xml`}
         <Section
           id="tracking"
           code={["components/Analytics.tsx", "components/ConsentBanner.tsx", "data/lab.ts"]}
-          plain="Google Analytics counts what happens (visits, clicks, contacts), Clarity shows how it happens (heatmaps, anonymous replays), and Tag Manager switches them on without touching the code. The cookie banner asks first, as European law requires. I set all of this up myself. I’ve trained on reading heatmaps and funnels, but I haven’t yet used real traffic to make a decision: that’s the next step, and where I’d need some ramp-up time."
+          plain="GA4 counts what happens, Clarity shows how (heatmaps, replays), Tag Manager switches them on. Nothing runs before consent. I set it up myself; using real traffic to make decisions is my next step."
           eyebrow="06"
           title="Analytics & tracking"
-          intro="Live since 13 November 2026. Google Tag Manager loads on every page and drives Google Analytics 4 and Microsoft Clarity. The site pushes its own events to the dataLayer; GTM turns them into GA4 events, each one checked in GA4's real-time report. Consent is handled by a banner, Google Consent Mode v2 and Clarity Consent API v2: until a visitor accepts, GA4 only sends anonymous cookieless pings and Clarity does not load at all."
+          intro="Live since 13 November 2026. The site pushes events to the dataLayer; GTM sends them to GA4, each checked in real time. Before consent (Consent Mode v2, Clarity Consent API v2), GA4 gets only cookieless pings and Clarity does not load."
         >
           <ol className="grid gap-3 md:grid-cols-[1fr_auto_1fr_auto_1fr]">
             <FlowNode title="Browser + consent banner" detail="Consent Mode v2: denied by default" tone="bg-brand-100" />
@@ -538,21 +516,14 @@ Sitemap: /sitemap.xml`}
 
           <h3 className="text-lg mt-10 mb-2">Tracking plan</h3>
           <p className="text-sm text-ink-700 mb-4 max-w-3xl">
-            One conversion, the real goal of a portfolio: being contacted. Key events are the signals of strong
-            interest that lead there (opening the CV, reading a project, visiting it). The site pushes each event to
-            the dataLayer with its parameters, a GTM custom-event trigger fires the matching GA4 event tag, and every
-            event was verified in GA4&apos;s real-time report. GA4 itself no longer separates conversions from key
-            events, so the hierarchy lives in this plan: only <code>generate_lead</code> would be imported into
-            Google Ads as a conversion.
+            One conversion, being contacted, and the key events that lead there. Only{" "}
+            <code>generate_lead</code> would go to Google Ads as a conversion.
           </p>
           <div className="mb-4 max-w-3xl bg-accent-50 p-4 text-sm text-ink-700">
             <p className="font-bold text-ink-900">What testing caught</p>
             <p className="mt-1">
-              The first real-time test showed every hit still flagged as &ldquo;consent denied&rdquo; after clicking
-              Accept. Cause: the banner pushed the consent update as a plain array, which gtag.js ignores (it only
-              reads <code>arguments</code> objects), and returning visitors never had their saved choice re-applied.
-              Both fixed in <code>components/ConsentBanner.tsx</code>, then re-tested: hits now carry the granted
-              state.
+              After Accept, hits still read &ldquo;consent denied&rdquo;: the banner pushed a plain array,
+              which gtag.js ignores, and saved choices were not re-applied. Fixed and re-tested.
             </p>
           </div>
           <div className="lab-table">
@@ -590,7 +561,7 @@ Sitemap: /sitemap.xml`}
         {/* 7. Server-side */}
         <Section
           id="server-side"
-          plain="Ad blockers and privacy settings switch off part of the tracking that runs in the browser, so some visits go uncounted. Server-side tracking sends the data through my own server instead: more complete, and a lighter page, without overriding anyone’s cookie choice. I haven’t deployed it, on purpose: with a portfolio’s traffic it would cost more than it tells. It’s designed and documented, and I’d expect a learning curve the first time I run it for real."
+          plain="Ad blockers hide part of browser tracking. Server-side tracking routes data through my own server: more complete and lighter, and refusals still hold. Not deployed on purpose: at this traffic it costs more than it tells."
           eyebrow="07"
           title="Server-side tracking with Stape"
           intro={
@@ -598,10 +569,7 @@ Sitemap: /sitemap.xml`}
               <p className="mb-3">
                 <StatusChip status="planned" />
               </p>
-              Ad blockers and browser privacy features (Safari ITP) block classic tracking
-              scripts or shorten the life of their cookies. Moving tags to a server container on
-              my own subdomain makes measurement first-party, more complete and lighter for the
-              browser.
+              Tags move to a server container on a first-party subdomain (needs a custom domain).
             </>
           }
         >
@@ -619,29 +587,25 @@ Sitemap: /sitemap.xml`}
             <div className="lab-block">
               <h3 className="text-base mb-2">Custom Loader</h3>
               <p className="text-sm text-ink-700">
-                Loads GTM and GA4 from my own domain (requires a custom domain) with a modified path,
-                so ad blockers no longer recognize and block the scripts.
+                GTM and GA4 served from my domain, so ad blockers let them through.
               </p>
             </div>
             <div className="lab-block">
               <h3 className="text-base mb-2">First-party cookies</h3>
               <p className="text-sm text-ink-700">
-                Cookies are set by my server on my domain (requires a custom domain), and Cookie Keeper restores them in
-                browsers that cut their lifetime, so returning visitors stay recognized.
+                Set by my server; Cookie Keeper restores them where browsers shorten their life.
               </p>
             </div>
             <div className="lab-block">
               <h3 className="text-base mb-2">Page speed</h3>
               <p className="text-sm text-ink-700">
-                Vendors receive data server-to-server instead of loading their own scripts, which
-                keeps the page fast.
+                Vendors get data server-to-server, not through their own scripts.
               </p>
             </div>
             <div className="lab-block">
               <h3 className="text-base mb-2">Data control</h3>
               <p className="text-sm text-ink-700">
-                The server container decides what each vendor gets: personal data can be stripped and
-                bot hits filtered before anything leaves my server.
+                Personal data stripped and bots filtered before anything leaves.
               </p>
             </div>
           </div>
@@ -649,15 +613,9 @@ Sitemap: /sitemap.xml`}
           <div className="lab-block mt-8">
             <h3 className="text-base mb-2">Visitors who refuse cookies</h3>
             <p className="text-sm text-ink-700 leading-relaxed">
-              Server-side tracking does not override a refusal. This site already runs a consent
-              banner with Google Consent Mode v2 in advanced mode: when consent is denied, tags only
-              send anonymous cookieless pings (no identifiers, no cookies), and GA4 and Google Ads
-              use them to model the missing conversions. The data recovered this way stays aggregated.
-              Microsoft Clarity is stricter: since French guidance generally treats session recording
-              as requiring consent, the Clarity tag in GTM requires <code>analytics_storage</code>{" "}
-              (GTM consent check, container version 5). It fires on page load if the visitor already
-              accepted, or on the <code>consent_update</code> event the moment they click Accept. Before
-              that, no Clarity request leaves the browser, checked on a visit with cookies cleared.
+              Never overridden. With Consent Mode v2 (advanced), a refusal leaves only anonymous pings
+              that GA4 and Google Ads use to model conversions. Clarity waits for Accept (GTM consent
+              check on <code>analytics_storage</code>), checked with cookies cleared.
             </p>
           </div>
         </Section>
@@ -666,10 +624,9 @@ Sitemap: /sitemap.xml`}
         <Section
           id="dashboards"
           code={["data/lab.ts"]}
-          plain="Screenshots of the tools above, taken on this site. They prove the setup works end to end; with so little traffic, they illustrate the tools rather than tell a story."
+          plain="Screenshots taken on this site. They prove the setup works; with this little traffic they illustrate the tools, not trends."
           eyebrow="08"
           title="Dashboards, heatmaps & reports"
-          intro="Screenshots from the tools above."
         >
           <ul className="grid gap-4 sm:grid-cols-2">
             {screenshots.map((s, i) => (
@@ -716,24 +673,22 @@ Sitemap: /sitemap.xml`}
           eyebrow="09"
           title="A/B test: wording of a button"
           code={["lib/ab-test.ts", "app/page.tsx", "components/TrackingEvents.tsx", "components/ConsentBanner.tsx"]}
-          plain="On the home page, half the visitors see a button saying “Get in touch”, the other half the same button saying “Work with me”, and I count who gets in touch. It’s a demonstration: there are far too few visitors for a real result. What it shows is that I can set up and run a test properly."
+          plain="Half the visitors see “Get in touch”, half “Work with me”, and I count who gets in touch. Far too little traffic for a result: the setup is the point."
           intro={
             <>
               <p className="mb-3">
                 <StatusChip status="live" />{" "}
                 <span className="chip bg-accent-50! border-transparent!">Demonstration: no usable data</span>
               </p>
-              The test is live on the home page, but its results are not exploitable: this site has
-              almost no traffic, so no difference between the two versions could ever be told apart
-              from chance. What it demonstrates is the setup, from hypothesis to analysis plan.
+              Live, but this traffic can never tell the variants apart from chance.
             </>
           }
         >
           <div className="mb-8 grid gap-2 md:grid-cols-[12rem_1fr] md:gap-6">
             <h3 className="text-lg">Hypothesis</h3>
             <p className="text-lg leading-relaxed">
-              “Get in touch” is generic. “Work with me” names what a recruiter or client wants to
-              do, so it should bring more visitors to my contact details and so more leads.
+              “Work with me” names what a recruiter wants to do, so it should bring more leads than the
+              generic “Get in touch”.
             </p>
           </div>
 
@@ -743,11 +698,11 @@ Sitemap: /sitemap.xml`}
               <tbody>
                 {[
                   ["Variant A (control)", "“Get in touch”, the hero’s second button."],
-                  ["Variant B", "“Work with me”: the same button, only the wording changes."],
-                  ["Split", "50/50, drawn at random on arrival. Kept for later visits only if the visitor accepts cookies; otherwise it lives in memory and nothing is stored."],
-                  ["Lead (primary metric)", "generate_lead: a click on my phone number, email or LinkedIn."],
-                  ["Secondary metric", "cta_click: a click on the tested button."],
-                  ["Result", "Lead rate per variant: generate_lead events ÷ visitors who saw the variant."],
+                  ["Variant B", "“Work with me”, same button."],
+                  ["Split", "50/50 at random; stored only after cookie consent."],
+                  ["Primary metric", "generate_lead: a click on my phone, email or LinkedIn."],
+                  ["Secondary metric", "cta_click on the tested button."],
+                  ["Result", "Leads ÷ visitors, per variant."],
                 ].map(([k, v]) => (
                   <tr key={k} className="border-t border-stroke first:border-t-0 align-top">
                     <th scope="row" className="p-3 text-left font-bold w-48">{k}</th>
@@ -772,82 +727,50 @@ Sitemap: /sitemap.xml`}
             <div className="lab-block">
               <h3 className="text-base mb-2">Inline script</h3>
               <p className="text-sm text-ink-700">
-                One script picks the variant before anything is drawn; a second one, placed right after
-                the button, sets its wording while the page is still loading, so it never
-                flickers. No testing tool to load, no extra request.
+                Picks the variant before the first paint and sets the wording: no flicker, no testing tool.
               </p>
             </div>
             <div className="lab-block">
               <h3 className="text-base mb-2">SEO impact</h3>
               <p className="text-sm text-ink-700">
-                One URL and one canonical for both variants. The server HTML holds variant A; only the
-                label of one button changes, the same way for visitors and crawlers.
+                One URL, one canonical; the server HTML holds variant A.
               </p>
             </div>
             <div className="lab-block">
               <h3 className="text-base mb-2">Consent</h3>
               <p className="text-sm text-ink-700">
-                Every visitor gets a variant, but it is only saved on the device after “Accept”, as the
-                banner promises. It reaches GA4 under Consent Mode like any other event, and Clarity
-                gets its tag and events only after “Accept”. The cost: a visitor who refuses gets a new
-                draw on every visit to the home page, so may see both versions, which makes those
-                visits less reliable for the test.
+                Saved only after “Accept”. Visitors who refuse get a new draw each visit, which weakens their data.
               </p>
             </div>
           </div>
 
           <div className="lab-block mt-8">
-            <h3 className="text-base mb-2">Tags and events per variant</h3>
-            <p className="text-sm text-ink-700 leading-relaxed mb-3">
-              Without them, GA4 and Clarity would see a single site and could not tell the two versions
-              apart. I added:
-            </p>
+            <h3 className="text-base mb-2">Tags, events and analysis</h3>
             <ul className="plain-list text-sm text-ink-700 leading-relaxed">
               <li>
-                <strong>GA4, custom event</strong> <code>experience_impression</code> on every page,
-                with <code>exp_variant_string</code> = <code>cta_wording-A</code> or{" "}
-                <code>cta_wording-B</code>.
+                GA4: <code>experience_impression</code> with <code>exp_variant_string</code> (custom
+                dimension), then a two-proportion z-test on <code>generate_lead</code> per variant.
               </li>
               <li>
-                <strong>dataLayer event</strong> <code>cta_click</code> with <code>ab_variant</code>, on
-                each click on the tested button. A GTM tag sends it to GA4 since 4 December 2026; its
-                check in GA4’s real-time report is still to do.
+                <code>cta_click</code> with <code>ab_variant</code>: sent to GA4 by GTM since 4 December
+                2026, real-time check still to do.
               </li>
               <li>
-                <strong>Clarity, custom tag</strong> <code>cta_variant</code> = <code>A</code> or{" "}
-                <code>B</code> on each session.
+                Clarity: tag <code>cta_variant</code> and events <code>cta_variant_A/B</code>,{" "}
+                <code>cta_click_A/B</code> to filter recordings and heatmaps.
               </li>
+              <li>Forced visits are flagged <code>_forced</code> and excluded.</li>
               <li>
-                <strong>Clarity, custom events</strong> <code>cta_variant_A</code> or{" "}
-                <code>cta_variant_B</code>, and <code>cta_click_A</code> or <code>cta_click_B</code>,
-                to filter recordings and heatmaps by version.
+                <strong>Why it can&apos;t conclude:</strong> detecting 2% → 3% (95% confidence, 80%
+                power) needs about 3,800 visitors per variant.
               </li>
             </ul>
-          </div>
-
-          <div className="lab-block mt-8">
-            <h3 className="text-base mb-2">Reading the results</h3>
-            <p className="text-sm text-ink-700 leading-relaxed mb-3">
-              In GA4, an exploration compares visitors who got each variant (their{" "}
-              <code>experience_impression</code>) and their <code>generate_lead</code> events; a
-              significance test (two-proportion z-test) says whether the gap is real. For that,{" "}
-              <code>exp_variant_string</code> is registered in GA4 as a custom dimension (“AB test
-              variant”). In
-              Clarity, recordings and heatmaps are filtered by the same tag. Visits opened with a forced
-              variant are flagged <code>_forced</code> and excluded.
-            </p>
-            <p className="text-sm text-ink-700 leading-relaxed">
-              <strong>Why this demo can’t conclude:</strong> to detect a lead rate going from 2% to 3%
-              (95% confidence, 80% power), each variant needs about 3,800 visitors, around 7,600 in
-              total. This portfolio has had a handful of visits, mostly friends and family on my own
-              computer. The test would need to run on a site with real traffic to mean anything.
-            </p>
           </div>
 
           <p className="text-sm text-ink-700 mt-6">
             See both variants:{" "}
             <a href="/?cta=A" className="link">variant A</a> ·{" "}
-            <a href="/?cta=B" className="link">variant B</a> (forced for this visit only, not counted).
+            <a href="/?cta=B" className="link">variant B</a> (forced, not counted).
           </p>
         </Section>
 
@@ -858,8 +781,8 @@ Sitemap: /sitemap.xml`}
           title="Demo: variant selector and faceted URLs"
           cta={{ label: "Open the demo", href: "/lab/variant-selector" }}
           code={["components/VariantSelector.tsx", "app/lab/variant-selector/page.tsx", "data/demo-product.ts"]}
-          plain="On online shops, every colour or size choice can create a new web address, and thousands of near-identical pages confuse Google. This demo keeps the selector smooth for shoppers, tells Google which version is the real one, and measures each choice."
-          intro="A product page with colour and size selectors and a live SEO inspector. The selection is kept in the URL (shareable links, working back button), and the inspector shows, for each state, the canonical and robots tags such a page should send."
+          plain="On shops, each colour or size can create a new URL, and near-duplicates confuse Google. The demo keeps the selector smooth, tells Google which version counts and tracks each choice."
+          intro="The selection lives in the URL; a live inspector shows the canonical and robots tags for each state."
         >
           <div className="lab-table mb-8">
             <table className="w-full text-sm">
@@ -873,9 +796,9 @@ Sitemap: /sitemap.xml`}
               </thead>
               <tbody>
                 {[
-                  ["color", "Yes", "?color=sand (itself)", "Different images and real searches (“sand t-shirt”)."],
-                  ["size", "No", "?color=sand", "Same content for a searcher: no new page for Google."],
-                  ["sort, combined filters", "No", "?color=sand", "Prevents an explosion of near-duplicate URLs."],
+                  ["color", "Yes", "?color=sand (itself)", "Own images, real searches."],
+                  ["size", "No", "?color=sand", "Same content for a searcher."],
+                  ["sort, combined filters", "No", "?color=sand", "Avoids near-duplicate URLs."],
                 ].map(([param, idx, canon, why]) => (
                   <tr key={param} className="border-t border-stroke align-top">
                     <td className="p-3 font-mono">{param}</td>
@@ -891,23 +814,19 @@ Sitemap: /sitemap.xml`}
             <div className="lab-block">
               <h3 className="text-base mb-2">Structured data</h3>
               <p className="text-sm text-ink-700">
-                Variants are described with <code>ProductGroup</code>, <code>hasVariant</code> and{" "}
-                <code>variesBy</code>, Google’s format for products with variants.
+                <code>ProductGroup</code>, <code>hasVariant</code>, <code>variesBy</code>.
               </p>
             </div>
             <div className="lab-block">
               <h3 className="text-base mb-2">Conversion tracking</h3>
               <p className="text-sm text-ink-700">
-                Each choice pushes a GA4 e-commerce event (<code>view_item</code>,{" "}
-                <code>select_variant</code>) with the variant to the dataLayer, shown live in the demo.
+                <code>view_item</code> and <code>select_variant</code> pushed to the dataLayer, shown live.
               </p>
             </div>
             <div className="lab-block">
               <h3 className="text-base mb-2">Indexing</h3>
               <p className="text-sm text-ink-700">
-                The product is fictional. The page is noindex, absent from the sitemap and llms.txt,
-                and its JSON-LD is displayed as code instead of being injected: marking up a fake
-                product as real would be misleading structured data.
+                Fictional product: noindex, outside the sitemap and llms.txt, JSON-LD shown as code, not injected.
               </p>
             </div>
           </div>
