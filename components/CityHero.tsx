@@ -11,6 +11,7 @@
 // - With reduced motion it renders one still view of the whole city.
 // - Without WebGL the CSS gradient behind the canvas stays.
 import { useEffect, useRef } from "react";
+import type { BufferGeometry, Material, Matrix4, ShaderMaterial, WebGLRenderer } from "three";
 import { buildCity, hash, land, riverDist, zc, xc, R1, R2, LED, type Part } from "./city/layout";
 import { BUILDING_VS, BUILDING_FS, PANEL_VS, PANEL_FS, LINE_VS, LINE_FS, WATER_VS, WATER_FS, SKY_VS, SKY_FS } from "./city/shaders";
 import { signTexture, bladeAtlas, posterAtlas, BLADE_CELLS, POSTER_CELLS } from "./city/textures";
@@ -44,7 +45,7 @@ export default function CityHero({ label }: { label: string }) {
       const { OutputPass } = await import("three/examples/jsm/postprocessing/OutputPass.js");
       if (stopped) return;
 
-      let renderer: InstanceType<typeof THREE.WebGLRenderer>;
+      let renderer: WebGLRenderer;
       try {
         renderer = new THREE.WebGLRenderer({ canvas, antialias: !small, powerPreference: "high-performance" });
       } catch {
@@ -91,7 +92,7 @@ export default function CityHero({ label }: { label: string }) {
         f.computeVertexNormals();
         return f;
       };
-      const shapes: [number, InstanceType<typeof THREE.BufferGeometry>][] = [
+      const shapes: [number, BufferGeometry][] = [
         [4, new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)], [6, prism(6)], [8, prism(8)], [24, prism(24)],
       ];
       for (const [sides, geo] of shapes) {
@@ -139,7 +140,7 @@ export default function CityHero({ label }: { label: string }) {
         sc.set(w, h, 1);
         return new THREE.Matrix4().compose(ps, q, sc);
       };
-      type Panel = { m: InstanceType<typeof THREE.Matrix4>; info: number[] };
+      type Panel = { m: Matrix4; info: number[] };
       const panelSet = (atlas: HTMLCanvasElement, cells: [number, number], frame: boolean, items: Panel[]) => {
         if (!items.length) return;
         const tex = new THREE.CanvasTexture(atlas);
@@ -224,9 +225,9 @@ export default function CityHero({ label }: { label: string }) {
       scene.add(lines);
 
       // Crowns: spires with rings and a beacon, light rings around round towers, roof beacons
-      const ringItems: { m: InstanceType<typeof THREE.Matrix4>; c: number[] }[] = [];
-      const spireItems: InstanceType<typeof THREE.Matrix4>[] = [];
-      const beaconItems: InstanceType<typeof THREE.Matrix4>[] = [];
+      const ringItems: { m: Matrix4; c: number[] }[] = [];
+      const spireItems: Matrix4[] = [];
+      const beaconItems: Matrix4[] = [];
       const ring = (x: number, y: number, z: number, r: number, c: number[]) =>
         ringItems.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), flat, new THREE.Vector3(r, r, 1)), c });
       for (const t of towers) {
@@ -242,7 +243,7 @@ export default function CityHero({ label }: { label: string }) {
           beaconItems.push(new THREE.Matrix4().makeTranslation(t.x - t.w / 2 + 0.4, t.top + 0.4, t.z - t.d / 2 + 0.4));
         }
       }
-      const instanced = (geo: InstanceType<typeof THREE.BufferGeometry>, mat: InstanceType<typeof THREE.Material>, ms: InstanceType<typeof THREE.Matrix4>[]) => {
+      const instanced = (geo: BufferGeometry, mat: Material, ms: Matrix4[]) => {
         const mesh = new THREE.InstancedMesh(geo, mat, Math.max(1, ms.length));
         ms.forEach((m, i) => mesh.setMatrixAt(i, m));
         mesh.count = ms.length;
@@ -297,7 +298,7 @@ export default function CityHero({ label }: { label: string }) {
       water.rotation.x = -Math.PI / 2;
       water.position.y = 0.3;
       scene.add(water);
-      const waterUniforms = (water.material as InstanceType<typeof THREE.ShaderMaterial>).uniforms;
+      const waterUniforms = (water.material as ShaderMaterial).uniforms;
 
       // Post-processing: bloom on windows, neon, screens and signs
       const composer = new EffectComposer(renderer);
