@@ -150,7 +150,7 @@ void main() {
     vec2 c = floor(q), f = fract(q);
     float lit = step(0.8, hash(vec3(c, seed)));
     float win = step(0.35, f.x) * step(f.x, 0.65) * step(0.3, f.y) * step(f.y, 0.6);
-    emis += vec3(1.0, 0.62, 0.3) * lit * win * side * 1.4;
+    emis += vec3(1.0, 0.62, 0.3) * lit * win * side * 0.7;
   } else if (side > 0.5) {
     float u = abs(n.x) > 0.5 ? vLocal.z : vLocal.x;
     float halfW = 0.5 * (abs(n.x) > 0.5 ? vSize.z : vSize.x);
@@ -163,7 +163,7 @@ void main() {
     float floorLit = step(0.35, hash(vec3(c.y, seed, faceId)));
     float lit = step(0.45, r) * floorLit;
     vec3 wc = mix(vec3(1.0, 0.66, 0.34), vec3(0.7, 0.85, 1.0), step(0.88, hash(vec3(c.yx, seed))));
-    emis += wc * win * lit * (0.5 + 1.1 * hash(vec3(c, seed + 1.0)));
+    emis += wc * win * lit * (0.25 + 0.6 * hash(vec3(c, seed + 1.0)));
     col = mix(col, col * 0.55 + sky * 0.25, win);
     col += sky * fres * 0.9;
     // facade lighting
@@ -293,7 +293,7 @@ export default function CityHero({ label }: { label: string }) {
       }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.75));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.15;
+      renderer.toneMappingExposure = 1.0;
 
       const scene = new THREE.Scene();
       const fogColor = new THREE.Color(...FOG_COLOR);
@@ -440,7 +440,7 @@ export default function CityHero({ label }: { label: string }) {
       // Post-processing: bloom on windows, neon and signs
       const composer = new EffectComposer(renderer);
       composer.addPass(new RenderPass(scene, camera));
-      composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), small ? 0.7 : 0.9, 0.55, 0.8));
+      composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), small ? 0.45 : 0.6, 0.35, 1.05));
       composer.addPass(new OutputPass());
 
       const resize = () => {
