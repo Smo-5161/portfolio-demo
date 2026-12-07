@@ -1,4 +1,4 @@
-// Home page: hero (3D night city), CV and letters, three skills with proof, and the portfolio grid.
+// Home page: profile (hero with the CV and letters), three skills with proof, and the portfolio grid.
 import Link from "next/link";
 import Image, { type StaticImageData } from "next/image";
 import type { CSSProperties } from "react";
@@ -19,19 +19,12 @@ import { aiBots } from "@/lib/ai-bots";
 import { faq } from "@/lib/faq";
 import { trackingEvents } from "@/data/lab";
 import SkillsScroll from "@/components/SkillsScroll";
-import CityHero, { CITY_SIGNS } from "@/components/CityHero";
 import { AB_TEST, ctaScript } from "@/lib/ab-test";
 
 export const metadata = pageMetadata("/");
 
 const CV_PDF = "/cv/Antoine-Smolar-CV.pdf";
 const LETTERS_PDF = "/cv/Antoine-Smolar-Recommendation-Letters.pdf";
-
-// Description of the city picture for screen readers: what it shows, sign by sign.
-const cityLabel = `Night city by a river, inspired by Chongqing. The towers in front carry the names of my skills and tools: ${Object.values(CITY_SIGNS).map((v) => v[0]).join(", ")}.`;
-// Before the first paint: give the hero room for the camera flight, unless motion is reduced.
-const cityScript =
-  "if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('city-on')";
 
 /** Stagger index for the scroll reveal (components/Reveal.tsx). */
 const order = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -52,7 +45,7 @@ const skills = [
       "Person and ProfilePage structured data",
       `${faq.length} sourced FAQ answers`,
       "Declared to Google Search Console and Bing Webmaster Tools",
-      "Home page: PageSpeed 100 in accessibility, best practices and SEO, as of December 2026",
+      "Home page: PageSpeed 100 on mobile, as of December 2026",
     ],
     link: { href: "/architecture-lab", label: "See the Lab" },
   },
@@ -163,93 +156,77 @@ export default function Home() {
     <main>
       <JsonLd data={profilePageJsonLd} />
 
-      {/* Hero: night city drawn on a canvas (components/CityHero.tsx), the camera flies up and back
-          as the visitor scrolls while the text stays pinned in the middle. The text is plain HTML.
-          The inline script lengthens the section for the flight before the first paint (no layout
-          shift); without JS or with reduced motion the hero is one screen tall. */}
-      <section id="profile" aria-labelledby="profile-title" data-city className="city-hero scroll-mt-16">
-        <script dangerouslySetInnerHTML={{ __html: cityScript }} />
-        <div className="city-pin">
-          <CityHero label={cityLabel} />
-          <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
-            <h1 id="profile-title" data-reveal className="text-6xl sm:text-8xl mb-5">
-              {contact.name}
-            </h1>
-            <p data-reveal style={order(1)} className="text-xl sm:text-2xl text-brand-100 mb-5 max-w-2xl tracking-tight">
-              {contact.tagline}
-            </p>
-            <p data-reveal style={order(2)} className="text-lg text-white/90 mb-8 max-w-2xl leading-relaxed">
-              I make sites visible on Google and in AI answers, measure what visitors do, and build
-              the tools a business runs on. Below: internships, school projects and side builds,
-              with what worked and what is unfinished.
-            </p>
-            <div data-reveal style={order(3)} className="flex flex-wrap justify-center gap-3">
-              <a href="#portfolio" className="btn bg-white text-brand-900 hover:bg-brand-50">
-                View portfolio
-              </a>
-              {/* A/B test (lib/ab-test.ts): variant B swaps the wording before the first paint. */}
-              <a id={AB_TEST.buttonId} href="#contact" className="btn border border-white text-white hover:bg-white/10" suppressHydrationWarning>
-                Get in touch
-              </a>
-              <script dangerouslySetInnerHTML={{ __html: ctaScript }} />
+      <section id="profile" aria-labelledby="profile-title" className="scroll-mt-16">
+        <div className="hero-gradient">
+          <div className="max-w-6xl mx-auto px-6 pt-14 pb-12 sm:pt-20 sm:pb-16 grid gap-12 lg:grid-cols-[3fr_2fr] lg:items-center">
+            <div>
+              <h1 id="profile-title" data-reveal className="text-5xl sm:text-7xl mb-4">
+                {contact.name}
+              </h1>
+              <p data-reveal style={order(1)} className="text-xl sm:text-2xl text-ink-900 mb-5 max-w-2xl tracking-tight">
+                {contact.tagline}
+              </p>
+              <p data-reveal style={order(2)} className="text-lg text-ink-700 mb-8 max-w-2xl leading-relaxed">
+                I make sites visible on Google and in AI answers, measure what visitors do, and build
+                the tools a business runs on. Below: internships, school projects and side builds,
+                with what worked and what is unfinished.
+              </p>
+              <div data-reveal style={order(3)} className="flex flex-wrap gap-3">
+                <a href="#portfolio" className="btn btn-primary">
+                  View portfolio
+                </a>
+                {/* A/B test (lib/ab-test.ts): variant B swaps the wording before the first paint. */}
+                <a id={AB_TEST.buttonId} href="#contact" className="btn btn-secondary" suppressHydrationWarning>
+                  Get in touch
+                </a>
+                <script dangerouslySetInnerHTML={{ __html: ctaScript }} />
+              </div>
             </div>
-          </div>
-          <p className="city-hint">Scroll</p>
-        </div>
-      </section>
 
-      {/* CV and letters, right after the hero. */}
-      <section id="documents" aria-labelledby="documents-title" className="scroll-mt-16 hero-gradient">
-        <div className="max-w-6xl mx-auto px-6 py-20 grid gap-12 lg:grid-cols-2 lg:items-center">
-          {/* CV and letters: images of page 1, each linking to its PDF. The labels on the
-              pages are visible text; the hover only spreads the two pages apart. */}
-          <figure data-reveal className="w-full">
-            <div className="doc-stack">
-              <a href={LETTERS_PDF} target="_blank" rel="noopener" className="doc doc-letter">
-                <Image
-                  src={lettersPreview}
-                  alt="First page of Antoine Smolar's recommendation letters: the letter from the founder of HELMO Rénovation"
-                  sizes="(min-width: 1024px) 300px, 60vw"
-                  className="h-auto w-full"
-                />
-                <span className="absolute right-2.5 top-2.5 bg-brand-700 px-2.5 py-1.5 text-xs font-bold text-white">
-                  Letters · PDF
-                </span>
-              </a>
-              <a href={CV_PDF} target="_blank" rel="noopener" className="doc doc-cv">
-                <Image
-                  src={cvPreview}
-                  alt="CV of Antoine Smolar, Digital Project Manager: education at NEOMA and Akita International University, experience at AK Company, Kryptosphere AI Division, Helmo Rénovation and SIRTOM, certifications from Bloomberg, NEOMA and Harvard ManageMentor, and skills in SEO, GEO, CRO, UX/UI and no-code."
-                  sizes="(min-width: 1024px) 300px, 60vw"
-                  className="h-auto w-full"
-                />
-                <span className="absolute right-2.5 top-2.5 bg-brand-700 px-2.5 py-1.5 text-xs font-bold text-white">
-                  CV · PDF
-                </span>
-              </a>
-            </div>
-          </figure>
-          <div data-reveal style={order(1)}>
-            <h2 id="documents-title" className="text-4xl sm:text-5xl mb-5">
-              CV and letters
-            </h2>
-            <p className="text-lg text-ink-700 max-w-xl leading-relaxed">
-              Click a page to open the PDF. Letters from Steven Brieger, Ekaterina Salnikova and Elena
-              Bocchi were written for my potential Master&apos;s applications. Web versions:{" "}
-              <a href="/resume" className="link">
-                CV
-              </a>{" "}
-              ·{" "}
-              <a href="/recommendation-letters" className="link">
-                letters
-              </a>
-              .
-            </p>
+            {/* CV and letters: images of page 1, each linking to its PDF. The labels on the
+                pages are visible text; the hover only spreads the two pages apart. */}
+            <figure data-reveal style={order(2)} className="w-full">
+              <div className="doc-stack">
+                <a href={LETTERS_PDF} target="_blank" rel="noopener" className="doc doc-letter">
+                  <Image
+                    src={lettersPreview}
+                    alt="First page of Antoine Smolar's recommendation letters: the letter from the founder of HELMO Rénovation"
+                    sizes="(min-width: 1024px) 300px, 60vw"
+                    className="h-auto w-full"
+                  />
+                  <span className="absolute right-2.5 top-2.5 bg-brand-700 px-2.5 py-1.5 text-xs font-bold text-white">
+                    Letters · PDF
+                  </span>
+                </a>
+                <a href={CV_PDF} target="_blank" rel="noopener" className="doc doc-cv">
+                  <Image
+                    src={cvPreview}
+                    alt="CV of Antoine Smolar, Digital Project Manager: education at NEOMA and Akita International University, experience at AK Company, Kryptosphere AI Division, Helmo Rénovation and SIRTOM, certifications from Bloomberg, NEOMA and Harvard ManageMentor, and skills in SEO, GEO, CRO, UX/UI and no-code."
+                    priority
+                    sizes="(min-width: 1024px) 300px, 60vw"
+                    className="h-auto w-full"
+                  />
+                  <span className="absolute right-2.5 top-2.5 bg-brand-700 px-2.5 py-1.5 text-xs font-bold text-white">
+                    CV · PDF
+                  </span>
+                </a>
+              </div>
+              <figcaption className="mx-auto max-w-sm text-center text-xs leading-relaxed text-ink-700">
+                Letters from Steven Brieger, Ekaterina Salnikova and Elena Bocchi were written for my
+                potential Master&apos;s applications. Web versions:{" "}
+                <a href="/resume" className="link">
+                  CV
+                </a>{" "}
+                ·{" "}
+                <a href="/recommendation-letters" className="link">
+                  letters
+                </a>
+                .
+              </figcaption>
+            </figure>
           </div>
         </div>
-      </section>
 
-      <section aria-labelledby="skills-title">
         {/* Skills, scrollytelling like the FOBBS landing (components/SkillsScroll.tsx): on desktop the
             proof panel on the left stays in place and changes as each skill on the right reaches the
             middle of the screen. Without JS, or below desktop width, each skill shows its proof
