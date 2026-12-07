@@ -45,7 +45,7 @@ export type RouteInfo = {
   title: string;
   /** Meta description: ~150 characters, shown under the title in Google. */
   description: string;
-  /** Part of the portfolio (listed in "Explore the rest of the portfolio"). */
+  /** Part of the portfolio (listed in "More from the portfolio"). */
   portfolio?: boolean;
 };
 

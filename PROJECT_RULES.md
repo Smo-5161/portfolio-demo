@@ -10,7 +10,7 @@ This site is a portfolio and a live demonstration of web architecture, SEO, GEO 
 
 - Next.js App Router, TypeScript in strict mode, Tailwind CSS v4.
 - Pages are rendered on the server: the complete content must be present in the HTML of the first response, readable without JavaScript.
-- Client-side JavaScript only for interaction (cookie banner, collapsible sections). Interactive components receive their content from the server.
+- Client-side JavaScript only for interaction: cookie banner, collapsible sections, the 3D city of the home hero (three.js, decorative), the CV-to-skills scroll, the letter reader. Interactive components receive their content from the server, so their text is in the HTML of the first response.
 - Content lives in data files (`data/`, `lib/`) and is reused for the HTML, the JSON-LD, the sitemap and `llms.txt`. No duplicated copies of the same fact.
 
 ## 3. Content visibility for crawlers and LLMs
@@ -23,7 +23,7 @@ This site is a portfolio and a live demonstration of web architecture, SEO, GEO 
 
 - Landmarks: `header`, `nav`, `main`, `section` with `aria-labelledby`, `article`, `address`, `footer`.
 - One `h1` per page and a strict `h2` → `h3` → `h4` hierarchy.
-- JSON-LD: `WebSite` on every page, `ProfilePage` + `Person` on the home page, `BreadcrumbList` on inner pages, `ItemList` / `CreativeWork` for projects, `FAQPage` on `/faq`.
+- JSON-LD: `WebSite` on every page, `ProfilePage` + `Person` on the home page, `BreadcrumbList` on inner pages, `ItemList` / `CreativeWork` for projects (`PresentationDigitalDocument` for slide decks), `FAQPage` on `/faq`, `TechArticle` on the Lab.
 - Every page has its own title, meta description, canonical URL and Open Graph / Twitter tags.
 
 ## 5. Crawlability
@@ -44,7 +44,7 @@ This site is a portfolio and a live demonstration of web architecture, SEO, GEO 
 
 ## 7. Design and accessibility
 
-- Two-colour identity (deep teal + apricot) on neutral backgrounds.
+- Night base (`#0b1416`) with light sections (`#eeeae4`, white panels), light teal (`#5fb8b0`) for actions, Helvetica. No orange, no neon on the interface itself (neon stays in the 3D city).
 - Every text/background pair meets WCAG AA contrast (≥ 4.5:1).
 - Keyboard and screen-reader support for every interactive element.
 

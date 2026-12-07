@@ -58,7 +58,7 @@ const machineFiles = [
 
 const stack = [
   { name: "Next.js (App Router)", why: "Pages are rendered on the server: the full HTML is in the first response." },
-  { name: "React Server Components", why: "Content ships as HTML, not JavaScript. Only a few small interactive islands (cookie banner, collapsible report sections) run in the browser." },
+  { name: "React Server Components", why: "Content ships as HTML, not JavaScript. Interactive parts run in the browser but receive their content from the server: the cookie banner, collapsible report sections, the 3D city of the home hero (three.js), the CV-to-skills scroll and the letter reader." },
   { name: "TypeScript (strict)", why: "Typed content (projects, FAQ, tracking plan): a broken entry fails the build, not the page." },
   { name: "Tailwind CSS v4", why: "Design tokens in one file (globals.css), no runtime CSS-in-JS." },
   { name: "JSON & TS data files", why: "Content is separated from layout and reused for HTML, JSON-LD, sitemap and llms.txt." },
