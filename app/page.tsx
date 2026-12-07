@@ -18,7 +18,7 @@ import { contact } from "@/lib/site";
 import { aiBots } from "@/lib/ai-bots";
 import { faq } from "@/lib/faq";
 import { trackingEvents } from "@/data/lab";
-import SkillsScroll from "@/components/SkillsScroll";
+import SkillsSlide from "@/components/SkillsSlide";
 import { AB_TEST, ctaScript } from "@/lib/ab-test";
 
 export const metadata = pageMetadata("/");
@@ -227,38 +227,37 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Skills, scrollytelling like the FOBBS landing (components/SkillsScroll.tsx): on desktop the
-            proof panel on the left stays in place and changes as each skill on the right reaches the
-            middle of the screen. Without JS, or below desktop width, each skill shows its proof
-            right under its text. */}
-        <div className="max-w-6xl mx-auto px-6 pt-24 pb-8">
-          <h2 id="skills-title" data-reveal className="text-4xl sm:text-5xl max-w-3xl mb-10 lg:mb-4">
-            Three skills, each proven on this site.
-          </h2>
-          <div className="gs">
-            {skills.map((s, i) => (
-              <div key={s.id} id={s.id} className="gs-item">
-                <div className={`gs-text${i === 0 ? " is-on" : ""}`} style={{ gridRow: i + 1 }}>
-                  <p className="text-sm font-bold text-ink-500">{s.label}</p>
-                  <h3 className="mt-1.5 text-3xl sm:text-4xl">{s.title}</h3>
-                  <p className="mt-3 max-w-[44ch] text-lg leading-relaxed text-ink-700">{s.text}</p>
-                  <a href={s.link.href} className="link mt-4 inline-block font-bold">
-                    {s.link.label}
-                  </a>
-                </div>
-                <div className={`gs-proof${i === 0 ? " is-on" : ""}`}>
-                  <ul className="grid w-full max-w-md gap-2.5">
+        {/* Skills (components/SkillsSlide.tsx): on desktop the block stays pinned and the skill
+            cards slide from right to left as the page scrolls down. Without JS, with reduced
+            motion or on narrow screens, the cards sit in a row that scrolls sideways by touch. */}
+        <div className="hs">
+          <div className="hs-pin">
+            <div className="max-w-6xl mx-auto w-full px-6">
+              <h2 id="skills-title" className="text-4xl sm:text-5xl mb-8">
+                Skills
+              </h2>
+            </div>
+            <ul className="hs-track">
+              {skills.map((s) => (
+                <li key={s.id} id={s.id} className="hs-card card">
+                  <div>
+                    <p className="text-sm font-bold text-ink-500">{s.label}</p>
+                    <h3 className="mt-1.5 text-3xl sm:text-4xl">{s.title}</h3>
+                    <p className="mt-3 max-w-[44ch] text-lg leading-relaxed text-ink-700">{s.text}</p>
+                    <a href={s.link.href} className="link mt-4 inline-block font-bold">
+                      {s.link.label}
+                    </a>
+                  </div>
+                  <ul className="plain-list text-ink-900 font-bold">
                     {s.proof.map((l) => (
-                      <li key={l} className="bg-white px-4 py-3 font-bold shadow-(--shadow-elev-1)">
-                        {l}
-                      </li>
+                      <li key={l}>{l}</li>
                     ))}
                   </ul>
-                </div>
-              </div>
-            ))}
+                </li>
+              ))}
+            </ul>
           </div>
-          <SkillsScroll />
+          <SkillsSlide />
         </div>
       </section>
 
