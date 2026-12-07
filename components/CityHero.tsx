@@ -168,7 +168,7 @@ void main() {
     col += sky * fres * 0.9;
     // facade lighting
     if (style > 0.5 && style < 1.5) {
-      float band = 1.0 - smoothstep(0.0, 0.18, abs(fract(h / 6.0) - 0.5) * 6.0 - 2.82);
+      float band = smoothstep(2.75, 2.95, abs(fract(h / 6.0) - 0.5) * 6.0); // thin line every 6 m
       emis += vLed * band * 3.0;
     } else if (style > 1.5 && style < 2.5) {
       float edge = 1.0 - smoothstep(0.08, 0.3, halfW - abs(u));
