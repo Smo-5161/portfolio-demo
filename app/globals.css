@@ -177,6 +177,51 @@
     background: var(--gradient-band);
   }
 
+  /* Home hero: the city canvas fills a pinned screen; the section is lengthened for the camera
+     flight only when html.city-on is set before the first paint (motion allowed, JS on). */
+  .city-hero {
+    position: relative;
+    background: #06181b;
+    color: #fff;
+  }
+  .city-pin {
+    position: relative;
+    height: calc(100svh - 4rem);
+    min-height: 34rem;
+    overflow: hidden;
+    background: radial-gradient(ellipse 80% 60% at 50% 70%, #14454b, #06181b);
+  }
+  .city-on .city-hero { height: calc(220svh - 4rem); }
+  .city-on .city-pin { position: sticky; top: 4rem; }
+  .city-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+  .city-canvas.is-on { opacity: 1; }
+  /* Darker veil behind the text so it stays readable over the lit buildings. */
+  .city-pin::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 48% 38% at 50% 50%, #04141aa6, #04141a00);
+  }
+  .city-hint {
+    position: absolute;
+    z-index: 10;
+    right: 1.5rem;
+    bottom: 1.25rem;
+    font-size: 0.875rem;
+    color: var(--color-brand-100);
+  }
+  @media (max-width: 767px) {
+    .city-on .city-hero { height: calc(170svh - 4rem); }
+  }
+
   /* Home: CV in front, a recommendation letter peeking out behind; they spread on hover
      or keyboard focus. Both are plain links, always visible (nothing appears on hover). */
   .doc-stack {
