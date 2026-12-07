@@ -516,14 +516,16 @@ Sitemap: /sitemap.xml`}
 
           <h3 className="text-lg mt-10 mb-2">Tracking plan</h3>
           <p className="text-sm text-ink-700 mb-4 max-w-3xl">
-            One conversion, being contacted, and the key events that lead there. Only{" "}
+            One conversion, being contacted, and the key events that lead there. GA4 no longer separates
+            conversions from key events, so the hierarchy lives in this plan: only{" "}
             <code>generate_lead</code> would go to Google Ads as a conversion.
           </p>
           <div className="mb-4 max-w-3xl bg-accent-50 p-4 text-sm text-ink-700">
             <p className="font-bold text-ink-900">What testing caught</p>
             <p className="mt-1">
-              After Accept, hits still read &ldquo;consent denied&rdquo;: the banner pushed a plain array,
-              which gtag.js ignores, and saved choices were not re-applied. Fixed and re-tested.
+              After Accept, hits still read &ldquo;consent denied&rdquo;: the banner pushed the update as a
+              plain array, which gtag.js ignores (it only reads <code>arguments</code> objects), and saved
+              choices were not re-applied to returning visitors. Fixed and re-tested.
             </p>
           </div>
           <div className="lab-table">
@@ -569,7 +571,8 @@ Sitemap: /sitemap.xml`}
               <p className="mb-3">
                 <StatusChip status="planned" />
               </p>
-              Tags move to a server container on a first-party subdomain (needs a custom domain).
+              Ad blockers and browser privacy features (Safari ITP) block tracking scripts or cut their
+              cookies short. Tags move to a server container on a first-party subdomain (needs a custom domain).
             </>
           }
         >
@@ -587,7 +590,7 @@ Sitemap: /sitemap.xml`}
             <div className="lab-block">
               <h3 className="text-base mb-2">Custom Loader</h3>
               <p className="text-sm text-ink-700">
-                GTM and GA4 served from my domain, so ad blockers let them through.
+                GTM and GA4 served from my domain under a modified path, so ad blockers no longer recognise them.
               </p>
             </div>
             <div className="lab-block">
@@ -614,8 +617,9 @@ Sitemap: /sitemap.xml`}
             <h3 className="text-base mb-2">Visitors who refuse cookies</h3>
             <p className="text-sm text-ink-700 leading-relaxed">
               Never overridden. With Consent Mode v2 (advanced), a refusal leaves only anonymous pings
-              that GA4 and Google Ads use to model conversions. Clarity waits for Accept (GTM consent
-              check on <code>analytics_storage</code>), checked with cookies cleared.
+              (no identifiers, no cookies) that GA4 and Google Ads use to model conversions; the data stays aggregated. Clarity waits for Accept, since French guidance treats session
+              recording as needing consent: GTM consent check on <code>analytics_storage</code>, firing on
+              page load or on <code>consent_update</code>. Checked with cookies cleared.
             </p>
           </div>
         </Section>
