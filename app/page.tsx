@@ -98,6 +98,13 @@ const skills = [
 
 type Thumb = { image: StaticImageData; alt: string };
 
+// The skills as a road: one verb and one number each, the number proven on this site.
+const road = [
+  { skill: skills[0], verb: "Be found", number: aiBots.length, caption: "AI crawlers allowed to read this site" },
+  { skill: skills[1], verb: "Measure", number: keyEvents, caption: "key events tracked, after consent" },
+  { skill: skills[2], verb: "Build", number: skills[2].proof.length, caption: "products, tools and a software rollout" },
+];
+
 const projects: { href: string; label: string; text: string; thumb?: Thumb }[] = [
   {
     href: "/websites",
@@ -218,95 +225,94 @@ export default function Home() {
         <div className="hz-pin">
           <div className="hz-track">
             <div className="hz-panel hz-cv">
-              <div className="hz-cv-inner max-w-6xl mx-auto px-6 pt-24 pb-16">
-                <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[15rem_1fr]">
+              <div className="hz-cv-inner max-w-6xl mx-auto px-6 pt-24 pb-14">
+                <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 border-b border-stroke pb-5">
                   <div>
                     <h2 id="documents-title" className="text-5xl">
                       CV
                     </h2>
-                    <p className="mt-4 text-lg font-bold leading-snug">{resume.headline}</p>
-                    <p className="mt-2 text-sm text-ink-700">{resume.subline}</p>
-                    <p className="mt-2 text-sm text-ink-700">{resume.location}</p>
-                  </div>
-                  <div className="space-y-12">
-                    {cvBlocks.map(([title, items]) => (
-                      <section key={title} aria-label={title}>
-                        <h3 className="text-2xl mb-1">{title}</h3>
-                        <ol>
-                          {items.map((e) => (
-                            <li key={e.org + e.title} className="grid gap-x-8 border-t border-stroke py-5 sm:grid-cols-[8.5rem_1fr]">
-                              <p className="text-sm font-bold text-ink-500">{e.period}</p>
-                              <div>
-                                <p className="text-lg font-bold leading-snug">{e.title}</p>
-                                <p className="text-ink-700">
-                                  {e.org}
-                                  {e.place && <span className="text-ink-500"> · {e.place}</span>}
-                                </p>
-                                <ul className="plain-list mt-3 text-sm text-ink-700">
-                                  {e.bullets.map((b) => (
-                                    <li key={b}>{b}</li>
-                                  ))}
-                                </ul>
-                              </div>
-                            </li>
-                          ))}
-                        </ol>
-                      </section>
-                    ))}
-                    <div className="grid gap-10 border-t border-stroke pt-8 sm:grid-cols-2">
-                      <section aria-label="Certifications">
-                        <h3 className="text-xl mb-3">Certifications</h3>
-                        <ul className="plain-list text-sm text-ink-700">
-                          {resume.certifications.map((c) => (
-                            <li key={c}>{c}</li>
-                          ))}
-                        </ul>
-                      </section>
-                      {cvPairs.map(([title, items]) => (
-                        <section key={title} aria-label={title}>
-                          <h3 className="text-xl mb-3">{title}</h3>
-                          <ul className="plain-list text-sm text-ink-700">
-                            {items.map(([k, v]) => (
-                              <li key={k}>
-                                <strong className="text-ink-900">{k}</strong>: {v}
-                              </li>
-                            ))}
-                          </ul>
-                        </section>
-                      ))}
-                    </div>
-                    <p className="flex flex-wrap gap-3">
-                      <a href={CV_PDF} target="_blank" rel="noopener" className="btn btn-primary">
-                        View or download the PDF
-                      </a>
-                      <Link href="/recommendation-letters" className="btn btn-secondary">
-                        See my recommendations
-                      </Link>
+                    <p className="mt-2 text-lg font-bold">
+                      {resume.headline} <span className="font-normal text-ink-700">· {resume.subline}</span>
                     </p>
                   </div>
+                  <p className="flex flex-wrap gap-3">
+                    <a href={CV_PDF} target="_blank" rel="noopener" className="btn btn-primary">
+                      View or download the PDF
+                    </a>
+                    <Link href="/recommendation-letters" className="btn btn-secondary">
+                      See my recommendations
+                    </Link>
+                  </p>
+                </div>
+                {cvBlocks.map(([title, items]) => (
+                  <section key={title} aria-label={title} className="mt-8">
+                    <h3 className="text-xl mb-3">{title}</h3>
+                    <ol className="grid gap-x-10 gap-y-6 md:grid-cols-2">
+                      {items.map((e) => (
+                        <li key={e.org + e.title} className="border-t border-stroke pt-3">
+                          <p className="text-sm font-bold text-ink-500">
+                            {e.period}
+                            {e.place && <span className="font-normal"> · {e.place}</span>}
+                          </p>
+                          <p className="mt-1 font-bold leading-snug">
+                            {e.title} · <span className="font-normal">{e.org}</span>
+                          </p>
+                          <ul className="plain-list mt-2 text-sm text-ink-700">
+                            {e.bullets.map((b) => (
+                              <li key={b}>{b}</li>
+                            ))}
+                          </ul>
+                        </li>
+                      ))}
+                    </ol>
+                  </section>
+                ))}
+                <div className="mt-8 grid gap-x-10 gap-y-6 border-t border-stroke pt-6 md:grid-cols-2 xl:grid-cols-4">
+                  <section aria-label="Certifications">
+                    <h3 className="text-lg mb-2">Certifications</h3>
+                    <ul className="plain-list text-sm text-ink-700">
+                      {resume.certifications.map((c) => (
+                        <li key={c}>{c}</li>
+                      ))}
+                    </ul>
+                  </section>
+                  {cvPairs.map(([title, items]) => (
+                    <section key={title} aria-label={title}>
+                      <h3 className="text-lg mb-2">{title}</h3>
+                      <ul className="plain-list text-sm text-ink-700">
+                        {items.map(([k, v]) => (
+                          <li key={k}>
+                            <strong className="text-ink-900">{k}</strong>: {v}
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  ))}
                 </div>
               </div>
             </div>
             <div className="hz-panel hz-skills">
               <div className="max-w-6xl mx-auto px-6 pt-24 pb-16 w-full">
-                <h2 className="text-4xl sm:text-5xl mb-10">Skills</h2>
-                <ul className="grid gap-10 lg:grid-cols-3 lg:gap-0">
-                  {skills.map((k) => (
-                    <li key={k.id} id={k.id} className="lg:border-l lg:border-stroke lg:px-8 lg:first:border-l-0 lg:first:pl-0">
-                      <p className="text-sm font-bold text-brand-700">{k.label}</p>
-                      <h3 className="mt-2 text-2xl sm:text-3xl">{k.title}</h3>
-                      <p className="mt-3 text-ink-700">{k.text}</p>
-                      <ul className="plain-list mt-5 text-sm text-ink-700">
-                        {k.proof.map((x) => (
-                          <li key={x}>{x}</li>
-                        ))}
-                      </ul>
-                      <a href={k.link.href} className="link mt-5 inline-block font-bold">
-                        {k.link.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+                <h2 className="text-4xl sm:text-5xl mb-6">Skills</h2>
+                {/* A road from one skill to the next, drawn when the panel arrives (CvSkills). */}
+                <div className="skills-road">
+                  <svg className="road-line" viewBox="0 0 1200 360" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M 100 270 C 330 270 330 90 600 90 S 870 270 1100 270" pathLength="1" />
+                  </svg>
+                  <ol className="road-steps">
+                    {road.map((r, i) => (
+                      <li key={r.skill.id} id={r.skill.id} className="road-step" style={{ "--i": i } as CSSProperties}>
+                        <span className="road-dot">{r.number}</span>
+                        <p className="text-sm font-bold text-brand-700">{r.skill.label}</p>
+                        <h3 className="mt-1 text-3xl">{r.verb}</h3>
+                        <p className="mt-1 text-sm text-ink-700">{r.caption}</p>
+                        <a href={r.skill.link.href} className="link mt-2 inline-block text-sm font-bold">
+                          {r.skill.link.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
               </div>
             </div>
           </div>
