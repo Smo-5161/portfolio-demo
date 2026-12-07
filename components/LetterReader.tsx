@@ -46,12 +46,12 @@ export default function LetterReader({ letters, pdf }: { letters: Letter[]; pdf:
                 Letter {open + 1} of {letters.length}
               </p>
               <div className="flex gap-2">
-                <button type="button" className="btn btn-secondary" disabled={open === 0} onClick={() => setOpen(open - 1)}>
+                <button type="button" className="btn btn-secondary disabled:opacity-40" disabled={open === 0} onClick={() => setOpen(open - 1)}>
                   Previous
                 </button>
                 <button
                   type="button"
-                  className="btn btn-secondary"
+                  className="btn btn-secondary disabled:opacity-40"
                   disabled={open === letters.length - 1}
                   onClick={() => setOpen(open + 1)}
                 >
