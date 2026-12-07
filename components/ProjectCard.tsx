@@ -44,7 +44,7 @@ export default function ProjectCard({
               rel="noopener"
               className="relative block aspect-[16/10] w-full overflow-hidden bg-paper shadow-(--shadow-elev-2)"
             >
-              <Image src={cover.src} alt={cover.alt} fill priority={first} sizes="(min-width: 1024px) 500px, 90vw" className="object-cover object-top" />
+              <Image src={cover.src} alt={cover.alt} fill priority={first} fetchPriority={first ? "high" : undefined} sizes="(min-width: 1024px) 500px, 90vw" className="object-cover object-top" />
             </a>
           ) : (
             // No image for this project (the note says why): the note takes its place.
