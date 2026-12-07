@@ -53,7 +53,7 @@ const land = (x: number, z: number) => {
 };
 
 // Linear-space colours.
-const BODY: number[][] = [[0.05, 0.11, 0.2], [0.04, 0.12, 0.14], [0.07, 0.06, 0.09], [0.06, 0.07, 0.15], [0.1, 0.085, 0.08]];
+const BODY: number[][] = [[0.02, 0.05, 0.1], [0.018, 0.06, 0.07], [0.03, 0.026, 0.04], [0.025, 0.03, 0.07], [0.05, 0.04, 0.04]];
 const LED: number[][] = [[1, 0.12, 0.5], [0.12, 0.85, 1], [1, 0.6, 0.15], [0.5, 0.35, 1], [0.12, 0.8, 0.7], [1, 0.35, 0.12]];
 // style: 0 none, 1 bands, 2 outline, 3 wash, 4 rock podium
 type Box = { x: number; z: number; y: number; w: number; d: number; h: number; seed: number; body: number[]; led: number[]; style: number };
@@ -73,7 +73,7 @@ function buildCity() {
     const tall = r(4);
     // Low houses on the near bank, in front of the camera's starting point.
     const fore = z < -28 && Math.abs(x) < 80;
-    if (!n && Math.hypot(x + 6, z + 42) < 14) continue;
+    if (!n && Math.hypot(x + 6, z + 95) < 16) continue;
     const h = n ? n[1] : fore ? 4 + tall * 9 : (core ? 14 + Math.pow(tall, 1.4) * 120 : 5 + Math.pow(tall, 2.4) * 60) * (0.35 + 0.65 * bank);
     const w = n ? 7 : 3.5 + r(5) * 4.5, d = n ? 7 : 3.5 + r(6) * 4.5;
     const seed = i * 97 + j;
@@ -171,10 +171,10 @@ void main() {
     vec3 wc = mix(vec3(1.0, 0.66, 0.34), vec3(0.72, 0.88, 1.0), step(1.0 - cool, hash(vec3(c.yx, seed))));
     emis += wc * win * lit * (0.25 + 0.6 * hash(vec3(c, seed + 1.0)));
     col = mix(col, col * 0.55 + sky * 0.25, win);
-    col += sky * fres * 0.9;
-    col += 0.035 * step(f.x, 0.07); // mullions
+    col += sky * fres * 0.5;
+    col += 0.012 * step(f.x, 0.07); // mullions
     // coloured light spilling up from the street and from the building's own neon
-    col += vec3(0.10, 0.04, 0.18) * exp(-(vWorld.y - 0.0) / 30.0) + vLed * 0.06;
+    col += vec3(0.05, 0.015, 0.08) * exp(-vWorld.y / 14.0) + vLed * 0.025;
     // facade lighting
     if (style > 0.5 && style < 1.5) {
       float band = smoothstep(2.75, 2.95, abs(fract(h / 6.0) - 0.5) * 6.0); // thin line every 6 m
@@ -303,8 +303,8 @@ void main() {
   gl_FragColor = vec4(c, 1.0);
 }`;
 
-const FOG_COLOR: [number, number, number] = [0.11, 0.06, 0.16];
-const FOG_DENSITY = 0.0036;
+const FOG_COLOR: [number, number, number] = [0.07, 0.035, 0.11];
+const FOG_DENSITY = 0.0032;
 
 // Neon sign: glowing letters and frame on a dark panel.
 const NEON = ["#ff3fb4", "#ffc23f", "#b07bff", "#3fffc8"];
@@ -356,7 +356,7 @@ export default function CityHero({ label }: { label: string }) {
       }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.75));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.1;
+      renderer.toneMappingExposure = 1.0;
 
       const scene = new THREE.Scene();
       const fogColor = new THREE.Color(...FOG_COLOR);
@@ -554,8 +554,8 @@ export default function CityHero({ label }: { label: string }) {
       const look = new THREE.Vector3();
       const render = (time: number) => {
         const t = ease(p);
-        camera.position.set(lerp(-6, -60, t) + smx * 4, lerp(16, 140, t) + smy * 3, lerp(-42, -175, t));
-        look.set(lerp(0, 10, t), lerp(38, 0, t), lerp(45, 45, t));
+        camera.position.set(lerp(-6, -60, t) + smx * 4, lerp(24, 150, t) + smy * 3, lerp(-95, -200, t));
+        look.set(lerp(0, 10, t), lerp(42, 0, t), lerp(60, 45, t));
         camera.lookAt(look);
         camUniform.value.copy(camera.position);
         waterUniforms.uTime.value = time;
