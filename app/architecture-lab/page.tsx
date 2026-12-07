@@ -292,7 +292,7 @@ export default function ArchitectureLabPage() {
           title="Site architecture"
           intro="A flat structure: every page is one click from the home page, every section has its own anchor, and content lives in data files reused everywhere."
         >
-          <div className="card p-6">
+          <div className="lab-block">
             <p className="font-mono text-sm mb-4">
               <span className="chip chip-tonal">{routes[0].path}</span> Home
             </p>
@@ -337,7 +337,7 @@ export default function ArchitectureLabPage() {
         >
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {stack.map((s, i) => (
-              <li key={s.name} className="card p-5">
+              <li key={s.name} className="lab-block">
                 <span
                   aria-hidden="true"
                   className={`inline-block w-3 h-3 mb-3 ring-1 ring-ink-100 ${tones[i % tones.length]}`}
@@ -366,7 +366,7 @@ export default function ArchitectureLabPage() {
           intro="HTML tags describe what each block is, and JSON-LD states the facts explicitly so search engines and LLMs don't have to guess."
         >
           <div className="grid gap-6 lg:grid-cols-2">
-            <div className="card p-6">
+            <div className="lab-block">
               <h3 className="text-base mb-4">HTML landmarks</h3>
               <ul className="space-y-2 text-sm">
                 {landmarks.map((l) => (
@@ -377,7 +377,7 @@ export default function ArchitectureLabPage() {
                 ))}
               </ul>
             </div>
-            <div className="card p-6">
+            <div className="lab-block">
               <h3 className="text-base mb-4">Heading hierarchy</h3>
               <ul className="space-y-2 text-sm font-mono">
                 <li className="bg-brand-100 px-3 py-2">H1 · one per page (page subject)</li>
@@ -391,7 +391,7 @@ export default function ArchitectureLabPage() {
           <h3 className="text-lg mt-10 mb-4">JSON-LD on this site</h3>
           <ul className="space-y-4">
             {jsonLdBlocks.map((b, i) => (
-              <li key={b.type} className="card overflow-hidden">
+              <li key={b.type} className="lab-item">
                 <div className={`flex flex-wrap items-baseline justify-between gap-2 px-6 py-4 ${tones[i % tones.length]}`}>
                   <span className="font-bold">{b.type}</span>
                   <span className="text-sm text-ink-700">{b.where}</span>
@@ -430,7 +430,7 @@ export default function ArchitectureLabPage() {
         >
           <ul className="grid gap-4 md:grid-cols-2">
             {aiBotCategories.map((c, i) => (
-              <li key={c.id} className="card overflow-hidden">
+              <li key={c.id} className="lab-item">
                 <div className={`px-5 py-3 ${tones[i % tones.length]}`}>
                   <span className="font-bold">{c.label}</span>
                   <span className="block text-sm text-ink-700">{c.what}</span>
@@ -471,7 +471,7 @@ Sitemap: /sitemap.xml`}
           intro={<>Generative engines quote short, self-contained, sourced answers. Every FAQ entry follows the same anatomy. On this portfolio the FAQ is a demonstration of SEO/GEO structuring rather than content for visitors, so it lives on a dedicated page, <a href="/faq" className="link">/faq</a>, linked from the footer, instead of the home page. It opens with three questions about me, so an AI asked “Who is Antoine Smolar?” finds a direct, sourced answer. Since 2023 Google only shows FAQ rich results for government and health sites: the FAQPage markup here targets meaning and LLMs, not rich snippets. Every figure is observed data (no forecasts) and the page shows its last update date.</>}
         >
           <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-            <div className="card p-6">
+            <div className="lab-block">
               <h3 className="text-base mb-4">Answer structure</h3>
               <ol className="space-y-3">
                 <li className="bg-brand-100 p-4">
@@ -494,7 +494,7 @@ Sitemap: /sitemap.xml`}
             </div>
             <ul className="space-y-3">
               {faqRules.map((r) => (
-                <li key={r.title} className="card p-5">
+                <li key={r.title} className="lab-block">
                   <h3 className="text-base mb-1">{r.title}</h3>
                   <p className="text-sm text-ink-700">{r.text}</p>
                 </li>
@@ -548,7 +548,7 @@ Sitemap: /sitemap.xml`}
               state.
             </p>
           </div>
-          <div className="card overflow-x-auto">
+          <div className="lab-table">
             <table className="w-full text-sm">
               <thead className="bg-surface text-left text-ink-500">
                 <tr>
@@ -609,28 +609,28 @@ Sitemap: /sitemap.xml`}
           </ol>
 
           <div className="grid gap-4 mt-8 md:grid-cols-2">
-            <div className="card p-5">
+            <div className="lab-block">
               <h3 className="text-base mb-2">Custom Loader</h3>
               <p className="text-sm text-ink-700">
                 Loads GTM and GA4 from my own domain (requires a custom domain) with a modified path,
                 so ad blockers no longer recognize and block the scripts.
               </p>
             </div>
-            <div className="card p-5">
+            <div className="lab-block">
               <h3 className="text-base mb-2">First-party cookies</h3>
               <p className="text-sm text-ink-700">
                 Cookies are set by my server on my domain (requires a custom domain), and Cookie Keeper restores them in
                 browsers that cut their lifetime, so returning visitors stay recognized.
               </p>
             </div>
-            <div className="card p-5">
+            <div className="lab-block">
               <h3 className="text-base mb-2">Page speed</h3>
               <p className="text-sm text-ink-700">
                 Vendors receive data server-to-server instead of loading their own scripts, which
                 keeps the page fast.
               </p>
             </div>
-            <div className="card p-5">
+            <div className="lab-block">
               <h3 className="text-base mb-2">Data control</h3>
               <p className="text-sm text-ink-700">
                 The server container decides what each vendor gets: personal data can be stripped and
@@ -639,7 +639,7 @@ Sitemap: /sitemap.xml`}
             </div>
           </div>
 
-          <div className="card p-6 mt-4 bg-accent-50! border-transparent!">
+          <div className="lab-block mt-8">
             <h3 className="text-base mb-2">Visitors who refuse cookies</h3>
             <p className="text-sm text-ink-700 leading-relaxed">
               Server-side tracking does not override a refusal. This site already runs a consent
@@ -666,10 +666,10 @@ Sitemap: /sitemap.xml`}
         >
           <ul className="grid gap-4 sm:grid-cols-2">
             {screenshots.map((s, i) => (
-              <li key={s.id} className="card overflow-hidden">
+              <li key={s.id} className="lab-item">
                 <figure>
                   {s.image ? (
-                    <a href={s.image} target="_blank" rel="noopener" className="block border-b border-stroke bg-white">
+                    <a href={s.image} target="_blank" rel="noopener" className="block bg-white">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={s.image}
@@ -722,15 +722,15 @@ Sitemap: /sitemap.xml`}
             </>
           }
         >
-          <div className="card p-6 mb-6 bg-brand-50! border-transparent!">
-            <h3 className="text-base mb-2">Hypothesis</h3>
-            <p className="text-sm text-ink-700 leading-relaxed">
+          <div className="mb-8 grid gap-2 md:grid-cols-[12rem_1fr] md:gap-6">
+            <h3 className="text-lg">Hypothesis</h3>
+            <p className="text-lg leading-relaxed">
               “Get in touch” is generic. “Work with me” names what a recruiter or client wants to
               do, so it should bring more visitors to my contact details and so more leads.
             </p>
           </div>
 
-          <div className="card overflow-x-auto mb-6">
+          <div className="lab-table mb-8">
             <table className="w-full text-sm">
               <caption className="sr-only">Design of the A/B test</caption>
               <tbody>
@@ -762,7 +762,7 @@ Sitemap: /sitemap.xml`}
           </ol>
 
           <div className="grid gap-4 mt-8 md:grid-cols-3">
-            <div className="card p-5">
+            <div className="lab-block">
               <h3 className="text-base mb-2">Inline script</h3>
               <p className="text-sm text-ink-700">
                 One script picks the variant before anything is drawn; a second one, placed right after
@@ -770,14 +770,14 @@ Sitemap: /sitemap.xml`}
                 flickers. No testing tool to load, no extra request.
               </p>
             </div>
-            <div className="card p-5">
+            <div className="lab-block">
               <h3 className="text-base mb-2">SEO impact</h3>
               <p className="text-sm text-ink-700">
                 One URL and one canonical for both variants. The server HTML holds variant A; only the
                 label of one button changes, the same way for visitors and crawlers.
               </p>
             </div>
-            <div className="card p-5">
+            <div className="lab-block">
               <h3 className="text-base mb-2">Consent</h3>
               <p className="text-sm text-ink-700">
                 Every visitor gets a variant, but it is only saved on the device after “Accept”, as the
@@ -789,7 +789,7 @@ Sitemap: /sitemap.xml`}
             </div>
           </div>
 
-          <div className="card p-6 mt-4">
+          <div className="lab-block mt-8">
             <h3 className="text-base mb-2">Tags and events per variant</h3>
             <p className="text-sm text-ink-700 leading-relaxed mb-3">
               Without them, GA4 and Clarity would see a single site and could not tell the two versions
@@ -818,7 +818,7 @@ Sitemap: /sitemap.xml`}
             </ul>
           </div>
 
-          <div className="card p-6 mt-4">
+          <div className="lab-block mt-8">
             <h3 className="text-base mb-2">Reading the results</h3>
             <p className="text-sm text-ink-700 leading-relaxed mb-3">
               In GA4, an exploration compares visitors who got each variant (their{" "}
@@ -854,7 +854,7 @@ Sitemap: /sitemap.xml`}
           plain="On online shops, every colour or size choice can create a new web address, and thousands of near-identical pages confuse Google. This demo keeps the selector smooth for shoppers, tells Google which version is the real one, and measures each choice."
           intro="A product page with colour and size selectors and a live SEO inspector. The selection is kept in the URL (shareable links, working back button), and the inspector shows, for each state, the canonical and robots tags such a page should send."
         >
-          <div className="card overflow-x-auto mb-6">
+          <div className="lab-table mb-8">
             <table className="w-full text-sm">
               <thead className="bg-surface text-left text-ink-500">
                 <tr>
@@ -881,21 +881,21 @@ Sitemap: /sitemap.xml`}
             </table>
           </div>
           <div className="grid gap-4 md:grid-cols-3">
-            <div className="card p-5">
+            <div className="lab-block">
               <h3 className="text-base mb-2">Structured data</h3>
               <p className="text-sm text-ink-700">
                 Variants are described with <code>ProductGroup</code>, <code>hasVariant</code> and{" "}
                 <code>variesBy</code>, Google’s format for products with variants.
               </p>
             </div>
-            <div className="card p-5">
+            <div className="lab-block">
               <h3 className="text-base mb-2">Conversion tracking</h3>
               <p className="text-sm text-ink-700">
                 Each choice pushes a GA4 e-commerce event (<code>view_item</code>,{" "}
                 <code>select_variant</code>) with the variant to the dataLayer, shown live in the demo.
               </p>
             </div>
-            <div className="card p-5">
+            <div className="lab-block">
               <h3 className="text-base mb-2">Indexing</h3>
               <p className="text-sm text-ink-700">
                 The product is fictional. The page is noindex, absent from the sitemap and llms.txt,

@@ -138,6 +138,20 @@
     border-top: 1px solid var(--color-stroke);
   }
 
+  /* Inside a Lab section: one frame only (the section card). Blocks are separated by thin rules
+     and spacing instead of nested cards. */
+  .lab-block {
+    border-top: 1px solid var(--color-stroke);
+    padding-top: 1.25rem;
+  }
+  .lab-table {
+    overflow-x: auto;
+    border-block: 1px solid var(--color-stroke);
+  }
+  .lab-item img {
+    border: 1px solid var(--color-stroke);
+  }
+
   /* Text link */
   .link {
     color: var(--color-brand-700);

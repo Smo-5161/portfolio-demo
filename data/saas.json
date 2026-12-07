@@ -76,7 +76,7 @@
       },
       {
         "title": "Quality tests",
-        "text": "Evaluated, not just demoed.",
+        "text": "Measured with tests and an evaluation set.",
         "points": [
           "Unit tests on masking, procedure generation, chunking and answers.",
           "Demo Brain: 10/10 on known questions, 6/8 on unseen ones, off-topic questions refused.",
