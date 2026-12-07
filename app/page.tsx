@@ -1,6 +1,6 @@
 // Home page: hero (3D night city), CV and letters, three skills with proof, and the portfolio grid.
 import Link from "next/link";
-import { CV_PDF, LETTERS_PDF, letters, resume } from "@/lib/documents";
+import { CV_PDF, resume } from "@/lib/documents";
 import type { CSSProperties } from "react";
 import Image, { type StaticImageData } from "next/image";
 import { isEmptySection } from "@/lib/portfolio-data";
@@ -17,7 +17,7 @@ import { contact } from "@/lib/site";
 import { aiBots } from "@/lib/ai-bots";
 import { faq } from "@/lib/faq";
 import { trackingEvents } from "@/data/lab";
-import LetterReader from "@/components/LetterReader";
+import CvSkills from "@/components/CvSkills";
 import PortfolioZoom from "@/components/PortfolioZoom";
 import CityHero, { CITY_SIGNS } from "@/components/CityHero";
 import { AB_TEST, ctaScript } from "@/lib/ab-test";
@@ -33,10 +33,15 @@ const cityScript =
   "if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('city-on','header-clear')";
 
 
-// CV blocks shown in the page, in this order.
+// CV blocks, in the order of the PDF.
 const cvBlocks: [string, typeof resume.experience][] = [
-  ["Work experience", resume.experience],
   ["Education", resume.education],
+  ["Work experience", resume.experience],
+];
+const cvPairs: [string, [string, string][]][] = [
+  ["Skills", resume.skills],
+  ["Languages", resume.languages],
+  ["Interests & personal projects", resume.interests],
 ];
 
 // One muted outline colour per portfolio section, so the eight cards read as different parts.
@@ -204,87 +209,95 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CV, written into the page (same content as the PDF, from lib/documents.ts), right after
-          the hero, with the three skills and their proof on top and the recommendation letters
-          readable in place. The PDF stays available as a download. */}
-      <section id="documents" aria-labelledby="documents-title" className="scroll-mt-16 theme-light city-next">
-        <div className="rule-draw" aria-hidden="true" />
-        <div className="max-w-6xl mx-auto px-6 py-20 grid gap-12 lg:grid-cols-[16rem_1fr]">
-          <div className="lg:sticky lg:top-24 lg:self-start">
-            <h2 id="documents-title" className="text-4xl sm:text-5xl mb-3">
-              CV
-            </h2>
-            <p className="text-lg text-ink-900">{resume.headline}</p>
-            <p className="text-sm text-ink-700 mt-1">{resume.location}</p>
-            <p className="text-sm mt-5 flex flex-wrap gap-x-4 gap-y-1">
-              <a href={CV_PDF} className="link" download>
-                Download the PDF
-              </a>
-            </p>
-            <h3 className="text-lg mt-10 mb-3">Recommendation letters</h3>
-            <LetterReader letters={letters} pdf={LETTERS_PDF} />
-          </div>
-          <div className="space-y-14">
-            <div>
-              <h3 className="text-2xl mb-2">Skills</h3>
-              <ul>
-                {skills.map((k) => (
-                  <li key={k.id} id={k.id} className="grid gap-x-8 gap-y-1 border-t border-stroke py-5 sm:grid-cols-[9rem_1fr]">
-                    <p className="text-sm font-bold text-ink-500">{k.label}</p>
-                    <div>
-                      <p className="font-bold text-lg leading-snug">{k.title}</p>
-                      <p className="mt-1 text-ink-700">{k.text}</p>
-                      <ul className="plain-list mt-3 text-sm text-ink-700">
+      {/* CV, as on the PDF (same content, from lib/documents.ts), then the three skills: on
+          desktop the CV scrolls inside a pinned frame and, at its end, the frame slides sideways
+          to the skills (components/CvSkills.tsx). Without JS, on narrow screens or with reduced
+          motion, the skills simply follow the CV. */}
+      <section id="documents" aria-labelledby="documents-title" className="scroll-mt-16 theme-light city-next hz">
+        <div className="hz-pin">
+          <div className="hz-track">
+            <div className="hz-panel hz-cv">
+              <div className="hz-cv-inner max-w-4xl mx-auto px-6 pt-24 pb-16">
+                <article className="cv-sheet">
+                  <header className="text-center border-b border-stroke pb-5">
+                    <h2 id="documents-title" className="text-3xl sm:text-4xl">
+                      {contact.name}
+                    </h2>
+                    <p className="mt-1 font-bold">{resume.headline}</p>
+                    <p className="text-sm text-ink-700">{resume.subline}</p>
+                    <p className="text-sm text-ink-700 mt-1">
+                      {resume.location} · {contact.phoneDisplay} · {contact.email}
+                    </p>
+                  </header>
+                  {cvBlocks.map(([title, items]) => (
+                    <section key={title} aria-label={title} className="mt-6">
+                      <h3 className="cv-h">{title}</h3>
+                      {items.map((e) => (
+                        <div key={e.org + e.title} className="mt-3">
+                          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                            <p className="font-bold">
+                              {e.title} · {e.org}
+                            </p>
+                            <p className="text-sm text-ink-700">{e.period}</p>
+                          </div>
+                          {e.place && <p className="text-sm italic text-ink-500">{e.place}</p>}
+                          <ul className="mt-1 list-disc pl-5 text-sm text-ink-700 space-y-0.5">
+                            {e.bullets.map((b) => (
+                              <li key={b}>{b}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </section>
+                  ))}
+                  <section aria-label="Certifications" className="mt-6">
+                    <h3 className="cv-h">Certifications</h3>
+                    <ul className="mt-2 list-disc pl-5 text-sm text-ink-700 space-y-0.5">
+                      {resume.certifications.map((c) => (
+                        <li key={c}>{c}</li>
+                      ))}
+                    </ul>
+                  </section>
+                  {cvPairs.map(([title, items]) => (
+                    <section key={title} aria-label={title} className="mt-6">
+                      <h3 className="cv-h">{title}</h3>
+                      <ul className="mt-2 text-sm text-ink-700 space-y-1">
+                        {items.map(([k, v]) => (
+                          <li key={k}>
+                            <strong className="text-ink-900">{k}:</strong> {v}
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  ))}
+                </article>
+                <p className="mt-8 flex flex-wrap justify-center gap-3">
+                  <a href={CV_PDF} target="_blank" rel="noopener" className="btn btn-primary">
+                    View or download the PDF
+                  </a>
+                  <Link href="/recommendation-letters" className="btn btn-secondary">
+                    See my recommendations
+                  </Link>
+                </p>
+              </div>
+            </div>
+            <div className="hz-panel hz-skills">
+              <div className="max-w-6xl mx-auto px-6 pt-24 pb-16 w-full">
+                <h2 className="text-4xl sm:text-5xl mb-10">Skills</h2>
+                <ul className="grid gap-10 lg:grid-cols-3 lg:gap-0">
+                  {skills.map((k) => (
+                    <li key={k.id} id={k.id} className="lg:border-l lg:border-stroke lg:px-8 lg:first:border-l-0 lg:first:pl-0">
+                      <p className="text-sm font-bold text-brand-700">{k.label}</p>
+                      <h3 className="mt-2 text-2xl sm:text-3xl">{k.title}</h3>
+                      <p className="mt-3 text-ink-700">{k.text}</p>
+                      <ul className="plain-list mt-5 text-sm text-ink-700">
                         {k.proof.map((x) => (
                           <li key={x}>{x}</li>
                         ))}
                       </ul>
-                      <a href={k.link.href} className="link mt-3 inline-block font-bold">
+                      <a href={k.link.href} className="link mt-5 inline-block font-bold">
                         {k.link.label}
                       </a>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            {cvBlocks.map(([title, items]) => (
-              <div key={title}>
-                <h3 className="text-2xl mb-2">{title}</h3>
-                <ol>
-                  {items.map((e) => (
-                    <li key={e.org + e.title} className="grid gap-x-8 gap-y-1 border-t border-stroke py-5 sm:grid-cols-[9rem_1fr]">
-                      <p className="text-sm font-bold text-ink-500">{e.period}</p>
-                      <div>
-                        <p className="font-bold text-lg leading-snug">
-                          {e.title} · {e.org}
-                        </p>
-                        {e.place && <p className="text-sm text-ink-500">{e.place}</p>}
-                        <ul className="plain-list mt-3 text-ink-700">
-                          {e.bullets.map((b) => (
-                            <li key={b}>{b}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            ))}
-            <div className="grid gap-10 sm:grid-cols-2">
-              <div>
-                <h3 className="text-2xl mb-3">Certifications</h3>
-                <ul className="plain-list text-ink-700">
-                  {resume.certifications.map((c) => (
-                    <li key={c}>{c}</li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <h3 className="text-2xl mb-3">Languages</h3>
-                <ul className="plain-list text-ink-700">
-                  {resume.languages.map(([k, v]) => (
-                    <li key={k}>
-                      <strong className="text-ink-900">{k}:</strong> {v}
                     </li>
                   ))}
                 </ul>
@@ -292,6 +305,7 @@ export default function Home() {
             </div>
           </div>
         </div>
+        <CvSkills />
       </section>
 
 

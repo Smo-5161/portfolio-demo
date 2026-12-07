@@ -85,6 +85,12 @@ export default function LettersPage() {
           </article>
         ))}
 
+        <p className="text-center">
+          <a href={LETTERS_PDF} className="btn btn-primary" download>
+            Download the original PDF
+          </a>
+        </p>
+
         <p className="text-sm text-ink-500">
           See also:{" "}
           <Link href="/resume" className="link">

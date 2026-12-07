@@ -23,7 +23,7 @@ export default function PortfolioZoom() {
       const veil = document.createElement("div");
       veil.className = "zoom-veil";
       document.body.append(ghost, veil);
-      const scale = Math.max(window.innerWidth / r.width, window.innerHeight / r.height) * 1.05;
+      const scale = Math.max(window.innerWidth / r.width, window.innerHeight / r.height);
       const dx = window.innerWidth / 2 - (r.left + r.width / 2), dy = window.innerHeight / 2 - (r.top + r.height / 2);
       requestAnimationFrame(() => requestAnimationFrame(() => {
         ghost.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
@@ -33,7 +33,7 @@ export default function PortfolioZoom() {
         router.push(link.getAttribute("href") ?? "/");
         window.scrollTo({ top: 0, behavior: "instant" });
         window.setTimeout(() => { ghost.remove(); veil.remove(); }, 120);
-      }, 560);
+      }, 960);
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);

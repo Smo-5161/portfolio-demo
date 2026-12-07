@@ -32,7 +32,7 @@ export default function ProjectCard({
   const [type, ...topics] = p.scope ?? [];
 
   return (
-    <article id={p.id} data-project-id={p.id} className="card p-3 sm:p-4 scroll-mt-20">
+    <article id={p.id} data-project-id={p.id} className="card theme-light p-3 sm:p-4 scroll-mt-20">
       <div className="grid gap-6 lg:grid-cols-2 lg:gap-10">
         <div
           className={`grid min-h-64 place-items-center p-6 sm:p-8 ${panels[flip ? 1 : 0]} ${flip ? "lg:order-2" : ""}`}
