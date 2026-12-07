@@ -38,7 +38,7 @@ const toc = [
 ];
 
 const pageDetails: Record<string, { rendering: string; content: string }> = {
-  "/": { rendering: "Static (SSG)", content: "Profile, CV, skills, portfolio" },
+  "/": { rendering: "Static (SSG) + 3D hero (three.js)", content: "Hero, CV, skills road, portfolio" },
   "/websites": { rendering: "Static (SSG)", content: "Projects from data/sites.json" },
   "/saas": { rendering: "Static (SSG)", content: "Projects from data/saas.json" },
   "/internal-tools": { rendering: "Static (SSG)", content: "Projects from data/tools.json" },
@@ -48,6 +48,8 @@ const pageDetails: Record<string, { rendering: string; content: string }> = {
   "/traditional-marketing": { rendering: "Static (SSG)", content: "Campaigns from data/traditional-marketing.json" },
   "/architecture-lab": { rendering: "Static (SSG)", content: "This report" },
   "/faq": { rendering: "Static (SSG)", content: "Sourced FAQ, built for GEO" },
+  "/resume": { rendering: "Static (SSG)", content: "CV as a web page, from lib/documents.ts" },
+  "/recommendation-letters": { rendering: "Static (SSG)", content: "Full text of the letters, from lib/documents.ts" },
 };
 
 const machineFiles = [
@@ -62,11 +64,12 @@ const stack = [
   { name: "TypeScript (strict)", why: "Typed content (projects, FAQ, tracking plan): a broken entry fails the build, not the page." },
   { name: "Tailwind CSS v4", why: "Design tokens in one file (globals.css), no runtime CSS-in-JS." },
   { name: "JSON & TS data files", why: "Content is separated from layout and reused for HTML, JSON-LD, sitemap and llms.txt." },
+  { name: "three.js", why: "The 3D city behind the home hero, loaded in its own chunk once the visitor scrolls, moves or after 3 s; never on software-only graphics. Decorative: the text is plain HTML." },
   { name: "Vercel", why: "Edge CDN, HTTPS and automatic deploys from GitHub on every push." },
 ];
 
 const landmarks = [
-  { tag: "<header> + <nav>", use: "Site name and jump links to every section" },
+  { tag: "<header> + <nav>", use: "Site name and links to the profile, the portfolio and the contact details" },
   { tag: "<main>", use: "One per page, holds the page content" },
   { tag: "<section aria-labelledby>", use: "Each section is named by its own heading" },
   { tag: "<article>", use: "Self-contained units: skill, project, FAQ entry" },
@@ -385,7 +388,7 @@ export default function ArchitectureLabPage() {
               <h3 className="text-base mb-4">Heading hierarchy</h3>
               <ul className="space-y-2 text-sm font-mono">
                 <li className="bg-brand-100 px-3 py-2">H1 · one per page (page subject)</li>
-                <li className="bg-accent-100 px-3 py-2 ml-6">H2 · each section (My skills, Portfolio…)</li>
+                <li className="bg-accent-100 px-3 py-2 ml-6">H2 · each section (CV, Skills, Portfolio…)</li>
                 <li className="bg-accent-50 px-3 py-2 ml-12">H3 · each card (a skill, a project, a question)</li>
                 <li className="bg-brand-50 px-3 py-2 ml-18">H4 · details inside a project</li>
               </ul>

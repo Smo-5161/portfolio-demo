@@ -54,7 +54,7 @@ export default function LabSection({ id, eyebrow, title, plain, cta, code, child
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="card scroll-mt-32 overflow-hidden"
+      className="card theme-light scroll-mt-32 overflow-hidden"
       data-ready={ready ? "" : undefined}
     >
       <div onClick={toggle} className="cursor-pointer p-6 sm:p-8 transition-colors hover:bg-surface">

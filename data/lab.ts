@@ -47,7 +47,7 @@ export const trackingEvents: TrackingEvent[] = [
   },
   {
     name: "cv_click",
-    trigger: "Click on the CV (download button or preview image)",
+    trigger: "Click on the CV: the PDF button in the home CV section, or a link to the CV page",
     params: ["link_location"],
     type: "key_event",
     tool: "GA4 (via GTM)",
@@ -79,7 +79,7 @@ export const trackingEvents: TrackingEvent[] = [
   },
   {
     name: "project_expand",
-    trigger: "Open “Show project details” on a project",
+    trigger: "Open “Read the full case” on a project",
     params: ["project_id", "portfolio_section"],
     type: "key_event",
     tool: "GA4 (via GTM)",
