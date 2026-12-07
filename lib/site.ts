@@ -1,4 +1,5 @@
 import pageDates from "./page-dates.json";
+import { letters } from "./documents";
 // Public site URL. On Vercel, VERCEL_PROJECT_PRODUCTION_URL is provided automatically.
 // For a custom domain, set NEXT_PUBLIC_SITE_URL (e.g. https://antoinesmolar.com).
 export const SITE_URL =
@@ -132,7 +133,7 @@ export const routes: RouteInfo[] = [
     label: "Recommendation letters",
     title: "Recommendation letters for Antoine Smolar",
     description:
-      "Full text of six recommendation letters for Antoine Smolar, from Helmo Rénovation, SIRTOM and NEOMA Business School professors.",
+      `Full text of ${letters.length} recommendation letters for Antoine Smolar, from Helmo Rénovation, SIRTOM and NEOMA Business School professors.`,
   },
   {
     path: "/faq",
@@ -165,8 +166,4 @@ export function formatPeriod(p: { start: string; end?: string; ongoing?: boolean
   const [ey] = p.end.split("-");
   const start = sy === ey ? partialDate(p.start).replace(` ${sy}`, "") : partialDate(p.start);
   return `${start} – ${partialDate(p.end)}`;
-}
-/** ISO 8601 interval for the <time> element of a project period: "2026-06/2026-08", "2026-10/..". */
-export function periodInterval(p: { start: string; end?: string; ongoing?: boolean }) {
-  return p.ongoing ? `${p.start}/..` : p.end ? `${p.start}/${p.end}` : p.start;
 }

@@ -1,7 +1,7 @@
 // One project: a panel with an image beside the summary (title, description, links); the full case
 // is folded in a native <details>, so the text stays in the server HTML for Google and LLMs.
 import Image from "next/image";
-import { formatPeriod, periodInterval } from "@/lib/site";
+import { formatPeriod } from "@/lib/site";
 import type { Project } from "@/lib/types";
 import SlideTranscript from "./SlideTranscript";
 import SlideViewer from "./SlideViewer";
@@ -57,7 +57,10 @@ export default function ProjectCard({
         <div className="flex flex-col justify-center gap-4 px-2 py-2 sm:px-3">
           {(p.period || p.duration || type) && (
             <p className="text-sm font-bold text-brand-700">
-              {p.period && <time dateTime={periodInterval(p.period)}>{formatPeriod(p.period)}</time>}
+              {p.period && (
+                // <time> takes one date, not a period: the machine-readable date is the start.
+                <time dateTime={p.period.start}>{formatPeriod(p.period)}</time>
+              )}
               {p.duration && ` (${p.duration})`}
               {(p.period || p.duration) && type && " · "}
               {type}

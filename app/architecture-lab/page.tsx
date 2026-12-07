@@ -2,7 +2,8 @@
 import LabSection from "@/components/LabSection";
 import LabToggleAll from "@/components/LabToggleAll";
 import { pageMetadata } from "@/lib/seo";
-import { REPO_URL, formatDate, pageUpdated, repoFile, routes } from "@/lib/site";
+import { REPO_URL, formatDate, pageUpdated, repoFile } from "@/lib/site";
+import { publishedRoutes } from "@/lib/portfolio-data";
 import { aiBotCategories, aiBots } from "@/lib/ai-bots";
 import { faq, faqJsonLd } from "@/lib/faq";
 import {
@@ -102,6 +103,9 @@ const jsonLdBlocks = [
   },
 ];
 
+/** Distinct schema.org types named above ("ProfilePage + Person" counts as two). */
+const jsonLdTypes = [...new Set(jsonLdBlocks.flatMap((b) => b.type.split(" + ")))];
+
 const faqRules = [
   { title: "Natural phrasing", text: "Questions are written the way someone would ask ChatGPT, not as keywords." },
   { title: "Answer first", text: "The first sentence answers the question on its own, with a figure." },
@@ -180,8 +184,8 @@ function Arrow() {
 
 export default function ArchitectureLabPage() {
   const stats = [
-    { value: routes.length, label: "pages" },
-    { value: jsonLdBlocks.length, label: "JSON-LD types" },
+    { value: publishedRoutes.length, label: "pages" },
+    { value: jsonLdTypes.length, label: "JSON-LD types" },
     { value: aiBots.length, label: "AI crawlers allowed" },
     { value: faq.length, label: "sourced FAQ answers" },
     { value: trackingEvents.length, label: "tracked events" },
@@ -294,10 +298,10 @@ export default function ArchitectureLabPage() {
         >
           <div className="lab-block">
             <p className="font-mono text-sm mb-4">
-              <span className="chip chip-tonal">{routes[0].path}</span> Home
+              <span className="chip chip-tonal">{publishedRoutes[0].path}</span> Home
             </p>
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 border-l-2 border-ink-100 pl-4 ml-4">
-              {routes.slice(1).map((r, i) => (
+              {publishedRoutes.slice(1).map((r, i) => (
                 <li key={r.path} className={`p-4 ${tones[i % tones.length]}`}>
                   <a href={r.path} className="font-mono text-sm link">
                     {r.path}

@@ -7,17 +7,18 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
 const OUT = "lib/page-dates.json";
 
-/** Content files of each page: changing one of them updates that page's date. */
-const card = ["components/ProjectCard.tsx", "components/ProjectSection.tsx"];
+/** Content files of each page: changing one of them updates that page's date. Only data,
+ *  page files and documents count: styles and shared layout components (cards, header,
+ *  footer, globals.css) change how a page looks, not what it says. */
 const sources = {
   "/": ["app/page.tsx", "lib/site.ts", "public/cv"],
-  "/websites": ["app/websites", "data/sites.json", ...card],
-  "/saas": ["app/saas", "data/saas.json", ...card],
-  "/internal-tools": ["app/internal-tools", "data/tools.json", ...card],
-  "/workshops": ["app/workshops", "data/workshops.json", ...card],
-  "/research": ["app/research", "data/research.json", ...card, "public/projects/airbus-botswana", "public/projects/devinci-apac"],
-  "/hackathons": ["app/hackathons", "data/hackathons.json", ...card],
-  "/traditional-marketing": ["app/traditional-marketing", "data/traditional-marketing.json", ...card],
+  "/websites": ["app/websites", "data/sites.json"],
+  "/saas": ["app/saas", "data/saas.json"],
+  "/internal-tools": ["app/internal-tools", "data/tools.json"],
+  "/workshops": ["app/workshops", "data/workshops.json"],
+  "/research": ["app/research", "data/research.json", "public/projects/airbus-botswana", "public/projects/devinci-apac"],
+  "/hackathons": ["app/hackathons", "data/hackathons.json"],
+  "/traditional-marketing": ["app/traditional-marketing", "data/traditional-marketing.json"],
   "/architecture-lab": ["app/architecture-lab", "app/robots.txt", "data/lab.ts", "lib/ai-bots.ts", "public/lab"],
   "/faq": ["app/faq", "lib/faq.ts"],
   "/resume": ["app/resume", "lib/documents.ts", "public/cv/Antoine-Smolar-CV.pdf"],

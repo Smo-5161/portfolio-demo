@@ -13,7 +13,7 @@ import thumbMarketing from "@/public/projects/rehau-recycle-for-good/slide-1.web
 import thumbLab from "@/public/lab/clarity-click-heatmap.webp";
 import { pageMetadata } from "@/lib/seo";
 import { JsonLd, profilePageJsonLd } from "@/lib/jsonld";
-import { contact } from "@/lib/site";
+import { contact, formatDate, pageUpdated } from "@/lib/site";
 import { aiBots } from "@/lib/ai-bots";
 import { faq } from "@/lib/faq";
 import { trackingEvents } from "@/data/lab";
@@ -398,6 +398,9 @@ export default function Home() {
               );
             })}
           </ul>
+          <p className="text-sm text-ink-500 mt-10">
+            Last updated <time dateTime={pageUpdated("/")}>{formatDate(pageUpdated("/"))}</time>
+          </p>
         </div>
         <PortfolioZoom />
       </section>
