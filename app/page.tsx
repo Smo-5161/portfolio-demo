@@ -17,7 +17,7 @@ import { contact } from "@/lib/site";
 import { aiBots } from "@/lib/ai-bots";
 import { faq } from "@/lib/faq";
 import { trackingEvents } from "@/data/lab";
-import SkillsScroll from "@/components/SkillsScroll";
+import SkillsSlide from "@/components/SkillsSlide";
 import CityHero, { CITY_SIGNS } from "@/components/CityHero";
 import { AB_TEST, ctaScript } from "@/lib/ab-test";
 
@@ -28,9 +28,10 @@ const LETTERS_PDF = "/cv/Antoine-Smolar-Recommendation-Letters.pdf";
 
 // Description of the city picture for screen readers: what it shows, sign by sign.
 const cityLabel = `Night city by a river, inspired by Chongqing. The towers in front carry the names of my skills and tools: ${Object.values(CITY_SIGNS).map((v) => v[0]).join(", ")}.`;
-// Before the first paint: give the hero room for the camera flight, unless motion is reduced.
+// Before the first paint: give the hero room for the camera flight and clear the header over
+// it, unless motion is reduced.
 const cityScript =
-  "if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('city-on')";
+  "if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('city-on','header-clear')";
 
 
 // Counts read from the site's own data, never typed by hand.
@@ -168,7 +169,7 @@ export default function Home() {
         <script dangerouslySetInnerHTML={{ __html: cityScript }} />
         <div className="city-pin">
           <CityHero label={cityLabel} />
-          <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
+          <div className="city-text relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
             <h1 id="profile-title" className="text-6xl sm:text-8xl mb-5">
               {contact.name}
             </h1>
@@ -249,38 +250,38 @@ export default function Home() {
 
       <section aria-labelledby="skills-title">
         <div className="rule-draw" aria-hidden="true" />
-        {/* Skills, scrollytelling like the FOBBS landing (components/SkillsScroll.tsx): on desktop the
-            proof panel on the left stays in place and changes as each skill on the right reaches the
-            middle of the screen. Without JS, or below desktop width, each skill shows its proof
-            right under its text. */}
-        <div className="max-w-6xl mx-auto px-6 pt-24 pb-8">
-          <h2 id="skills-title" className="text-4xl sm:text-5xl max-w-3xl mb-10 lg:mb-4">
-            Three skills, each proven on this site.
-          </h2>
-          <div className="gs">
-            {skills.map((s, i) => (
-              <div key={s.id} id={s.id} className="gs-item">
-                <div className={`gs-text${i === 0 ? " is-on" : ""}`} style={{ gridRow: i + 1 }}>
-                  <p className="text-sm font-bold text-ink-500">{s.label}</p>
-                  <h3 className="mt-1.5 text-3xl sm:text-4xl">{s.title}</h3>
-                  <p className="mt-3 max-w-[44ch] text-lg leading-relaxed text-ink-700">{s.text}</p>
-                  <a href={s.link.href} className="link mt-4 inline-block font-bold">
-                    {s.link.label}
-                  </a>
-                </div>
-                <div className={`gs-proof${i === 0 ? " is-on" : ""}`}>
-                  <ul className="grid w-full max-w-md gap-2.5">
+        {/* Skills (components/SkillsSlide.tsx): on desktop the block is pinned, one card fills the
+            screen and the cards slide from right to left with the scroll; the page snaps on each
+            card. Without JS, with reduced motion or on narrow screens, the cards sit in a row that
+            scrolls sideways by touch. */}
+        <div className="hs">
+          <div className="hs-pin">
+            <div className="max-w-6xl mx-auto w-full px-6">
+              <h2 id="skills-title" className="text-4xl sm:text-5xl mb-8">
+                Skills
+              </h2>
+            </div>
+            <ul className="hs-track">
+              {skills.map((s) => (
+                <li key={s.id} id={s.id} className="hs-card card">
+                  <div>
+                    <p className="text-sm font-bold text-ink-500">{s.label}</p>
+                    <h3 className="mt-1.5 text-3xl sm:text-4xl">{s.title}</h3>
+                    <p className="mt-3 max-w-[44ch] text-lg leading-relaxed text-ink-700">{s.text}</p>
+                    <a href={s.link.href} className="link mt-4 inline-block font-bold">
+                      {s.link.label}
+                    </a>
+                  </div>
+                  <ul className="plain-list text-ink-900 font-bold">
                     {s.proof.map((l) => (
-                      <li key={l} className="bg-panel px-4 py-3 font-bold">
-                        {l}
-                      </li>
+                      <li key={l}>{l}</li>
                     ))}
                   </ul>
-                </div>
-              </div>
-            ))}
+                </li>
+              ))}
+            </ul>
           </div>
-          <SkillsScroll />
+          <SkillsSlide />
         </div>
       </section>
 

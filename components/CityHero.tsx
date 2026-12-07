@@ -326,8 +326,10 @@ export default function CityHero({ label }: { label: string }) {
       const look = new THREE.Vector3();
       const render = (t: number) => {
         const e = ease(p);
-        camera.position.set(lerp(-6, -60, e) + smx * 4, lerp(30, 150, e) + smy * 3, lerp(-62, -200, e));
-        look.set(lerp(0, 10, e), lerp(48, 0, e), lerp(60, 45, e));
+        // Starts high above the city and comes down towards the waterfront towers, so their
+        // signs (skills and tools) are readable at the end.
+        camera.position.set(lerp(-60, -2, e) + smx * 4, lerp(150, 34, e) + smy * 3, lerp(-200, -24, e));
+        look.set(lerp(10, 0, e), lerp(0, 46, e), lerp(45, 42, e));
         camera.lookAt(look);
         camUniform.value.copy(camera.position);
         time.value = t;
@@ -348,7 +350,12 @@ export default function CityHero({ label }: { label: string }) {
       };
       const play = () => { if (!raf && !stopped && visible && !still) { last = performance.now(); raf = requestAnimationFrame(loop); } };
 
-      const onScroll = () => { target = progress(); };
+      const onScroll = () => {
+        target = progress();
+        section.style.setProperty("--city-p", target.toFixed(3));
+        // The header is see-through while it covers the city.
+        document.documentElement.classList.toggle("header-clear", section.getBoundingClientRect().bottom > 64);
+      };
       const onMove = (e: PointerEvent) => {
         if (e.pointerType !== "mouse") return;
         mx = (e.clientX / window.innerWidth - 0.5) * 2; my = -(e.clientY / window.innerHeight - 0.5) * 2;
@@ -359,7 +366,7 @@ export default function CityHero({ label }: { label: string }) {
       window.addEventListener("resize", onResize);
       if (still) render(0);
       else {
-        target = progress(); p = target;
+        onScroll(); p = target;
         window.addEventListener("scroll", onScroll, { passive: true });
         window.addEventListener("pointermove", onMove, { passive: true });
         io.observe(section);
@@ -367,6 +374,7 @@ export default function CityHero({ label }: { label: string }) {
       }
 
       cleanup = () => {
+        document.documentElement.classList.remove("header-clear");
         cancelAnimationFrame(raf);
         io.disconnect();
         window.removeEventListener("scroll", onScroll);
