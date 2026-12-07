@@ -572,16 +572,20 @@ html:has(.snap-page) footer {
   .road-step:focus-within .road-more {
     pointer-events: auto;
   }
-  /* The two low stops open their panel upwards, so it stays on screen. */
+  /* The two low stops open their panel sideways, centred on their circle, so it stays clear
+     of the header and of the bottom of the screen. */
   .road-step:nth-child(1) .road-more,
   .road-step:nth-child(3) .road-more {
-    top: auto;
-    bottom: 100%;
-    margin: 0 0 0.75rem;
+    top: 2.25rem;
+    margin: 0;
+    translate: 0 -50%;
+  }
+  .road-step:nth-child(1) .road-more {
+    left: 5.5rem;
   }
   .road-step:nth-child(3) .road-more {
     left: auto;
-    right: 0;
+    right: 5.5rem;
     text-align: left;
   }
 }
