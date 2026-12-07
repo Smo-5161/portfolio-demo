@@ -219,7 +219,8 @@
 
 /* Home skills (components/SkillsSlide.tsx). Default: the cards sit in a row that scrolls
    sideways (snap to each card). Desktop with JS and motion allowed (.hs-ready): the block is
-   pinned under the header, one card fills the width, and each scroll step slides to the next. */
+   pinned under the header, one card fills the rest of the screen, and each scroll step slides
+   to the next. */
 .hs {
   padding-top: 6rem;
 }
@@ -254,16 +255,31 @@
   height: calc(100vh - 4rem);
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  padding-top: 3rem;
   overflow: hidden;
 }
+/* One card fills the rest of the screen, edge to edge; its content keeps the page width. */
 .hs-ready .hs-track {
+  flex: 1;
   overflow: visible;
-  column-gap: 100vw; /* neighbours stay off screen: one card at a time */
+  gap: 0;
+  padding: 0;
   transition: transform 650ms var(--ease-out-soft);
 }
 .hs-ready .hs-card {
-  width: 100%;
+  width: 100vw;
+  height: 100%;
+  border-inline: 0;
+  border-bottom: 0;
+  align-content: center;
+  padding: 3rem max(1.5rem, calc((100vw - 72rem) / 2 + 1.5rem));
+  column-gap: 5rem;
+}
+.hs-ready .hs-card h3 {
+  font-size: clamp(2.5rem, 4vw, 3.75rem);
+}
+.hs-ready .hs-card .plain-list {
+  font-size: 1.125rem;
 }
 
 /* Scroll reveal (components/Reveal.tsx): only once the script has run, so nothing is hidden
