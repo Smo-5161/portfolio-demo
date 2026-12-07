@@ -581,11 +581,11 @@ html:has(.snap-page) footer {
     translate: 0 -50%;
   }
   .road-step:nth-child(1) .road-more {
-    left: 5.5rem;
+    left: 12rem;
   }
   .road-step:nth-child(3) .road-more {
     left: auto;
-    right: 5.5rem;
+    right: 9rem;
     text-align: left;
   }
 }
