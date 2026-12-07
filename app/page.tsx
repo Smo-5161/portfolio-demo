@@ -52,7 +52,7 @@ const skills = [
       "Person and ProfilePage structured data",
       `${faq.length} sourced FAQ answers`,
       "Declared to Google Search Console and Bing Webmaster Tools",
-      "Home page: PageSpeed 100 on desktop, as of December 2026",
+      "Home page: PageSpeed 100 in accessibility, best practices and SEO, as of December 2026",
     ],
     link: { href: "/architecture-lab", label: "See the Lab" },
   },
