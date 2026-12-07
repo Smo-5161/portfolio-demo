@@ -1,6 +1,6 @@
 [
   {
-    "id": "omi-ai",
+    "id": "fobbs",
     "cover": { "src": "/projects/fobbs/home.webp", "alt": "Landing page of the FOBBS MVP" },
     "name": "FOBBS: AI onboarding platform",
     "url": "https://obi-ai-three.vercel.app/",
