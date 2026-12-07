@@ -129,7 +129,7 @@ export const screenshots: ScreenshotSlot[] = [
     height: 522,
     alt: "PageSpeed Insights mobile report for antoine-smolar.vercel.app: Performance 100, Accessibility 100, Best Practices 100, SEO 100, agentic browsing 3/3; First Contentful Paint 0.9 s, Largest Contentful Paint 0.9 s, Total Blocking Time 0 ms, Cumulative Layout Shift 0, Speed Index 1.6 s",
     date: "2026-11-12",
-    note: "100 in all four categories on mobile. Not enough real visitors yet for Chrome field data (CrUX), so these are lab values.",
+    note: "100 in all four categories on mobile, on the earlier version of the home page. Re-tested on 7 December 2026, after the 3D city hero was added: the home page test no longer completes (PageSpeed stops with a timeout, on mobile and desktop), most likely because the animated city keeps the page busy. A project page, /websites, scores 74 in performance on mobile (first content at 3.6 s, largest at 4.9 s) and 99 on desktop, with 100 in accessibility, best practices and SEO on both. Not enough real visitors yet for Chrome field data (CrUX), so these are lab values.",
   },
   {
     id: "clarity-overview",
