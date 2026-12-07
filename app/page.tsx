@@ -191,6 +191,7 @@ export default function Home() {
                   <Image
                     src={lettersPreview}
                     alt="First page of Antoine Smolar's recommendation letters: the letter from the founder of HELMO Rénovation"
+                    priority
                     sizes="(min-width: 1024px) 300px, 60vw"
                     className="h-auto w-full"
                   />
