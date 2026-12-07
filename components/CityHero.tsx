@@ -57,6 +57,12 @@ export default function CityHero({ label }: { label: string }) {
     window.addEventListener("scroll", onScroll, { passive: true });
 
     const start = async () => {
+      // Check for hardware graphics before downloading three.js: a quiet probe, so devices
+      // without it neither load the 3D nor log a WebGL error.
+      const probe = document.createElement("canvas");
+      const gl = probe.getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+      if (!gl) return; // the CSS gradient stays
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
       const THREE = await import("three");
       const { Reflector } = await import("three/examples/jsm/objects/Reflector.js");
       const { EffectComposer } = await import("three/examples/jsm/postprocessing/EffectComposer.js");
