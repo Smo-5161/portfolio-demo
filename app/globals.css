@@ -394,7 +394,8 @@ html:has(.snap-page) footer {
 }
 
 /* A card in a light scope stays white (the scope's own background would otherwise win). */
-.card.theme-light {
+.card.theme-light,
+.theme-light.bg-panel {
   background: var(--color-panel);
 }
 
