@@ -325,11 +325,11 @@ export default function CityHero({ label }: { label: string }) {
       };
       const look = new THREE.Vector3();
       const render = (t: number) => {
-        const e = ease(p);
+        const e = ease(Math.min(1, p / 0.5)); // the flight ends halfway; then the text leaves
         // Starts high above the city and comes down towards the waterfront towers, so their
         // signs (skills and tools) are readable at the end.
-        camera.position.set(lerp(-60, -2, e) + smx * 4, lerp(150, 34, e) + smy * 3, lerp(-200, -24, e));
-        look.set(lerp(10, 0, e), lerp(0, 46, e), lerp(45, 42, e));
+        camera.position.set(lerp(-60, -2, e) + smx * 4, lerp(150, 40, e) + smy * 3, lerp(-200, -6, e));
+        look.set(lerp(10, 0, e), lerp(0, 52, e), lerp(45, 40, e));
         camera.lookAt(look);
         camUniform.value.copy(camera.position);
         time.value = t;

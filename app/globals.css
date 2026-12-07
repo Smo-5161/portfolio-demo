@@ -246,7 +246,7 @@
   /* At the end of the flight the hero text leaves upwards (--city-p: scroll progress, set by
      components/CityHero.tsx). */
   .city-text {
-    --out: max(0, (var(--city-p, 0) - 0.7) / 0.3);
+    --out: min(1, max(0, (var(--city-p, 0) - 0.45) / 0.2));
     transform: translateY(calc(var(--out) * -45vh));
     opacity: calc(1 - var(--out));
   }
