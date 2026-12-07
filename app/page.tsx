@@ -1,10 +1,9 @@
 // Home page: hero (3D night city), CV and letters, three skills with proof, and the portfolio grid.
 import Link from "next/link";
+import { resume } from "@/lib/documents";
 import type { CSSProperties } from "react";
 import Image, { type StaticImageData } from "next/image";
 import { isEmptySection } from "@/lib/portfolio-data";
-import cvPreview from "@/public/cv/cv-preview.webp";
-import lettersPreview from "@/public/cv/letters-preview.webp";
 import thumbWebsites from "@/public/projects/helmo-renovation/home.webp";
 import thumbSaas from "@/public/projects/fobbs/home.webp";
 import thumbInternal from "@/public/projects/dabi/overview.webp";
@@ -26,7 +25,6 @@ import { AB_TEST, ctaScript } from "@/lib/ab-test";
 export const metadata = pageMetadata("/");
 
 const CV_PDF = "/cv/Antoine-Smolar-CV.pdf";
-const LETTERS_PDF = "/cv/Antoine-Smolar-Recommendation-Letters.pdf";
 
 // Description of the city picture for screen readers: what it shows, sign by sign.
 const cityLabel = `Night city by a river, inspired by Chongqing. The towers in front carry the names of my skills and tools: ${Object.values(CITY_SIGNS).map((v) => v[0]).join(", ")}.`;
@@ -35,6 +33,12 @@ const cityLabel = `Night city by a river, inspired by Chongqing. The towers in f
 const cityScript =
   "if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('city-on','header-clear')";
 
+
+// CV blocks shown in the page, in this order.
+const cvBlocks: [string, typeof resume.experience][] = [
+  ["Work experience", resume.experience],
+  ["Education", resume.education],
+];
 
 // One muted outline colour per portfolio section, so the eight cards read as different parts.
 const EDGES = ["#5f8f8a", "#9a8a6a", "#6b7ea3", "#9a7480", "#7f8f62", "#8a7a9e", "#a08560", "#5f8fa3"];
@@ -201,54 +205,70 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CV and letters, right after the hero. */}
+      {/* CV, written into the page (same content as the PDF, from lib/documents.ts), right after
+          the hero. The PDF stays available as a download. */}
       <section id="documents" aria-labelledby="documents-title" className="scroll-mt-16 theme-light city-next">
         <div className="rule-draw" aria-hidden="true" />
-        <div className="max-w-6xl mx-auto px-6 py-20 grid gap-12 lg:grid-cols-2 lg:items-center">
-          {/* CV and letters: images of page 1, each linking to its PDF. The labels on the
-              pages are visible text; the hover only spreads the two pages apart. */}
-          <figure className="w-full">
-            <div className="doc-stack">
-              <a href={LETTERS_PDF} target="_blank" rel="noopener" className="doc doc-letter">
-                <Image
-                  src={lettersPreview}
-                  alt="First page of Antoine Smolar's recommendation letters: the letter from the founder of HELMO Rénovation"
-                  sizes="(min-width: 1024px) 300px, 60vw"
-                  className="h-auto w-full"
-                />
-                <span className="absolute right-2.5 top-2.5 bg-brand-700 px-2.5 py-1.5 text-xs font-bold text-on-brand">
-                  Letters · PDF
-                </span>
-              </a>
-              <a href={CV_PDF} target="_blank" rel="noopener" className="doc doc-cv">
-                <Image
-                  src={cvPreview}
-                  alt="CV of Antoine Smolar, Digital Project Manager: education at NEOMA and Akita International University, experience at AK Company, Kryptosphere AI Division, Helmo Rénovation and SIRTOM, certifications from Bloomberg, NEOMA and Harvard ManageMentor, and skills in SEO, GEO, CRO, UX/UI and no-code."
-                  sizes="(min-width: 1024px) 300px, 60vw"
-                  className="h-auto w-full"
-                />
-                <span className="absolute right-2.5 top-2.5 bg-brand-700 px-2.5 py-1.5 text-xs font-bold text-on-brand">
-                  CV · PDF
-                </span>
-              </a>
-            </div>
-          </figure>
-          <div>
-            <h2 id="documents-title" className="text-4xl sm:text-5xl mb-5">
-              CV and letters
+        <div className="max-w-6xl mx-auto px-6 py-20 grid gap-12 lg:grid-cols-[16rem_1fr]">
+          <div className="lg:sticky lg:top-24 lg:self-start">
+            <h2 id="documents-title" className="text-4xl sm:text-5xl mb-3">
+              CV
             </h2>
-            <p className="text-lg text-ink-700 max-w-xl leading-relaxed">
-              Click a page to open the PDF. Letters from Steven Brieger, Ekaterina Salnikova and Elena
-              Bocchi were written for my potential Master&apos;s applications. Web versions:{" "}
-              <a href="/resume" className="link">
-                CV
-              </a>{" "}
-              ·{" "}
-              <a href="/recommendation-letters" className="link">
-                letters
+            <p className="text-lg text-ink-900">{resume.headline}</p>
+            <p className="text-sm text-ink-700 mt-1">{resume.location}</p>
+            <p className="text-sm mt-5 flex flex-wrap gap-x-4 gap-y-1">
+              <a href={CV_PDF} className="link" download>
+                Download the PDF
               </a>
-              .
+              <Link href="/recommendation-letters" className="link">
+                Recommendation letters
+              </Link>
             </p>
+          </div>
+          <div className="space-y-14">
+            {cvBlocks.map(([title, items]) => (
+              <div key={title}>
+                <h3 className="text-2xl mb-2">{title}</h3>
+                <ol>
+                  {items.map((e) => (
+                    <li key={e.org + e.title} className="grid gap-x-8 gap-y-1 border-t border-stroke py-5 sm:grid-cols-[9rem_1fr]">
+                      <p className="text-sm font-bold text-ink-500">{e.period}</p>
+                      <div>
+                        <p className="font-bold text-lg leading-snug">
+                          {e.title} · {e.org}
+                        </p>
+                        {e.place && <p className="text-sm text-ink-500">{e.place}</p>}
+                        <ul className="plain-list mt-3 text-ink-700">
+                          {e.bullets.map((b) => (
+                            <li key={b}>{b}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+            <div className="grid gap-10 sm:grid-cols-2">
+              <div>
+                <h3 className="text-2xl mb-3">Certifications</h3>
+                <ul className="plain-list text-ink-700">
+                  {resume.certifications.map((c) => (
+                    <li key={c}>{c}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3 className="text-2xl mb-3">Languages</h3>
+                <ul className="plain-list text-ink-700">
+                  {resume.languages.map(([k, v]) => (
+                    <li key={k}>
+                      <strong className="text-ink-900">{k}:</strong> {v}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </div>
         </div>
       </section>

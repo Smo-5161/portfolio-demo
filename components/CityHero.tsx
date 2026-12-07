@@ -353,7 +353,7 @@ export default function CityHero({ label }: { label: string }) {
       const onScroll = () => {
         target = progress();
         section.style.setProperty("--city-p", target.toFixed(3));
-        // The header is see-through while it covers the city.
+        // No header while the city is on screen; it slides in once the hero is passed.
         document.documentElement.classList.toggle("header-clear", section.getBoundingClientRect().bottom > 64);
       };
       const onMove = (e: PointerEvent) => {

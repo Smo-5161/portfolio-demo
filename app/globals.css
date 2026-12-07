@@ -236,12 +236,8 @@
   }
   .city-on .city-hero { height: calc(320svh - 4rem); }
   .city-on .city-pin { position: sticky; top: 0; height: 100svh; }
-  /* The hero runs under the header, which is see-through while it covers the city. */
+  /* The hero runs under the header, which stays hidden while the city is on screen. */
   .city-on .city-hero { margin-top: -4rem; }
-  .header-clear header {
-    border-color: transparent !important;
-    backdrop-filter: none !important;
-  }
   /* At the end of the flight the hero text leaves upwards (--city-p: scroll progress, set by
      components/CityHero.tsx). */
   .city-text {
@@ -281,44 +277,6 @@
     .city-on .city-hero { height: calc(230svh - 4rem); }
   }
 
-  /* Home: CV in front, a recommendation letter peeking out behind; they spread on hover
-     or keyboard focus. Both are plain links, always visible (nothing appears on hover). */
-  .doc-stack {
-    position: relative;
-    width: 100%;
-    max-width: 30rem;
-    aspect-ratio: 30 / 31;
-    margin-inline: auto;
-  }
-  .doc {
-    position: absolute;
-    top: 4%;
-    width: 60%;
-    overflow: hidden;
-    background: var(--color-paper);
-    box-shadow: var(--shadow-elev-2);
-    transition: transform 550ms var(--ease-out-soft);
-  }
-  .doc-cv {
-    left: 6%;
-    transform: rotate(-2deg);
-  }
-  .doc-letter {
-    left: 32%;
-    transform: rotate(5deg) translate(6%, 2%);
-  }
-  .doc-stack:hover .doc-cv,
-  .doc-stack:focus-within .doc-cv {
-    transform: rotate(-6deg) translate(-12%, 0);
-  }
-  .doc-stack:hover .doc-letter,
-  .doc-stack:focus-within .doc-letter {
-    transform: rotate(7deg) translate(14%, 4%);
-  }
-  .doc:hover,
-  .doc:focus-visible {
-    z-index: 2;
-  }
 }
 
 /* Home skills (components/SkillsSlide.tsx). Default: the cards sit in a row that scrolls
@@ -391,7 +349,6 @@
   html {
     scroll-behavior: auto;
   }
-  .doc,
   .card-interactive {
     transition: none;
   }
@@ -416,18 +373,10 @@ section:target:not([data-ready]) > .lab-panel {
   grid-template-rows: 1fr;
 }
 
-/* Header: slides away while the page scrolls down, comes back on the way up or on keyboard
-   focus (components/HeaderScroll.tsx). Over the city it is see-through, with a dark veil at the
-   top so its links stay readable. */
-.header-hidden header:not(:focus-within) {
+/* Home: no header over the city; it slides in once the hero is passed and then stays
+   (html.header-clear is set by components/CityHero.tsx while the hero is on screen). */
+.header-clear header:not(:focus-within) {
   transform: translateY(-100%);
-}
-.header-clear header {
-  background: linear-gradient(#05060fd9, #05060f00) !important;
-}
-.header-clear header a:not(.btn) {
-  color: #fff;
-  text-shadow: 0 1px 6px #000c;
 }
 
 /* Portfolio cards: a muted outline colour per section. */

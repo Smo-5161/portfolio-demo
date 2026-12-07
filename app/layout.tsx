@@ -5,7 +5,6 @@ import Script from "next/script";
 import Analytics, { consentDefaults } from "@/components/Analytics";
 import ConsentBanner from "@/components/ConsentBanner";
 import SiteHeader from "@/components/SiteHeader";
-import HeaderScroll from "@/components/HeaderScroll";
 import SiteFooter from "@/components/SiteFooter";
 import { abScript } from "@/lib/ab-test";
 import { JsonLd, websiteJsonLd } from "@/lib/jsonld";
@@ -70,7 +69,6 @@ export default function RootLayout({
         )}
         <JsonLd data={websiteJsonLd} />
         <SiteHeader />
-        <HeaderScroll />
         <div id="content">{children}</div>
         <SiteFooter />
         <TrackingEvents portfolioPaths={routes.filter((r) => r.portfolio).map((r) => r.path)} />
