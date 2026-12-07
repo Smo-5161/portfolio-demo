@@ -1,6 +1,6 @@
 // Home page: hero (3D night city), CV and letters, three skills with proof, and the portfolio grid.
 import Link from "next/link";
-import { resume } from "@/lib/documents";
+import { CV_PDF, LETTERS_PDF, letters, resume } from "@/lib/documents";
 import type { CSSProperties } from "react";
 import Image, { type StaticImageData } from "next/image";
 import { isEmptySection } from "@/lib/portfolio-data";
@@ -17,14 +17,13 @@ import { contact } from "@/lib/site";
 import { aiBots } from "@/lib/ai-bots";
 import { faq } from "@/lib/faq";
 import { trackingEvents } from "@/data/lab";
-import SkillsSlide from "@/components/SkillsSlide";
+import LetterReader from "@/components/LetterReader";
 import PortfolioZoom from "@/components/PortfolioZoom";
 import CityHero, { CITY_SIGNS } from "@/components/CityHero";
 import { AB_TEST, ctaScript } from "@/lib/ab-test";
 
 export const metadata = pageMetadata("/");
 
-const CV_PDF = "/cv/Antoine-Smolar-CV.pdf";
 
 // Description of the city picture for screen readers: what it shows, sign by sign.
 const cityLabel = `Night city by a river, inspired by Chongqing. The towers in front carry the names of my skills and tools: ${Object.values(CITY_SIGNS).map((v) => v[0]).join(", ")}.`;
@@ -206,7 +205,8 @@ export default function Home() {
       </section>
 
       {/* CV, written into the page (same content as the PDF, from lib/documents.ts), right after
-          the hero. The PDF stays available as a download. */}
+          the hero, with the three skills and their proof on top and the recommendation letters
+          readable in place. The PDF stays available as a download. */}
       <section id="documents" aria-labelledby="documents-title" className="scroll-mt-16 theme-light city-next">
         <div className="rule-draw" aria-hidden="true" />
         <div className="max-w-6xl mx-auto px-6 py-20 grid gap-12 lg:grid-cols-[16rem_1fr]">
@@ -220,12 +220,33 @@ export default function Home() {
               <a href={CV_PDF} className="link" download>
                 Download the PDF
               </a>
-              <Link href="/recommendation-letters" className="link">
-                Recommendation letters
-              </Link>
             </p>
+            <h3 className="text-lg mt-10 mb-3">Recommendation letters</h3>
+            <LetterReader letters={letters} pdf={LETTERS_PDF} />
           </div>
           <div className="space-y-14">
+            <div>
+              <h3 className="text-2xl mb-2">Skills</h3>
+              <ul>
+                {skills.map((k) => (
+                  <li key={k.id} id={k.id} className="grid gap-x-8 gap-y-1 border-t border-stroke py-5 sm:grid-cols-[9rem_1fr]">
+                    <p className="text-sm font-bold text-ink-500">{k.label}</p>
+                    <div>
+                      <p className="font-bold text-lg leading-snug">{k.title}</p>
+                      <p className="mt-1 text-ink-700">{k.text}</p>
+                      <ul className="plain-list mt-3 text-sm text-ink-700">
+                        {k.proof.map((x) => (
+                          <li key={x}>{x}</li>
+                        ))}
+                      </ul>
+                      <a href={k.link.href} className="link mt-3 inline-block font-bold">
+                        {k.link.label}
+                      </a>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
             {cvBlocks.map(([title, items]) => (
               <div key={title}>
                 <h3 className="text-2xl mb-2">{title}</h3>
@@ -273,42 +294,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="skills-title">
-        <div className="rule-draw" aria-hidden="true" />
-        {/* Skills (components/SkillsSlide.tsx): on desktop the block is pinned, one card fills the
-            screen and the cards slide from right to left with the scroll; one wheel gesture moves
-            one card. Without JS, with reduced motion or on narrow screens, the cards sit in a row that
-            scrolls sideways by touch. */}
-        <div className="hs">
-          <div className="hs-pin">
-            <div className="max-w-6xl mx-auto w-full px-6">
-              <h2 id="skills-title" className="text-4xl sm:text-5xl mb-8">
-                Skills
-              </h2>
-            </div>
-            <ul className="hs-track">
-              {skills.map((s) => (
-                <li key={s.id} id={s.id} className="hs-card card">
-                  <div>
-                    <p className="text-sm font-bold text-ink-500">{s.label}</p>
-                    <h3 className="mt-1.5 text-3xl sm:text-4xl">{s.title}</h3>
-                    <p className="mt-3 max-w-[44ch] text-lg leading-relaxed text-ink-700">{s.text}</p>
-                    <a href={s.link.href} className="link mt-4 inline-block font-bold">
-                      {s.link.label}
-                    </a>
-                  </div>
-                  <ul className="plain-list text-ink-900 font-bold">
-                    {s.proof.map((l) => (
-                      <li key={l}>{l}</li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <SkillsSlide />
-        </div>
-      </section>
 
       {/* Portfolio on a slightly lighter night panel. */}
       <section id="portfolio" aria-labelledby="portfolio-title" className="scroll-mt-16 bg-panel border-t border-stroke">

@@ -279,70 +279,19 @@
 
 }
 
-/* Home skills (components/SkillsSlide.tsx). Default: the cards sit in a row that scrolls
-   sideways (snap to each card). Desktop with JS and motion allowed (.hs-ready): the block is
-   pinned under the header, one card fills the rest of the screen, the row follows the scroll,
-   and one wheel gesture moves one card. */
-.hs {
-  position: relative;
-  padding-top: 6rem;
-}
-.hs-track {
-  display: flex;
-  gap: 1.5rem;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding: 0 max(1.5rem, calc((100vw - 72rem) / 2 + 1.5rem)) 2rem;
-  scroll-padding-inline: max(1.5rem, calc((100vw - 72rem) / 2 + 1.5rem));
-}
-.hs-card {
-  flex: none;
-  width: min(85vw, 56rem);
-  scroll-snap-align: start;
-  display: grid;
-  gap: 2rem;
-  padding: 2rem;
-}
-@media (min-width: 768px) {
-  .hs-card {
-    grid-template-columns: 1.1fr 1fr;
-    align-items: start;
-  }
-}
-.hs-ready {
-  padding-top: 0;
-}
-/* The title and the card share one background: the skills fill the whole screen. */
-.hs-ready .hs-pin {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  padding-top: 6rem;
-  overflow: hidden;
-  background: var(--color-panel);
-}
-.hs-ready .hs-track {
-  flex: 1;
-  overflow: visible;
-  gap: 0;
-  padding: 0;
-  will-change: transform;
-}
-.hs-ready .hs-card {
-  width: 100vw;
+/* Recommendation letter opened in place (components/LetterReader.tsx): full screen. */
+.letter-dialog {
+  width: 100%;
   height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
   border: 0;
-  align-content: center;
-  padding: 3rem max(1.5rem, calc((100vw - 72rem) / 2 + 1.5rem));
-  column-gap: 5rem;
+  overflow-y: auto;
 }
-.hs-ready .hs-card h3 {
-  font-size: clamp(2.5rem, 4vw, 3.75rem);
-}
-.hs-ready .hs-card .plain-list {
-  font-size: 1.125rem;
+.letter-dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
 }
 
 @media (prefers-reduced-motion: reduce) {
