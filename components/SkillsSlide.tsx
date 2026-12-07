@@ -26,7 +26,11 @@ export default function SkillsSlide() {
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(place); };
     const measure = () => {
       box.style.height = "";
-      distance = Math.max(0, row.scrollWidth - row.clientWidth);
+      row.style.transform = "";
+      // Slide until the last card ends where the first one started (same margin on both sides).
+      const last = row.lastElementChild?.getBoundingClientRect();
+      const margin = parseFloat(getComputedStyle(row).paddingLeft);
+      distance = last ? Math.max(0, last.right - row.getBoundingClientRect().left - (row.clientWidth - margin)) : 0;
       box.style.height = `${window.innerHeight + distance}px`;
       place();
     };
