@@ -75,7 +75,7 @@ function buildCity() {
     const fore = z < -28 && Math.abs(x) < 80;
     if (!n && Math.hypot(x + 6, z + 95) < 30) continue;
     const h = n ? n[1] : fore ? 4 + tall * 9 : (core ? 14 + Math.pow(tall, 1.4) * 120 : 5 + Math.pow(tall, 2.4) * 60) * (0.35 + 0.65 * bank);
-    const w = n ? 7 : 3.5 + r(5) * 4.5, d = n ? 7 : 3.5 + r(6) * 4.5;
+    const w = n ? 9 : 3.5 + r(5) * 4.5, d = n ? 9 : 3.5 + r(6) * 4.5;
     const seed = i * 97 + j;
     const body = BODY[Math.floor(r(14) * BODY.length)];
     const led = h > 25 && r(11) < 0.85 ? LED[Math.floor(r(12) * LED.length)] : [0, 0, 0];
@@ -225,8 +225,8 @@ void main() {
   vec2 w = vWorld.xz;
   float r = sin(w.x * 0.35 + uTime * 1.3) * 0.6 + sin(w.y * 0.9 - uTime * 1.7) * 0.4 + sin((w.x + w.y) * 1.7 + uTime * 2.3) * 0.25;
   vec4 uv = vUv;
-  uv.x += r * 0.012 * uv.w;
-  uv.y += r * 0.03 * uv.w;
+  uv.x += r * 0.004 * uv.w;
+  uv.y += r * 0.012 * uv.w;
   vec3 refl = texture2DProj(tDiffuse, uv).rgb;
   vec3 base = vec3(0.012, 0.014, 0.03);
   vec3 c = base + refl * color;
@@ -408,7 +408,7 @@ export default function CityHero({ label }: { label: string }) {
         const tex = new THREE.CanvasTexture(signTexture(t.n, signIndex++));
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = 4;
-        const hgt = t.n[2] === "tool" ? 3.2 : 4.6;
+        const hgt = t.n[2] === "tool" ? 4.2 : 6.4;
         const sign = new THREE.Mesh(
           new THREE.PlaneGeometry(t.w - 1.2, hgt),
           new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(2.2, 2.2, 2.2), toneMapped: false }),
@@ -433,7 +433,7 @@ export default function CityHero({ label }: { label: string }) {
       screens.forEach((t, i) => {
         const face = Math.floor(hash(t.seed, 8, 8) * 3); // 0 front, 1 left, 2 right
         const span = face === 0 ? t.w : t.d;
-        const bw = span * 0.82, bh = Math.min((t.top - t.yb) * 0.4, bw * (1.2 + hash(t.seed, 9, 9)));
+        const bw = span * 0.9, bh = Math.min((t.top - t.yb) * 0.5, bw * (1.6 + hash(t.seed, 9, 9)));
         const yc = t.yb + (t.top - t.yb) * (0.35 + hash(t.seed, 10, 10) * 0.35);
         if (face === 0) { ps.set(t.x, yc, t.z - t.d / 2 - 0.1); q.setFromAxisAngle(upY, Math.PI); }
         else if (face === 1) { ps.set(t.x - t.w / 2 - 0.1, yc, t.z); q.setFromAxisAngle(upY, -Math.PI / 2); }
