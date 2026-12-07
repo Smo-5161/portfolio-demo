@@ -41,14 +41,18 @@ export default function CvSkills() {
       place();
     };
 
+    const ro = new ResizeObserver(() => measure());
+
     const apply = () => {
       const on = wide.matches;
       root.classList.toggle("hz-ready", on);
       if (on) {
         measure();
+        ro.observe(sheet); // folding sections open or close: the CV changes height
         window.addEventListener("scroll", onScroll, { passive: true });
         window.addEventListener("resize", measure);
       } else {
+        ro.disconnect();
         window.removeEventListener("scroll", onScroll);
         window.removeEventListener("resize", measure);
         root.style.height = "";
@@ -63,6 +67,7 @@ export default function CvSkills() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", measure);
       io.disconnect();
+      ro.disconnect();
       cancelAnimationFrame(raf);
     };
   }, []);
