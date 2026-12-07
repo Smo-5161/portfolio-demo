@@ -15,7 +15,7 @@ This site is a portfolio and a live demonstration of web architecture, SEO, GEO 
 
 ## 3. Content visibility for crawlers and LLMs
 
-- Text may be collapsed for readability (cards, accordions, hover), but must stay in the HTML at all times: never removed, never `display: none`.
+- Text may be collapsed for readability (cards, accordions, hover, a reader that opens on click), but must stay in the HTML at all times and be reachable by visitors in one click or less: never removed, never hidden with no way to reveal it.
 - Never show crawlers text that visitors cannot reach. Hidden text and cloaking are excluded, even for content that is "only for SEO": such content gets its own visible page instead (see `/faq`).
 - Structured data only describes content that is visible on the page.
 

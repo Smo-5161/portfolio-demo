@@ -6,7 +6,11 @@
 // spires and crown rings; facade neon, animated screens, poster screens, vertical blade signs,
 // hologram outlines; a reflecting river, bridges, traffic and bloom.
 // - The hero text is plain HTML on top of the canvas; the canvas is only a picture.
-// - three.js is loaded after hydration in its own chunk, so it does not delay the text.
+// - three.js is loaded in its own chunk, only once the visitor scrolls, moves the pointer,
+//   touches or types, or 3 s after mount: the page loads and settles first, and the text
+//   never waits for the 3D.
+// - No 3D on devices without hardware graphics (failIfMajorPerformanceCaveat): software
+//   WebGL would make the whole page sluggish, so the CSS gradient stays instead.
 // - It only renders while the hero is on screen.
 // - With reduced motion it renders one still view of the whole city.
 // - Without WebGL the CSS gradient behind the canvas stays.
@@ -36,7 +40,23 @@ export default function CityHero({ label }: { label: string }) {
     let stopped = false;
     let cleanup = () => {};
 
-    (async () => {
+    // Scroll progress drives the camera, the text exit (--city-p) and the header, with or
+    // without the 3D scene.
+    const scroll = { target: still ? 1 : 0 };
+    const progress = () => {
+      const r = section.getBoundingClientRect(), run = r.height - window.innerHeight;
+      return run > 0 ? Math.max(0, Math.min(1, -r.top / run)) : 1;
+    };
+    const onScroll = () => {
+      scroll.target = progress();
+      section.style.setProperty("--city-p", scroll.target.toFixed(3));
+      // No header while the city is on screen; it slides in once the hero is passed.
+      document.documentElement.classList.toggle("header-clear", section.getBoundingClientRect().bottom > 64);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    const start = async () => {
       const THREE = await import("three");
       const { Reflector } = await import("three/examples/jsm/objects/Reflector.js");
       const { EffectComposer } = await import("three/examples/jsm/postprocessing/EffectComposer.js");
@@ -47,9 +67,9 @@ export default function CityHero({ label }: { label: string }) {
 
       let renderer: WebGLRenderer;
       try {
-        renderer = new THREE.WebGLRenderer({ canvas, antialias: !small, powerPreference: "high-performance" });
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: !small, powerPreference: "high-performance", failIfMajorPerformanceCaveat: true });
       } catch {
-        return; // no WebGL: the CSS gradient stays
+        return; // no WebGL, or only software WebGL: the CSS gradient stays
       }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.75));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -318,11 +338,7 @@ export default function CityHero({ label }: { label: string }) {
       };
       resize();
 
-      let p = still ? 1 : 0, target = p, mx = 0, my = 0, smx = 0, smy = 0;
-      const progress = () => {
-        const r = section.getBoundingClientRect(), run = r.height - window.innerHeight;
-        return run > 0 ? Math.max(0, Math.min(1, -r.top / run)) : 1;
-      };
+      let p = still ? 1 : scroll.target, mx = 0, my = 0, smx = 0, smy = 0;
       const look = new THREE.Vector3();
       const render = (t: number) => {
         const e = ease(Math.min(1, p / 0.5)); // the flight ends halfway; then the text leaves
@@ -337,6 +353,7 @@ export default function CityHero({ label }: { label: string }) {
         beaconMat.color.setRGB(0.3 + 3.7 * Math.max(0, Math.sin(t * 2.2)), 0.2, 0.15);
         moveTraffic(t);
         composer.render();
+        canvas.classList.add("is-drawn");
       };
 
       let raf = 0, visible = true, last = performance.now(), clock = 0;
@@ -344,18 +361,12 @@ export default function CityHero({ label }: { label: string }) {
         raf = 0;
         if (stopped || !visible) return;
         clock += Math.min(0.05, (now - last) / 1000); last = now;
-        p = lerp(p, target, 0.08); smx = lerp(smx, mx, 0.05); smy = lerp(smy, my, 0.05);
+        p = lerp(p, scroll.target, 0.08); smx = lerp(smx, mx, 0.05); smy = lerp(smy, my, 0.05);
         render(clock);
         raf = requestAnimationFrame(loop);
       };
       const play = () => { if (!raf && !stopped && visible && !still) { last = performance.now(); raf = requestAnimationFrame(loop); } };
 
-      const onScroll = () => {
-        target = progress();
-        section.style.setProperty("--city-p", target.toFixed(3));
-        // No header while the city is on screen; it slides in once the hero is passed.
-        document.documentElement.classList.toggle("header-clear", section.getBoundingClientRect().bottom > 64);
-      };
       const onMove = (e: PointerEvent) => {
         if (e.pointerType !== "mouse") return;
         mx = (e.clientX / window.innerWidth - 0.5) * 2; my = -(e.clientY / window.innerHeight - 0.5) * 2;
@@ -366,26 +377,42 @@ export default function CityHero({ label }: { label: string }) {
       window.addEventListener("resize", onResize);
       if (still) render(0);
       else {
-        onScroll(); p = target;
-        window.addEventListener("scroll", onScroll, { passive: true });
         window.addEventListener("pointermove", onMove, { passive: true });
         io.observe(section);
         play();
       }
 
       cleanup = () => {
-        document.documentElement.classList.remove("header-clear");
         cancelAnimationFrame(raf);
         io.disconnect();
-        window.removeEventListener("scroll", onScroll);
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("resize", onResize);
         composer.dispose();
         renderer.dispose();
       };
-    })();
+    };
 
-    return () => { stopped = true; cleanup(); };
+    // Start the 3D on the first sign of a visitor, or after 3 s.
+    const cues = ["scroll", "wheel", "pointermove", "pointerdown", "touchstart", "keydown"] as const;
+    let begun = false;
+    const begin = () => {
+      if (begun) return;
+      begun = true;
+      cues.forEach((c) => window.removeEventListener(c, begin));
+      window.clearTimeout(timer);
+      start();
+    };
+    cues.forEach((c) => window.addEventListener(c, begin, { passive: true }));
+    const timer = window.setTimeout(begin, 3000);
+
+    return () => {
+      stopped = true;
+      cues.forEach((c) => window.removeEventListener(c, begin));
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+      document.documentElement.classList.remove("header-clear");
+      cleanup();
+    };
   }, []);
 
   return <canvas ref={ref} role="img" aria-label={label} className="city-canvas" />;

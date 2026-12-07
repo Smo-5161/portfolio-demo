@@ -1,5 +1,8 @@
 // Re-mounted on every page change: the new page slides up and fades in (.page-enter in
-// globals.css; nothing moves with reduced motion).
+// globals.css), except on the first load (components/PageEnter.tsx). Nothing moves with
+// reduced motion.
+import PageEnter from "@/components/PageEnter";
+
 export default function Template({ children }: { children: React.ReactNode }) {
-  return <div className="page-enter">{children}</div>;
+  return <PageEnter>{children}</PageEnter>;
 }

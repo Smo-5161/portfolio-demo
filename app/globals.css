@@ -250,6 +250,12 @@
     inset: 0;
     width: 100%;
     height: 100%;
+    opacity: 0;
+    transition: opacity 900ms ease-out;
+  }
+  /* The city fades in over the gradient once its first frame is drawn. */
+  .city-canvas.is-drawn {
+    opacity: 1;
   }
   /* Darker veil behind the text so it stays readable over the lit buildings. */
   .city-pin::after {
