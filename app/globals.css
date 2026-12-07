@@ -556,37 +556,41 @@ html:has(.snap-page) footer {
   transition: opacity 200ms ease, transform 200ms ease;
 }
 @media (min-width: 1024px) {
-  /* On the road, the details open as a panel under the stop, over the rest. */
+  /* On the road, the details unfold from the stop's circle, over it and over the other stops. */
   .road-more {
     position: absolute;
     z-index: 2;
-    top: 100%;
+    top: 0;
     left: 0;
     width: 22rem;
+    margin: 0;
     padding: 1.25rem;
     background: #121e21;
     border: 1px solid var(--color-stroke);
     pointer-events: none;
+    transform: scale(0.15);
+    transform-origin: 2.25rem 2.25rem;
+    transition: opacity 180ms ease, transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .road-step:hover,
+  .road-step:focus-within {
+    z-index: 5;
   }
   .road-step:hover .road-more,
   .road-step:focus-within .road-more {
     pointer-events: auto;
   }
-  /* The two low stops open their panel sideways, centred on their circle, so it stays clear
-     of the header and of the bottom of the screen. */
+  /* The two low stops: the card is centred on the circle, so it stays clear of the header. */
   .road-step:nth-child(1) .road-more,
   .road-step:nth-child(3) .road-more {
-    top: 2.25rem;
-    margin: 0;
-    translate: 0 -50%;
-  }
-  .road-step:nth-child(1) .road-more {
-    left: 12rem;
+    translate: 0 calc(-50% + 2.25rem);
+    transform-origin: 2.25rem 50%;
   }
   .road-step:nth-child(3) .road-more {
     left: auto;
-    right: 9rem;
+    right: 0;
     text-align: left;
+    transform-origin: calc(100% - 2.25rem) 50%;
   }
 }
 .road-step:hover .road-more,
@@ -596,6 +600,19 @@ html:has(.snap-page) footer {
 }
 @media (hover: none) {
   .road-more { opacity: 1; transform: none; }
+}
+/* Large touch screens: no hover, so the cards sit open under their stop instead of piling up. */
+@media (hover: none) and (min-width: 1024px) {
+  .road-more,
+  .road-step:nth-child(n) .road-more {
+    position: static;
+    width: auto;
+    margin-top: 0.75rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    translate: none;
+  }
 }
 
 /* Home portfolio on white. */
