@@ -54,7 +54,7 @@ const land = (x: number, z: number) => {
 
 // Linear-space colours.
 const BODY: number[][] = [[0.03, 0.07, 0.13], [0.025, 0.08, 0.09], [0.045, 0.04, 0.055], [0.035, 0.045, 0.09], [0.07, 0.06, 0.055]];
-const LED: number[][] = [[1, 0.12, 0.5], [0.12, 0.85, 1], [1, 0.6, 0.15], [0.5, 0.35, 1], [0.12, 0.8, 0.7], [1, 0.35, 0.12], [1, 1, 1]];
+const LED: number[][] = [[1, 0.12, 0.5], [0.12, 0.85, 1], [1, 0.6, 0.15], [0.5, 0.35, 1], [0.12, 0.8, 0.7], [1, 0.35, 0.12]];
 // style: 0 none, 1 bands, 2 outline, 3 wash, 4 rock podium
 type Box = { x: number; z: number; y: number; w: number; d: number; h: number; seed: number; body: number[]; led: number[]; style: number };
 type Tower = { x: number; z: number; top: number; w: number; d: number; n?: Sign; ant: boolean };
@@ -154,7 +154,7 @@ void main() {
   } else if (side > 0.5) {
     float u = abs(n.x) > 0.5 ? vLocal.z : vLocal.x;
     float halfW = 0.5 * (abs(n.x) > 0.5 ? vSize.z : vSize.x);
-    vec2 q = vec2((u + halfW) / 1.5, h / 1.7);
+    vec2 q = vec2((u + halfW) / 1.05, h / 1.35);
     vec2 c = floor(q), f = fract(q);
     float faceId = n.x * 3.0 + n.z * 7.0;
     float win = step(0.16, f.x) * step(f.x, 0.74) * step(0.2, f.y) * step(f.y, 0.8);
@@ -175,7 +175,7 @@ void main() {
       float top = step(vSize.y - 0.35, h);
       emis += vLed * max(edge, top) * 3.0;
     } else if (style > 2.5) {
-      emis += vLed * (1.0 - smoothstep(0.0, vSize.y * 0.7, h)) * 0.9;
+      emis += vLed * (1.0 - smoothstep(0.0, vSize.y * 0.6, h)) * 0.45;
     }
   } else {
     col = vBody * 0.6 + sky * 0.1;
@@ -347,7 +347,7 @@ export default function CityHero({ label }: { label: string }) {
         const hgt = t.n[2] === "tool" ? 3.2 : 4.6;
         const sign = new THREE.Mesh(
           new THREE.PlaneGeometry(t.w - 1.2, hgt),
-          new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(1.6, 1.6, 1.6), toneMapped: false }),
+          new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(0.85, 0.85, 0.85), toneMapped: false }),
         );
         sign.position.set(t.x, t.top - hgt / 2 - 1, t.z - t.d / 2 - 0.06);
         sign.rotation.y = Math.PI;
