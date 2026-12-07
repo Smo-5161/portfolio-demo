@@ -193,6 +193,13 @@
   }
   .city-on .city-hero { height: calc(220svh - 4rem); }
   .city-on .city-pin { position: sticky; top: 4rem; }
+  .city-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
   .city-canvas {
     position: absolute;
     inset: 0;

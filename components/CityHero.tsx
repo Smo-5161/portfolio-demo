@@ -7,6 +7,7 @@
 // - It starts once the main thread is idle, so it does not delay the first paint.
 // - It only redraws while something moves (scroll, mouse), and stops when off screen.
 // - With reduced motion it draws one still view of the whole city.
+// - The poster images were rendered from this code in a headless browser: re-render them if the scene changes.
 import { useEffect, useRef } from "react";
 
 type V2 = [number, number];
@@ -60,10 +61,9 @@ const terrain = (x: number, z: number) => {
   return Math.max(0, h) * sm(0, 34, riverDist(x, z));
 };
 
-function buildCity(small: boolean): Building[] {
+function buildCity(): Building[] {
   const C = 10, B: Building[] = [];
-  const iMax = small ? 22 : 34, jMin = small ? -18 : -26, jMax = small ? 26 : 36;
-  for (let i = -iMax; i <= iMax; i++) for (let j = jMin; j <= jMax; j++) {
+  for (let i = -34; i <= 34; i++) for (let j = -26; j <= 36; j++) {
     const n = CITY_SIGNS[`${i},${j}`];
     const r = (k: number) => hash(i, j, k);
     const x = i * C + (n ? 0 : (r(1) - 0.5) * 2.5), z = j * C + 6 + (n ? 0 : (r(2) - 0.5) * 2.5);
@@ -340,7 +340,7 @@ export default function CityHero({ label }: { label: string }) {
 
     const start = () => {
       if (stopped) return;
-      B = buildCity(small);
+      B = buildCity();
       bridges = [
         ...[-170, -85, 140].map((bx): Bridge => ({ x: bx, z: zc(bx), axis: "z", len: 2 * R1 + 14 })),
         { x: xc(60), z: 60, axis: "x", len: 2 * R2 + 14 },
@@ -370,5 +370,16 @@ export default function CityHero({ label }: { label: string }) {
     };
   }, []);
 
-  return <canvas ref={ref} role="img" aria-label={label} className="city-canvas" />;
+  // The poster is the first frame of the same scene, rendered ahead of time (public/home/), so the
+  // hero is complete at first paint; the canvas then draws the identical view on top and animates.
+  return (
+    <>
+      <picture>
+        <source media="(max-width: 767px)" srcSet="/home/city-mobile.webp" width={824} height={1702} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/home/city-desktop.webp" width={1600} height={936} alt="" fetchPriority="high" className="city-poster" />
+      </picture>
+      <canvas ref={ref} role="img" aria-label={label} className="city-canvas" />
+    </>
+  );
 }
