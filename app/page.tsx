@@ -267,18 +267,20 @@ export default function Home() {
                     </ol>
                   </section>
                 ))}
-                <div className="mt-8 grid gap-x-10 gap-y-6 border-t border-stroke pt-6 md:grid-cols-2 xl:grid-cols-4">
-                  <section aria-label="Certifications">
-                    <h3 className="text-lg mb-2">Certifications</h3>
+                {/* Secondary sections fold away (native <details>: keyboard and screen readers work,
+                    the text stays in the HTML). Languages stay open. */}
+                <div className="mt-8 grid gap-x-10 gap-y-2 border-t border-stroke pt-4 md:grid-cols-2">
+                  <details className="cv-fold">
+                    <summary>Certifications</summary>
                     <ul className="plain-list text-sm text-ink-700">
                       {resume.certifications.map((c) => (
                         <li key={c}>{c}</li>
                       ))}
                     </ul>
-                  </section>
+                  </details>
                   {cvPairs.map(([title, items]) => (
-                    <section key={title} aria-label={title}>
-                      <h3 className="text-lg mb-2">{title}</h3>
+                    <details key={title} className="cv-fold" open={title === "Languages"}>
+                      <summary>{title}</summary>
                       <ul className="plain-list text-sm text-ink-700">
                         {items.map(([k, v]) => (
                           <li key={k}>
@@ -286,7 +288,7 @@ export default function Home() {
                           </li>
                         ))}
                       </ul>
-                    </section>
+                    </details>
                   ))}
                 </div>
               </div>
@@ -301,14 +303,17 @@ export default function Home() {
                   </svg>
                   <ol className="road-steps">
                     {road.map((r, i) => (
-                      <li key={r.skill.id} id={r.skill.id} className="road-step" style={{ "--i": i } as CSSProperties}>
+                      <li key={r.skill.id} id={r.skill.id} className="road-step" style={{ "--i": i } as CSSProperties} tabIndex={0}>
                         <span className="road-dot">{r.number}</span>
-                        <p className="text-sm font-bold text-brand-700">{r.skill.label}</p>
-                        <h3 className="mt-1 text-3xl">{r.verb}</h3>
-                        <p className="mt-1 text-sm text-ink-700">{r.caption}</p>
-                        <a href={r.skill.link.href} className="link mt-2 inline-block text-sm font-bold">
-                          {r.skill.link.label}
-                        </a>
+                        <h3 className="text-3xl">{r.verb}</h3>
+                        {/* Details on hover, keyboard focus or tap. */}
+                        <div className="road-more">
+                          <p className="text-sm font-bold text-brand-700">{r.skill.label}</p>
+                          <p className="mt-1 text-sm text-ink-700">{r.caption}</p>
+                          <a href={r.skill.link.href} className="link mt-2 inline-block text-sm font-bold">
+                            {r.skill.link.label}
+                          </a>
+                        </div>
                       </li>
                     ))}
                   </ol>

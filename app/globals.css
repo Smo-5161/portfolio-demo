@@ -473,15 +473,16 @@ html:has(.snap-page) footer {
   .road-step:nth-child(3) .road-dot { margin-left: auto; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* Linear, so each step appears exactly when the line reaches it (start, middle, end). */
   .road-armed .road-line path {
     stroke-dashoffset: 1;
-    transition: stroke-dashoffset 2.2s cubic-bezier(0.45, 0, 0.25, 1);
+    transition: stroke-dashoffset 2.64s linear;
   }
   .road-armed .road-step {
     opacity: 0;
     translate: 0 12px;
-    transition: opacity 0.6s ease, translate 0.6s ease;
-    transition-delay: calc(var(--i) * 0.9s + 0.1s);
+    transition: opacity 0.5s ease, translate 0.5s ease;
+    transition-delay: calc(var(--i) * 1.32s);
   }
   .road-armed.road-on .road-line path {
     stroke-dashoffset: 0;
@@ -490,4 +491,48 @@ html:has(.snap-page) footer {
     opacity: 1;
     translate: 0 0;
   }
+}
+
+/* Skills road: each step shows its square and title; the rest appears on hover or focus. */
+.road-step {
+  outline-offset: 6px;
+  cursor: default;
+}
+.road-more {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+.road-step:hover .road-more,
+.road-step:focus-within .road-more {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: none) {
+  .road-more { opacity: 1; transform: none; }
+}
+
+/* CV: secondary sections that fold. */
+.cv-fold {
+  border-bottom: 1px solid var(--color-stroke);
+}
+.cv-fold summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  padding: 0.75rem 0;
+  font-weight: 700;
+  font-size: 1.0625rem;
+}
+.cv-fold summary::-webkit-details-marker { display: none; }
+.cv-fold summary::after {
+  content: "+";
+  color: var(--color-brand-700);
+}
+.cv-fold[open] summary::after {
+  content: "\2212";
+}
+.cv-fold > ul {
+  padding-bottom: 1rem;
 }
