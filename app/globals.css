@@ -259,6 +259,7 @@
 }
 .hs-ready .hs-track {
   overflow: visible;
+  column-gap: 100vw; /* neighbours stay off screen: one card at a time */
   transition: transform 650ms var(--ease-out-soft);
 }
 .hs-ready .hs-card {
