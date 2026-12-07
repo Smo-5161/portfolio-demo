@@ -4,7 +4,7 @@
 // bridges) drawn on a 2D canvas, no library and no video file. The towers by the river carry
 // skill and tool names; scrolling flies the camera up and back over the city.
 // - The hero text is plain HTML on top of the canvas; the canvas is only a picture.
-// - It starts once the main thread is idle, so it does not delay the first paint.
+// - It starts after hydration, so it does not delay the first paint of the text.
 // - It only redraws while something moves (scroll, mouse), and stops when off screen.
 // - With reduced motion it draws one still view of the whole city.
 import { useEffect, useRef } from "react";
@@ -356,9 +356,8 @@ export default function CityHero({ label }: { label: string }) {
     };
     window.addEventListener("resize", onResize);
 
-    // Start as soon as the main thread is free, after the text has been painted.
-    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(start, { timeout: 600 });
-    else window.setTimeout(start, 100);
+    // Start right after hydration, on the next frame (the text is already painted by then).
+    raf = requestAnimationFrame(() => { raf = 0; start(); });
 
     return () => {
       stopped = true;
