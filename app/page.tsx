@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CV_PDF, resume } from "@/lib/documents";
 import type { CSSProperties } from "react";
 import Image, { type StaticImageData } from "next/image";
-import { isEmptySection } from "@/lib/portfolio-data";
+import { SECTION_LINES, isEmptySection } from "@/lib/portfolio-data";
 import thumbWebsites from "@/public/projects/helmo-renovation/home.webp";
 import thumbSaas from "@/public/projects/fobbs/home.webp";
 import thumbInternal from "@/public/projects/dabi/overview.webp";
@@ -130,48 +130,48 @@ const projects: { href: string; label: string; text: string; thumb?: Thumb }[] =
   {
     href: "/websites",
     label: "Websites",
-    text: "64-page website redesign, built for search and conversion.",
+    text: SECTION_LINES["/websites"],
     thumb: { image: thumbWebsites, alt: "Home page of the HELMO Rénovation website" },
   },
   {
     href: "/saas",
     label: "SaaS",
-    text: "Software products, from idea to MVP.",
+    text: SECTION_LINES["/saas"],
     thumb: { image: thumbSaas, alt: "Landing page of the FOBBS MVP" },
   },
   {
     href: "/internal-tools",
     label: "Internal Tools & Digital Transformation",
-    text: "HR software rollout, CRM/ERP prototype, exam-prep course with AI grading.",
+    text: SECTION_LINES["/internal-tools"],
     thumb: { image: thumbInternal, alt: "Module overview of the DABI exam-prep course" },
   },
   {
     href: "/workshops",
     label: "Workshops & Talks",
-    text: "Workshops and talks I led on AI, vibe coding and growth.",
+    text: SECTION_LINES["/workshops"],
     thumb: { image: thumbWorkshops, alt: "Lovable workshop at NEOMA" },
   },
   {
     href: "/research",
     label: "Research & School Projects",
-    text: "The question, the method, the deliverable.",
+    text: SECTION_LINES["/research"],
     thumb: { image: thumbResearch, alt: "Title slide of the Airbus Botswana presentation" },
   },
   {
     href: "/hackathons",
     label: "Hackathons",
-    text: "Timed challenges: the team, the prototype, the outcome.",
+    text: SECTION_LINES["/hackathons"],
   },
   {
     href: "/traditional-marketing",
     label: "Traditional Marketing",
-    text: "Brand, events, partnerships and field campaigns.",
+    text: SECTION_LINES["/traditional-marketing"],
     thumb: { image: thumbMarketing, alt: "Title slide of the REHAU Recycle for Good presentation" },
   },
   {
     href: "/architecture-lab",
     label: "Architecture & SEO/GEO/CRO Lab",
-    text: "How this site is built: tracking, structured data, metrics.",
+    text: SECTION_LINES["/architecture-lab"],
     thumb: { image: thumbLab, alt: "Clarity click heatmap of this site" },
   },
 ];

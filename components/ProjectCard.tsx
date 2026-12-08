@@ -2,20 +2,12 @@
 // is folded in a native <details>, so the text stays in the server HTML for Google and LLMs.
 import Image from "next/image";
 import { formatPeriod } from "@/lib/site";
+import { projectCover } from "@/lib/portfolio-data";
 import type { Project } from "@/lib/types";
 import SlideTranscript from "./SlideTranscript";
 import SlideViewer from "./SlideViewer";
 
 const panels = ["bg-brand-50", "bg-accent-50"];
-
-/** The image beside the summary: the cover, else the first gallery image, else the first slide. */
-function coverOf(p: Project) {
-  if (p.cover) return p.cover;
-  const g = p.gallery?.items.find((i) => i.src);
-  if (g?.src) return { src: g.src, alt: g.alt };
-  if (p.slides?.images[0]) return { src: p.slides.images[0], alt: `First slide: ${p.slides.title}` };
-  return null;
-}
 
 export default function ProjectCard({
   project: p,
@@ -28,7 +20,7 @@ export default function ProjectCard({
   first?: boolean;
 }) {
   const host = p.url ? new URL(p.url).host.replace(/^www\./, "") : null;
-  const cover = coverOf(p);
+  const cover = projectCover(p);
   const [type, ...topics] = p.scope ?? [];
 
   return (

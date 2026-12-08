@@ -58,14 +58,21 @@ export type Tower = {
   crown: "none" | "spire" | "rings" | "roofbox"; brace: boolean;
 };
 
-export function buildCity() {
+/** Options for a variant of the city: no skill signs, or empty plots for other buildings. */
+export type CityOptions = {
+  signs?: boolean; // the named waterfront towers (default true)
+  clear?: (x: number, z: number) => boolean; // true where no tower may stand
+};
+
+export function buildCity({ signs = true, clear }: CityOptions = {}) {
   const C = 10, parts: Part[] = [], towers: Tower[] = [];
   const grid = new Map<string, Tower>();
   for (let i = -34; i <= 34; i++) for (let j = -26; j <= 36; j++) {
-    const n = CITY_SIGNS[`${i},${j}`];
+    const n = signs ? CITY_SIGNS[`${i},${j}`] : undefined;
     const r = (k: number) => hash(i, j, k);
     const x = i * C + (n ? 0 : (r(1) - 0.5) * 2.5), z = j * C + 6 + (n ? 0 : (r(2) - 0.5) * 2.5);
     if (!n && (riverDist(x, z) < 3 || r(3) < 0.1)) continue;
+    if (!n && clear?.(x, z)) continue;
     if (!n && Math.abs(x) < 46 && z > 8 && z < 34) continue; // waterfront: the signed towers stand in front
     if (!n && Math.hypot(x + 6, z + 62) < 22) continue; // room around the camera's starting point
     const base = n ? Math.max(4, land(x, z)) : land(x, z);
