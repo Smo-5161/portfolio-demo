@@ -854,12 +854,12 @@ html:has(.exp-page) footer.theme-light {
   color: #5fb8b0;
 }
 .exp-end-foot {
-  margin-top: 3rem;
+  margin-top: 2.5rem;
   display: flex;
   flex-wrap: wrap;
   gap: 1.25rem;
-  font-size: 0.75rem;
-  color: #9aa7a5;
+  font-size: 0.8125rem;
+  color: #f1f3f2;
 }
 .exp-end-foot a,
 .exp-end-foot button {

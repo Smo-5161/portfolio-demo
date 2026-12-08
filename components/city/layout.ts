@@ -39,6 +39,11 @@ export const land = (x: number, z: number) => {
   const rd = riverDist(x, z);
   return rd < 0 ? -2 : 1.2 * sm(0, 4, rd) + hills(x, z);
 };
+// The same without the hills: a flat city on the river banks (the city walk's streets).
+export const flatLand = (x: number, z: number) => {
+  const rd = riverDist(x, z);
+  return rd < 0 ? -2 : 1.2 * sm(0, 4, rd);
+};
 
 // Linear-space colours.
 const BODY = [[0.02, 0.05, 0.1], [0.018, 0.06, 0.07], [0.03, 0.026, 0.04], [0.025, 0.03, 0.07], [0.05, 0.04, 0.04]];
@@ -58,29 +63,40 @@ export type Tower = {
   crown: "none" | "spire" | "rings" | "roofbox"; brace: boolean;
 };
 
-/** Options for a variant of the city: no skill signs, or empty plots for other buildings. */
+/** Options for a variant of the city (the city walk): no skill signs, flat ground, a larger
+ *  extent, and plots that must stay empty or only take a low building. */
 export type CityOptions = {
   signs?: boolean; // the named waterfront towers (default true)
-  clear?: (x: number, z: number) => boolean; // true where no tower may stand
+  flat?: boolean; // no hills: every building stands on the same flat ground
+  extent?: { i: [number, number]; j: [number, number] }; // grid cells, 10 m each
+  /** "empty": nothing may stand there; "low": only a low building (below the camera). */
+  clear?: (x: number, z: number) => "empty" | "low" | false;
+  infill?: boolean; // gaps in the grid take low buildings instead of staying empty
 };
 
-export function buildCity({ signs = true, clear }: CityOptions = {}) {
+export function buildCity({ signs = true, flat = false, extent, clear, infill = false }: CityOptions = {}) {
   const C = 10, parts: Part[] = [], towers: Tower[] = [];
   const grid = new Map<string, Tower>();
-  for (let i = -34; i <= 34; i++) for (let j = -26; j <= 36; j++) {
+  const ground = flat ? flatLand : land;
+  const [i0, i1] = extent?.i ?? [-34, 34], [j0, j1] = extent?.j ?? [-26, 36];
+  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
     const n = signs ? CITY_SIGNS[`${i},${j}`] : undefined;
     const r = (k: number) => hash(i, j, k);
     const x = i * C + (n ? 0 : (r(1) - 0.5) * 2.5), z = j * C + 6 + (n ? 0 : (r(2) - 0.5) * 2.5);
-    if (!n && (riverDist(x, z) < 3 || r(3) < 0.1)) continue;
-    if (!n && clear?.(x, z)) continue;
-    if (!n && Math.abs(x) < 46 && z > 8 && z < 34) continue; // waterfront: the signed towers stand in front
-    if (!n && Math.hypot(x + 6, z + 62) < 22) continue; // room around the camera's starting point
-    const base = n ? Math.max(4, land(x, z)) : land(x, z);
+    if (!n && riverDist(x, z) < 3) continue;
+    const plot = n ? false : clear?.(x, z) ?? false;
+    if (plot === "empty") continue;
+    const gap = !n && r(3) < 0.1;
+    if (gap && !infill) continue;
+    if (signs && !n && Math.abs(x) < 46 && z > 8 && z < 34) continue; // waterfront: the signed towers stand in front
+    if (signs && !n && Math.hypot(x + 6, z + 62) < 22) continue; // room around the camera's starting point
+    const low = plot === "low" || gap; // a small building, under the camera's path
+    const base = n ? Math.max(4, ground(x, z)) : ground(x, z);
     const core = Math.abs(i) < 9 && j > -2 && j < 14;
     const bank = sm(0, 40, riverDist(x, z));
     const fore = z < -28 && Math.abs(x) < 80; // low houses on the near bank
     const tl = r(4);
-    const h = n ? n[1] : fore ? 4 + tl * 9 : (core ? 14 + Math.pow(tl, 1.4) * 120 : 5 + Math.pow(tl, 2.4) * 60) * (0.35 + 0.65 * bank);
+    const h = n ? n[1] : low ? 4 + tl * 8 : fore ? 4 + tl * 9 : (core ? 14 + Math.pow(tl, 1.4) * 120 : 5 + Math.pow(tl, 2.4) * 60) * (0.35 + 0.65 * bank);
     const w = n ? 9 : 3.5 + r(5) * 4.5;
     const seed = i * 97 + j;
     const body = BODY[Math.floor(r(14) * BODY.length)];
@@ -102,7 +118,7 @@ export function buildCity({ signs = true, clear }: CityOptions = {}) {
     }
     const tall = h > 55;
     const cr = r(17);
-    const crown = n ? "none" : tall && cr < 0.3 ? "spire" : sides !== 4 && cr < 0.8 ? "rings" : h < 30 && cr < 0.6 ? "roofbox" : "none";
+    const crown = n ? "none" : low ? "roofbox" : tall && cr < 0.3 ? "spire" : sides !== 4 && cr < 0.8 ? "rings" : h < 30 && cr < 0.6 ? "roofbox" : "none";
     const tower: Tower = { x, z, yb, top: y, w: ww, d: dd, sides, n, seed, led, tall, crown, brace: sides === 4 && !n && h > 45 && r(18) < 0.18 };
     towers.push(tower);
     grid.set(`${i},${j}`, tower);

@@ -15,7 +15,7 @@ import { buildLandmark, TOWER_W, type Landmark } from "./city/landmark";
 import { buildSetPieces, occupies, type SetPiece, type Spot } from "./city/setpieces";
 import { buildSpace } from "./city/space";
 import ExperienceEnd from "./ExperienceEnd";
-import { land } from "./city/layout";
+import { flatLand } from "./city/layout";
 
 export type WalkProject = {
   id: string;
@@ -54,6 +54,29 @@ const DIVE: [number, number] = [0.075, 0.13];
 const ROUTE_END = 0.9;
 const SPACE_OUT = 0.92;
 const CUT = 0.012; // half-width of each cut through black
+// Pieces that need their ground empty; the others leave room for low buildings beneath them.
+const SOLID: SetPiece[] = ["office", "footbridge", "crane"];
+
+// The Earth shots bend a little under the pointer: a soft lens with a ripple and a hint of
+// colour fringing, strongest while the pointer moves.
+const BEND = {
+  uniforms: { tDiffuse: { value: null }, uMouse: { value: [0.5, 0.5] }, uAmt: { value: 0 }, uAspect: { value: 1 }, uTime: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform vec2 uMouse; uniform float uAmt, uAspect, uTime;
+    varying vec2 vUv;
+    void main() {
+      vec2 d = vUv - uMouse; d.x *= uAspect;
+      float r = length(d), k = uAmt * exp(-r * r * 12.0);
+      vec2 off = -d * k * 0.22 + normalize(d + 1e-5) * k * 0.012 * sin(r * 45.0 - uTime * 5.0);
+      off.x /= uAspect;
+      float ca = k * 0.006;
+      vec4 c = texture2D(tDiffuse, vUv + off);
+      c.r = texture2D(tDiffuse, vUv + off + vec2(ca, 0.0)).r;
+      c.b = texture2D(tDiffuse, vUv + off - vec2(ca, 0.0)).b;
+      gl_FragColor = c;
+    }`,
+};
 /** Opacity of the black cut at scroll u. */
 const cutAt = (u: number) => Math.max(0, 1 - Math.abs(u - SPACE_IN) / CUT, 1 - Math.abs(u - SPACE_OUT) / CUT);
 const OPEN_DELAY = 280; // ms the pointer rests on a floor before it opens
@@ -151,6 +174,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       const { RenderPass } = await import("three/examples/jsm/postprocessing/RenderPass.js");
       const { UnrealBloomPass } = await import("three/examples/jsm/postprocessing/UnrealBloomPass.js");
       const { OutputPass } = await import("three/examples/jsm/postprocessing/OutputPass.js");
+      const { ShaderPass } = await import("three/examples/jsm/postprocessing/ShaderPass.js");
       if (stopped) return;
 
       let renderer: WebGLRenderer;
@@ -163,7 +187,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(small ? 68 : 56, 1, 0.5, 1400);
+      const camera = new THREE.PerspectiveCamera(small ? 68 : 56, 1, 0.5, 2200);
       const v3 = (p: V3) => new THREE.Vector3(p[0], p[1], p[2]);
       const route = new THREE.CatmullRomCurve3(ROUTE.map(v3), false, "centripetal");
       const up = new THREE.Vector3(0, 1, 0);
@@ -189,7 +213,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       // Set pieces along the route, each in the frame of the route at that point.
       const spotAt = (t: number): Spot => {
         const p = route.getPointAt(t), d = route.getTangentAt(t);
-        return { x: p.x, y: p.y, z: p.z, angle: Math.atan2(d.x, d.z), ground: Math.max(0, land(p.x, p.z)) };
+        return { x: p.x, y: p.y, z: p.z, angle: Math.atan2(d.x, d.z), ground: Math.max(0, flatLand(p.x, p.z)) };
       };
       const pieces = PIECES.map(([kind, t]) => ({ kind, spot: spotAt(t) }));
 
@@ -200,20 +224,25 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         const abx = b.x - a.x, abz = b.z - a.z, k = clamp01(((x - a.x) * abx + (z - a.z) * abz) / (abx * abx + abz * abz));
         return Math.hypot(x - (a.x + abx * k), z - (a.z + abz * k)) < r;
       };
-      const clear = (x: number, z: number) =>
-        lane.some((q) => Math.abs(q.x - x) < LANE && Math.abs(q.z - z) < LANE && Math.hypot(q.x - x, q.z - z) < LANE) ||
-        placed.some((pl) =>
-          Math.hypot(x - pl.at.x, z - pl.at.z) < TOWER_W / 2 + 5 ||
-          Math.hypot(x - pl.hold.x, z - pl.hold.z) < 24 || // room around the camera while it holds
-          nearSegment(x, z, pl.hold, pl.at, 10)) ||
-        pieces.some((pc) => occupies(pc.kind, pc.spot, x, z));
-      const city = buildCityScene(THREE, Reflector, scene, { small, signs: false, clear, neon: 0.45, lift: true, streets: true });
+      // Under the camera's path only low buildings, so the streets stay full but never block it.
+      const clear = (x: number, z: number): "empty" | "low" | false => {
+        if (placed.some((pl) => Math.hypot(x - pl.at.x, z - pl.at.z) < TOWER_W / 2 + 5)) return "empty";
+        if (pieces.some((pc) => SOLID.includes(pc.kind) && occupies(pc.kind, pc.spot, x, z))) return "empty";
+        if (lane.some((q) => Math.abs(q.x - x) < LANE && Math.abs(q.z - z) < LANE && Math.hypot(q.x - x, q.z - z) < LANE)) return "low";
+        if (placed.some((pl) => Math.hypot(x - pl.hold.x, z - pl.hold.z) < 24 || nearSegment(x, z, pl.hold, pl.at, 10))) return "low";
+        if (pieces.some((pc) => occupies(pc.kind, pc.spot, x, z))) return "low";
+        return false;
+      };
+      const city = buildCityScene(THREE, Reflector, scene, {
+        small, signs: false, clear, neon: 0.45, lift: true, streets: true,
+        flat: true, infill: true, extent: { i: [-50, 50], j: [-30, 72] }, // out to the horizon
+      });
       const space = buildSpace(THREE);
       const towers: Landmark[] = stations.map((s, i) =>
         buildLandmark(
           THREE, scene,
           { x: placed[i].at.x, z: placed[i].at.z, face: placed[i].face, label: s.label, color: s.color, floors: s.projects.map((p) => p.short) },
-          Math.max(1, land(placed[i].at.x, placed[i].at.z)),
+          Math.max(1, flatLand(placed[i].at.x, placed[i].at.z)),
         ),
       );
 
@@ -260,11 +289,19 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       composer.addPass(new RenderPass(scene, camera));
       composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), small ? 0.45 : 0.5, 0.4, 0.9));
       composer.addPass(new OutputPass());
+      const spaceComposer = new EffectComposer(renderer);
+      spaceComposer.addPass(new RenderPass(space.scene, space.camera));
+      const bend = new ShaderPass(BEND);
+      spaceComposer.addPass(bend);
+      spaceComposer.addPass(new OutputPass());
+      const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, amt: 0, moved: 0 };
 
       const resize = () => {
         const W = window.innerWidth, H = window.innerHeight;
         renderer.setSize(W, H, false);
         composer.setSize(W, H);
+        spaceComposer.setSize(W, H);
+        bend.uniforms.uAspect.value = W / H;
         const k = renderer.getPixelRatio() * (small ? 0.35 : 0.5);
         city.water.getRenderTarget().setSize(Math.round(W * k), Math.round(H * k));
         camera.aspect = W / H;
@@ -285,6 +322,9 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       };
       const overUi = (e: Event) => (e.target as Element | null)?.closest?.("[data-ui]");
       const onMove = (e: PointerEvent) => {
+        mouse.tx = e.clientX / window.innerWidth;
+        mouse.ty = 1 - e.clientY / window.innerHeight;
+        mouse.moved = 1;
         if (e.pointerType !== "mouse" || overUi(e)) return;
         const f = pick(e.clientX, e.clientY);
         setHover(f && !same(f, ui.current.open) ? { ...f, x: e.clientX, y: e.clientY } : null);
@@ -351,7 +391,15 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
           const zoomIn = Math.pow(clamp01(u / SPACE_IN), 1.6);
           const zoomOut = 1 - smooth(clamp01((u - SPACE_OUT) / (1 - SPACE_OUT)));
           space.update(clock, u < SPACE_IN ? zoomIn : zoomOut, u < SPACE_IN ? 0 : 1);
-          renderer.render(space.scene, space.camera);
+          const km = 1 - Math.exp(-dt * 6);
+          mouse.x += (mouse.tx - mouse.x) * km;
+          mouse.y += (mouse.ty - mouse.y) * km;
+          mouse.amt += ((mouse.moved ? 1 : 0.25) - mouse.amt) * (1 - Math.exp(-dt * 2.5));
+          mouse.moved = Math.max(0, mouse.moved - dt * 1.5);
+          bend.uniforms.uMouse.value = [mouse.x, mouse.y];
+          bend.uniforms.uAmt.value = mouse.amt;
+          bend.uniforms.uTime.value = clock;
+          spaceComposer.render();
         } else {
           composer.render();
         }
@@ -367,6 +415,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         window.removeEventListener("pointerup", onUp);
         window.removeEventListener("resize", resize);
         composer.dispose();
+        spaceComposer.dispose();
         renderer.dispose();
       };
     })();
@@ -396,10 +445,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
           </a>
 
           <div className={`exp-intro ${progress < 0.02 ? "is-on" : ""}`}>
-            <p className="exp-eyebrow">Portfolio</p>
             <h1 className="exp-title">Antoine Smolar</h1>
-            <p className="exp-lede">Each tower is a part of my work, each lit floor a project. Scroll down to the city.</p>
-            <p className="exp-hint">Scroll</p>
           </div>
 
           {stations.map((s, i) => (

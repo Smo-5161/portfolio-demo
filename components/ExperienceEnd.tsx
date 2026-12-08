@@ -13,28 +13,21 @@ export default function ExperienceEnd({ on }: { on: boolean }) {
   return (
     <section className={`exp-end ${on ? "is-on" : ""}`} aria-labelledby="end-title" data-ui={on ? "" : undefined}>
       <div className="exp-end-body">
-        <p className="exp-eyebrow">End of the walk</p>
         <h2 id="end-title" className="exp-h2 max-w-[18ch]">Let&apos;s talk about a Digital Project Manager role.</h2>
         <address className="not-italic mt-10">
           <ul className="exp-end-links">
             {links.map((l) => (
               <li key={l.label}>
                 <a href={l.href} {...(l.external && { target: "_blank", rel: "noopener me" })}>
-                  <span className="exp-eyebrow">{l.label}</span>
                   <span className="block text-lg font-bold break-all">{l.value}</span>
                 </a>
               </li>
             ))}
           </ul>
         </address>
+        {/* Kept: reopening the cookie choice must stay as easy as making it. */}
         <p className="exp-end-foot">
-          <a href="/">Classic portfolio</a>
-          <a href="/architecture-lab">How it&apos;s built</a>
-          <a href="/faq">FAQ</a>
           <CookieSettingsButton />
-          <span>
-            © {new Date().getFullYear()} {contact.name}
-          </span>
         </p>
       </div>
     </section>

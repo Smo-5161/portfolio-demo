@@ -1,5 +1,5 @@
 // The Earth seen from space, for the city walk's opening and closing shots: a procedural globe
-// (oceans, continents, ice caps, clouds, city lights on the night side), a thin atmosphere and
+// (oceans, continents, ice caps, clouds, city lights on the night side), no halo around it, and
 // a field of small stars. `update` zooms from the whole planet (0) down to its surface (1),
 // and turns it from day (0) to night (1).
 import type { Vector3 } from "three";
@@ -60,22 +60,7 @@ void main() {
   float towns = smoothstep(0.66, 0.8, fbm(p * 70.0)) * smoothstep(0.45, 0.7, fbm(p * 5.0 + 7.0)) * land * (1.0 - ice) * 1.6;
   float night = 1.0 - smoothstep(0.0, 0.25, dot(n, L));
   vec3 lights = vec3(1.0, 0.62, 0.28) * towns * night * (1.0 - clouds * 0.7);
-  // Thin blue atmosphere at the rim, brighter on the lit side.
-  float rim = pow(1.0 - max(dot(n, normalize(vView)), 0.0), 3.0);
-  vec3 air = vec3(0.25, 0.5, 1.0) * rim * (0.15 + 0.85 * smoothstep(-0.2, 0.6, dot(n, L)));
-  gl_FragColor = vec4(day + lights + air, 1.0);
-}`;
-
-const AIR_FS = /* glsl */ `
-uniform vec3 uSun;
-varying vec3 vObj;
-varying vec3 vN;
-varying vec3 vView;
-void main() {
-  vec3 n = normalize(vN);
-  float k = pow(max(0.0, 0.62 - dot(n, normalize(vView))), 5.0) * 3.0;
-  float lit = 0.12 + 0.88 * smoothstep(-0.3, 0.5, dot(n, normalize(uSun)));
-  gl_FragColor = vec4(vec3(0.3, 0.55, 1.0) * k * lit * 2.0, 1.0);
+  gl_FragColor = vec4(day + lights, 1.0);
 }`;
 
 /** Where the camera ends up on the globe: the city is down there. */
@@ -105,10 +90,6 @@ export function buildSpace(THREE: Three) {
     new THREE.ShaderMaterial({ vertexShader: EARTH_VS, fragmentShader: EARTH_FS, uniforms: { uSun: sun, uTime: time } }),
   );
   scene.add(earth);
-  scene.add(new THREE.Mesh(
-    new THREE.SphereGeometry(1.035, 64, 48),
-    new THREE.ShaderMaterial({ vertexShader: EARTH_VS, fragmentShader: AIR_FS, uniforms: { uSun: sun }, side: THREE.BackSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
-  ));
 
   const target = new THREE.Vector3(...TARGET).normalize();
   const day = new THREE.Vector3(0.7, 0.45, 1).normalize(), night = new THREE.Vector3(-0.8, 0.15, -0.6).normalize();

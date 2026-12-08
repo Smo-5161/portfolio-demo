@@ -4,7 +4,7 @@
 // walk (CityExperience). Layout in layout.ts, GLSL in shaders.ts, lettering in textures.ts.
 import type { BufferGeometry, Material, Matrix4, Scene, ShaderMaterial } from "three";
 import type { Reflector as ReflectorType } from "three/examples/jsm/objects/Reflector.js";
-import { buildCity, hash, land, riverDist, zc, xc, R1, R2, LED, type Part, type CityOptions } from "./layout";
+import { buildCity, hash, land, flatLand, riverDist, zc, xc, R1, R2, LED, type Part, type CityOptions } from "./layout";
 import { BUILDING_VS, BUILDING_FS, PANEL_VS, PANEL_FS, LINE_VS, LINE_FS, WATER_VS, WATER_FS, SKY_VS, SKY_FS } from "./shaders";
 import { signTexture, bladeAtlas, posterAtlas, BLADE_CELLS, POSTER_CELLS } from "./textures";
 
@@ -13,23 +13,48 @@ export const FOG_DENSITY = 0.0032;
 
 type Three = typeof import("three");
 
-/** One 10 m city block as a ground tile: a sidewalk square, asphalt around it, a dashed centre
- *  line and a crossing; repeated over the ground so the streets run between the towers. */
-function streetTexture(THREE: Three) {
+/** Streets for 200 x 200 m of ground, repeated: 10 m blocks with sidewalks, but irregular:
+ *  some blocks merge into bigger ones (the street between them gone), some are small parks,
+ *  paved squares or car parks; centre lines and zebra crossings only here and there. */
+function streetTexture(THREE: Three, size: number) {
+  const N = 20, P = 1024, cell = P / N; // 20 blocks of 10 m, 51.2 px each
   const c = document.createElement("canvas");
-  c.width = c.height = 128;
+  c.width = c.height = P;
   const g = c.getContext("2d")!;
-  g.fillStyle = "#2a2a31"; g.fillRect(0, 0, 128, 128); // asphalt
-  g.fillStyle = "#4a4850"; g.fillRect(22, 22, 84, 84); // sidewalk
-  g.fillStyle = "#3a3940"; g.fillRect(26, 26, 76, 76); // the block itself
-  g.fillStyle = "#9a9486";
-  for (let k = 0; k < 128; k += 16) { g.fillRect(k + 4, 0, 7, 2); g.fillRect(0, k + 4, 2, 7); } // centre lines
-  for (let k = 0; k < 6; k++) g.fillRect(4 + k * 3, 30, 2, 12); // a zebra crossing
+  const rnd = (a: number, b: number, k: number) => hash(a, b, k + 50);
+  g.fillStyle = "#29292f"; g.fillRect(0, 0, P, P); // asphalt
+  for (let k = 0; k < 900; k++) { // wear and patches
+    g.fillStyle = rnd(k, 1, 1) < 0.5 ? "rgba(255,255,255,0.025)" : "rgba(0,0,0,0.08)";
+    g.fillRect(rnd(k, 2, 2) * P, rnd(k, 3, 3) * P, 4 + rnd(k, 4, 4) * 30, 3 + rnd(k, 5, 5) * 18);
+  }
+  const m = cell * 0.17; // street half-width in px
+  for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) {
+    const x0 = a * cell + m, y0 = b * cell + m, w = cell - 2 * m;
+    const east = rnd(a, b, 6) < 0.22, south = rnd(a, b, 7) < 0.22; // merged with the next block
+    const k = rnd(a, b, 8);
+    const fill = k < 0.07 ? "#1f2a1f" : k < 0.12 ? "#4b4952" : "#3a3940";
+    g.fillStyle = "#4a4850"; // sidewalk
+    g.fillRect(x0 - 3, y0 - 3, w + 6 + (east ? 2 * m : 0), w + 6 + (south ? 2 * m : 0));
+    g.fillStyle = fill;
+    g.fillRect(x0, y0, w + (east ? 2 * m : 0), w + (south ? 2 * m : 0));
+    if (k < 0.07) { // a small park: tree crowns
+      g.fillStyle = "#16301c";
+      for (let t = 0; t < 7; t++) { g.beginPath(); g.arc(x0 + rnd(a, b, 10 + t) * w, y0 + rnd(b, a, 10 + t) * w, 3 + rnd(a, t, 9) * 3, 0, 7); g.fill(); }
+    } else if (k > 0.94) { // a car park
+      g.fillStyle = "#77746c";
+      for (let q = 0; q < 6; q++) g.fillRect(x0 + 3 + q * (w / 6), y0 + 4, 1.5, w * 0.35);
+    }
+    // markings on some streets only
+    g.fillStyle = "#8f897b";
+    if (rnd(a, b, 20) < 0.55 && !east) for (let q = 0; q < cell; q += 12) g.fillRect(a * cell + cell - 1, b * cell + q, 2, 6);
+    if (rnd(a, b, 21) < 0.55 && !south) for (let q = 0; q < cell; q += 12) g.fillRect(a * cell + q, b * cell + cell - 1, 6, 2);
+    if (rnd(a, b, 22) < 0.3) for (let q = 0; q < 5; q++) g.fillRect(a * cell + 1 + q * 2.6, b * cell + m + 4, 1.4, cell * 0.25);
+  }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(90, 90);
-  t.offset.set(0.5, 0.1); // streets between the towers, which stand on the 10 m grid
+  t.repeat.set(size / 200, size / 200);
+  t.offset.set(0.5 / N, 0.1 / N); // streets between the towers, which stand on the 10 m grid
   t.anisotropy = 8;
   return t;
 }
@@ -46,6 +71,8 @@ export function buildCityScene(
   },
 ) {
   const { small } = opts;
+  const ground = opts.flat ? flatLand : land;
+  const SIZE = opts.extent ? 1400 : 900; // ground, water and sky
   const neonK = opts.neon ?? 1;
   const look = { uNeon: { value: neonK }, uLift: { value: opts.lift ? 1 : 0 } };
   // Without the signs, no lettering anywhere: no blade signs, posters without words.
@@ -60,15 +87,15 @@ export function buildCityScene(
 
   // Sky dome and ground
   scene.add(new THREE.Mesh(
-    new THREE.SphereGeometry(900, 32, 16),
+    new THREE.SphereGeometry(SIZE, 32, 16),
     new THREE.ShaderMaterial({ vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthWrite: false, uniforms: { uFogColor: fog.uFogColor } }),
   ));
-  const ground = new THREE.PlaneGeometry(900, 900, 180, 180);
-  ground.rotateX(-Math.PI / 2);
-  const gp = ground.attributes.position;
-  for (let k = 0; k < gp.count; k++) gp.setY(k, land(gp.getX(k), gp.getZ(k)));
-  ground.computeVertexNormals();
-  scene.add(new THREE.Mesh(ground, opts.streets ? new THREE.MeshBasicMaterial({ map: streetTexture(THREE) }) : new THREE.MeshStandardMaterial({ color: 0x141119, roughness: 0.95 })));
+  const groundGeo = new THREE.PlaneGeometry(SIZE, SIZE, 180, 180);
+  groundGeo.rotateX(-Math.PI / 2);
+  const gp = groundGeo.attributes.position;
+  for (let k = 0; k < gp.count; k++) gp.setY(k, ground(gp.getX(k), gp.getZ(k)));
+  groundGeo.computeVertexNormals();
+  scene.add(new THREE.Mesh(groundGeo, opts.streets ? new THREE.MeshBasicMaterial({ map: streetTexture(THREE, SIZE) }) : new THREE.MeshStandardMaterial({ color: 0x141119, roughness: 0.95 })));
   scene.add(new THREE.HemisphereLight(0x6d5aa0, 0x120c16, 0.9));
 
   // Buildings: one instanced mesh per shape, all with the same shader
@@ -252,8 +279,9 @@ export function buildCityScene(
 
   // Traffic: headlights one way, rear lights the other
   const streets: number[] = [];
-  for (let i = -12; i <= 12; i++) streets.push((i + 0.5) * 10);
-  const CARS = 40, Z0 = -60, Z1 = 200;
+  const reach = opts.extent ? 24 : 12;
+  for (let i = -reach; i <= reach; i++) streets.push((i + 0.5) * 10);
+  const CARS = opts.extent ? 60 : 40, Z0 = -60, Z1 = opts.extent ? 520 : 200;
   const lanes = [{ off: -0.7, col: new THREE.Color(2.2, 2, 1.6), dir: 1 }, { off: 0.7, col: new THREE.Color(2.5, 0.25, 0.15), dir: -1 }];
   const traffic = lanes.map((ln) => {
     const pos = new Float32Array(streets.length * CARS * 3);
@@ -271,14 +299,14 @@ export function buildCityScene(
         const s = (hash(sx, c, ln.dir) + t * (0.006 + hash(c, sx, 2) * 0.006) * ln.dir + 10) % 1;
         const x = sx + ln.off, z = Z0 + s * (Z1 - Z0);
         const ok = riverDist(x, z) > 2;
-        pos[k++] = x; pos[k++] = ok ? land(x, z) + 0.5 : -50; pos[k++] = z;
+        pos[k++] = x; pos[k++] = ok ? ground(x, z) + 0.5 : -50; pos[k++] = z;
       }
       g.attributes.position.needsUpdate = true;
     }
   };
 
   // River: planar reflection with ripples
-  const water = new Reflector(new THREE.PlaneGeometry(900, 900), {
+  const water = new Reflector(new THREE.PlaneGeometry(SIZE, SIZE), {
     clipBias: 0.003,
     textureWidth: 512, textureHeight: 512,
     color: 0xa8a8c8,
