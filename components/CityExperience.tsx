@@ -193,7 +193,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         lane.some((q) => Math.abs(q.x - x) < LANE && Math.abs(q.z - z) < LANE && Math.hypot(q.x - x, q.z - z) < LANE) ||
         placed.some((pl) =>
           Math.hypot(x - pl.at.x, z - pl.at.z) < TOWER_W / 2 + 5 ||
-          Math.hypot(x - pl.hold.x, z - pl.hold.z) < 16 || // room around the camera while it holds
+          Math.hypot(x - pl.hold.x, z - pl.hold.z) < 24 || // room around the camera while it holds
           nearSegment(x, z, pl.hold, pl.at, 10)) ||
         pieces.some((pc) => occupies(pc.kind, pc.spot, x, z));
       const city = buildCityScene(THREE, Reflector, scene, { small, signs: false, clear });
