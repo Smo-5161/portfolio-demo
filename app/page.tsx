@@ -228,8 +228,8 @@ export default function Home() {
         <div className="hz-pin">
           <div className="hz-track">
             <div className="hz-panel hz-cv">
-              <div className="hz-cv-inner max-w-6xl mx-auto px-6 pt-24 pb-14">
-                <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 border-b border-stroke pb-5">
+              <div className="hz-cv-inner max-w-6xl mx-auto px-6 pt-20 pb-12">
+                <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 border-b border-stroke pb-4">
                   <div>
                     <h2 id="documents-title" className="text-5xl">
                       CV
@@ -247,12 +247,14 @@ export default function Home() {
                     </Link>
                   </p>
                 </div>
-                {cvBlocks.map(([title, items]) => (
-                  <section key={title} aria-label={title} className="mt-8">
-                    <h3 className="text-xl mb-3">{title}</h3>
-                    <ol className="grid gap-x-10 gap-y-6 md:grid-cols-2">
+                {/* Education in a narrow column beside the work experience, to keep the CV short. */}
+                <div className="mt-6 grid gap-x-10 gap-y-6 lg:grid-cols-[1fr_2fr]">
+                  {cvBlocks.map(([title, items], b) => (
+                  <section key={title} aria-label={title}>
+                    <h3 className="text-xl mb-2">{title}</h3>
+                    <ol className={`grid gap-x-8 gap-y-4 ${b === 0 ? "" : "md:grid-cols-2"}`}>
                       {items.map((e) => (
-                        <li key={e.org + e.title} className="border-t border-stroke pt-3">
+                        <li key={e.org + e.title} className="border-t border-stroke pt-2">
                           <p className="text-sm font-bold text-ink-500">
                             {e.period}
                             {e.place && <span className="font-normal"> · {e.place}</span>}
@@ -260,7 +262,7 @@ export default function Home() {
                           <p className="mt-1 font-bold leading-snug">
                             {e.title} · <span className="font-normal">{e.org}</span>
                           </p>
-                          <ul className="plain-list mt-2 text-sm text-ink-700">
+                          <ul className="plain-list cv-tight mt-1.5 text-sm text-ink-700">
                             {e.bullets.map((b) => (
                               <li key={b}>{b}</li>
                             ))}
@@ -270,10 +272,11 @@ export default function Home() {
                     </ol>
                   </section>
                 ))}
-                <div className="mt-8 grid gap-x-10 gap-y-6 border-t border-stroke pt-6 md:grid-cols-2 xl:grid-cols-4">
+                </div>
+                <div className="mt-6 grid gap-x-10 gap-y-5 border-t border-stroke pt-5 md:grid-cols-2 xl:grid-cols-4">
                   <section aria-label="Certifications">
                     <h3 className="text-lg mb-2">Certifications</h3>
-                    <ul className="plain-list text-sm text-ink-700">
+                    <ul className="plain-list cv-tight text-sm text-ink-700">
                       {resume.certifications.map((c) => (
                         <li key={c}>{c}</li>
                       ))}
@@ -282,7 +285,7 @@ export default function Home() {
                   {cvPairs.map(([title, items]) => (
                     <section key={title} aria-label={title}>
                       <h3 className="text-lg mb-2">{title}</h3>
-                      <ul className="plain-list text-sm text-ink-700">
+                      <ul className="plain-list cv-tight text-sm text-ink-700">
                         {items.map(([k, v]) => (
                           <li key={k}>
                             <strong className="text-ink-900">{k}</strong>: {v}
