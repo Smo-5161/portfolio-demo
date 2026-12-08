@@ -205,6 +205,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
           // stands right of centre, the text on the left.
           pos.y = lerp(pos.y, towers[i].mid + 2, w);
           look.lerp(new THREE.Vector3(pl.at.x, towers[i].mid, pl.at.z), w * 0.45);
+          look.y = lerp(look.y, towers[i].mid, w);
         });
         return { pos, look };
       };
