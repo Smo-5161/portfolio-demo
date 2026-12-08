@@ -144,12 +144,13 @@ export function buildLandmark(THREE: Three, scene: Scene, spec: LandmarkSpec, gr
   const mid = y0 + (n * FLOOR_H) / 2;
   return {
     floors,
-    // The tower stands right of centre, leaving the left of the screen to the text.
-    view: { pos: [x - 6, mid + 8, z - 62 - n * 4], look: [x - 16, mid + 4, z] },
+    // The tower stands right of centre, leaving the left of the screen to the text. The camera
+    // faces +z, so the right of the screen is towards -x: it looks a little to +x of the tower.
+    view: { pos: [x + 6, mid + 8, z - 62 - n * 4], look: [x + 16, mid + 4, z] },
     floorView: (k) => {
       const y = floors[k].y;
-      // Slightly to the right, so the floor sits left of the project panel.
-      return { pos: [x + 9, y + 1, z - W / 2 - 20], look: [x + 9, y, z] };
+      // Shifted towards -x (screen right), so the floor sits left of the project panel.
+      return { pos: [x - 9, y + 1, z - W / 2 - 20], look: [x - 9, y, z] };
     },
   };
 }

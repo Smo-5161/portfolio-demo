@@ -139,8 +139,8 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       const clear = (x: number, z: number) =>
         stations.some((s) => {
           const dx = x - s.x, dz = z - s.z;
-          if (Math.hypot(dx, dz) < TOWER_W + 14) return true;
-          return Math.abs(dx + 6) < 22 && dz < 0 && dz > -140; // corridor in front of the tower
+          if (Math.hypot(dx, dz) < TOWER_W + 4) return true;
+          return Math.abs(dx - 6) < 12 && dz < 0 && dz > -90; // where the camera comes down in front
         });
       const city = buildCityScene(THREE, Reflector, scene, { small, signs: false, clear });
       const towers = stations.map((s) => buildLandmark(THREE, scene, { x: s.x, z: s.z, label: s.label, color: s.color, floors: s.projects.map((p) => p.short) }, Math.max(1, land(s.x, s.z))));
