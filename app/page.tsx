@@ -262,13 +262,13 @@ export default function Home() {
         <div className="hz-pin">
           <div className="hz-track">
             <div className="hz-panel hz-cv">
-              <div className="hz-cv-inner max-w-6xl mx-auto px-6 pt-20 pb-12">
+              <div className="hz-cv-inner max-w-6xl mx-auto px-6 pt-16 pb-10">
                 <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 border-b border-stroke pb-4">
                   <div>
-                    <h2 id="documents-title" className="text-5xl">
+                    <h2 id="documents-title" className="text-4xl">
                       CV
                     </h2>
-                    <p className="mt-2 text-lg font-bold">
+                    <p className="mt-1 text-lg font-bold">
                       {resume.headline} <span className="font-normal text-ink-700">· {resume.subline}</span>
                     </p>
                   </div>
@@ -283,7 +283,7 @@ export default function Home() {
                 </div>
                 {/* Left: education, certifications and languages; right: work experience. Then
                     skills and interests side by side. Laid out wide to keep the CV short. */}
-                <div className="mt-6 grid gap-x-10 gap-y-6 lg:grid-cols-[1fr_2fr]">
+                <div className="mt-5 grid gap-x-10 gap-y-6 lg:grid-cols-[1.2fr_2fr]">
                   <div className="grid content-start gap-y-5">
                     <CvSection title="Education" items={resume.education} />
                     <section aria-label="Certifications">
@@ -298,7 +298,7 @@ export default function Home() {
                   </div>
                   <CvSection title="Work experience" items={resume.experience} wide />
                 </div>
-                <div className="mt-6 grid gap-x-10 gap-y-5 border-t border-stroke pt-5 md:grid-cols-2">
+                <div className="mt-5 grid gap-x-10 gap-y-5 border-t border-stroke pt-4 md:grid-cols-2">
                   <CvPairs title="Skills" items={resume.skills} />
                   <CvPairs title="Interests & personal projects" items={resume.interests} />
                 </div>
