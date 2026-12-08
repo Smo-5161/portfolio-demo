@@ -1,4 +1,4 @@
-// Home page: hero (3D night city), CV and letters, three skills with proof, and the portfolio grid.
+// Home page: hero, CV, the three skills on a road, and the portfolio grid.
 import Link from "next/link";
 import { CV_PDF, resume } from "@/lib/documents";
 import type { CSSProperties } from "react";
@@ -16,19 +16,9 @@ import { JsonLd, profilePageJsonLd } from "@/lib/jsonld";
 import { contact, formatDate, pageUpdated } from "@/lib/site";
 import CvSkills from "@/components/CvSkills";
 import PortfolioZoom from "@/components/PortfolioZoom";
-import CityHero, { CITY_SIGNS } from "@/components/CityHero";
 import { AB_TEST, ctaScript } from "@/lib/ab-test";
 
 export const metadata = pageMetadata("/");
-
-
-// Description of the city picture for screen readers: what it shows, sign by sign.
-const cityLabel = `Night city by a river, inspired by Chongqing. The towers in front carry the names of my skills and tools: ${Object.values(CITY_SIGNS).map((v) => v[0]).join(", ")}.`;
-// Before the first paint: give the hero room for the camera flight and clear the header over
-// it, unless motion is reduced.
-const cityScript =
-  "if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('city-on','header-clear')";
-
 
 // CV blocks, in the order of the PDF.
 const cvBlocks: [string, typeof resume.experience][] = [
@@ -202,38 +192,30 @@ export default function Home() {
     <main className="snap-page">
       <JsonLd data={profilePageJsonLd} />
 
-      {/* Hero: night city drawn on a canvas (components/CityHero.tsx), the camera flies up and back
-          as the visitor scrolls while the text stays pinned in the middle. The text is plain HTML.
-          The inline script lengthens the section for the flight before the first paint (no layout
-          shift); without JS or with reduced motion the hero is one screen tall. */}
-      <section id="profile" aria-labelledby="profile-title" data-city className="city-hero scroll-mt-16">
-        <script dangerouslySetInnerHTML={{ __html: cityScript }} />
-        <div className="city-pin">
-          <CityHero label={cityLabel} />
-          <div className="city-text relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
-            <h1 id="profile-title" className="text-6xl sm:text-8xl mb-5">
-              {contact.name}
-            </h1>
-            <p className="text-xl sm:text-2xl text-[#c4ccca] mb-5 max-w-2xl tracking-tight">
-              {contact.tagline}
-            </p>
-            <p className="text-lg text-white/90 mb-8 max-w-2xl leading-relaxed">
-              I make sites visible on Google and in AI answers, measure what visitors do, and build
-              the tools a business runs on. Below: internships, school projects and side builds,
-              with what worked and what is unfinished.
-            </p>
-            <div className="flex flex-wrap justify-center gap-3">
-              <a href="#portfolio" className="btn btn-primary">
-                View portfolio
-              </a>
-              {/* A/B test (lib/ab-test.ts): variant B swaps the wording before the first paint. */}
-              <a id={AB_TEST.buttonId} href="#contact" className="btn border border-white text-white hover:bg-white/10" suppressHydrationWarning>
-                Get in touch
-              </a>
-              <script dangerouslySetInnerHTML={{ __html: ctaScript }} />
-            </div>
+      {/* Hero: name, positioning, the two calls to action. */}
+      <section id="profile" aria-labelledby="profile-title" className="hero scroll-mt-16">
+        <div className="max-w-6xl mx-auto px-6 flex min-h-[calc(100svh-4rem)] flex-col justify-center py-20">
+          <h1 id="profile-title" className="text-6xl sm:text-8xl mb-5">
+            {contact.name}
+          </h1>
+          <p className="text-xl sm:text-2xl text-ink-700 mb-5 max-w-2xl tracking-tight">
+            {contact.tagline}
+          </p>
+          <p className="text-lg text-ink-900 mb-8 max-w-2xl leading-relaxed">
+            I make sites visible on Google and in AI answers, measure what visitors do, and build
+            the tools a business runs on. Below: internships, school projects and side builds,
+            with what worked and what is unfinished.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <a href="#portfolio" className="btn btn-primary">
+              View portfolio
+            </a>
+            {/* A/B test (lib/ab-test.ts): variant B swaps the wording before the first paint. */}
+            <a id={AB_TEST.buttonId} href="#contact" className="btn btn-secondary" suppressHydrationWarning>
+              Get in touch
+            </a>
+            <script dangerouslySetInnerHTML={{ __html: ctaScript }} />
           </div>
-          <p className="city-hint">Scroll</p>
         </div>
       </section>
 
@@ -242,7 +224,7 @@ export default function Home() {
           desktop the CV scrolls inside a pinned frame and, at its end, the frame slides sideways
           to the skills (components/CvSkills.tsx). Without JS, on narrow screens or with reduced
           motion, the skills simply follow the CV. */}
-      <section id="documents" aria-labelledby="documents-title" className="scroll-mt-16 theme-light city-next hz">
+      <section id="documents" aria-labelledby="documents-title" className="scroll-mt-16 theme-light hz">
         <div className="hz-pin">
           <div className="hz-track">
             <div className="hz-panel hz-cv">
@@ -351,7 +333,6 @@ export default function Home() {
         </div>
         <CvSkills />
       </section>
-
 
       {/* Portfolio on white. */}
       <section id="portfolio" aria-labelledby="portfolio-title" className="scroll-mt-16 theme-light">

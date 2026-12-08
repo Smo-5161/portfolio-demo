@@ -61,9 +61,9 @@ export const routes: RouteInfo[] = [
     path: "/websites",
     label: "Websites",
     portfolio: true,
-    title: "Website case studies: SEO & UX redesigns",
+    title: "Website case studies: SEO & UX redesigns, a 3D city walk",
     description:
-      "Website redesigns built for search and conversion: site architecture, technical SEO, structured data, page speed and GEO-ready FAQs.",
+      "Website redesigns built for search and conversion (site architecture, technical SEO, structured data, page speed, GEO-ready FAQs) and a creative 3D version of this portfolio.",
   },
   {
     path: "/saas",

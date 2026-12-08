@@ -32,7 +32,7 @@ export function projectCover(p: Project) {
 
 /** One line per portfolio section, shown on its home card and in the city walk. */
 export const SECTION_LINES: Record<string, string> = {
-  "/websites": "64-page website redesign, built for search and conversion.",
+  "/websites": "64-page website redesign, built for search and conversion, and this portfolio as a 3D city walk.",
   "/saas": "Software products, from idea to MVP.",
   "/internal-tools": "HR software rollout, CRM/ERP prototype, exam-prep course with AI grading.",
   "/workshops": "Workshops and talks I led on AI, vibe coding and growth.",

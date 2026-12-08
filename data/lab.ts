@@ -129,7 +129,7 @@ export const screenshots: ScreenshotSlot[] = [
     height: 522,
     alt: "PageSpeed Insights mobile report for antoine-smolar.vercel.app: Performance 100, Accessibility 100, Best Practices 100, SEO 100, agentic browsing 3/3; First Contentful Paint 0.9 s, Largest Contentful Paint 0.9 s, Total Blocking Time 0 ms, Cumulative Layout Shift 0, Speed Index 1.6 s",
     date: "2026-11-12",
-    note: "12 November 2026, before the 3D hero: 100 in all four categories. Re-test on 7 December 2026, with the city starting after the first interaction or 3 s: home 95 on mobile and 100 on desktop, /websites 71 to 86 on mobile and 99 on desktop (JavaScript is its remaining cost); 100 in accessibility, best practices and SEO everywhere. Lab values: not enough visitors for field data.",
+    note: "12 November 2026: 100 in all four categories. Re-test on 7 December 2026, when the home page still had a 3D city hero (since moved to its own page, /experience): home 95 on mobile and 100 on desktop, /websites 71 to 86 on mobile and 99 on desktop (JavaScript is its remaining cost); 100 in accessibility, best practices and SEO everywhere. Lab values: not enough visitors for field data.",
   },
   {
     id: "clarity-overview",

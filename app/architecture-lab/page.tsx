@@ -38,7 +38,7 @@ const toc = [
 ];
 
 const pageDetails: Record<string, { rendering: string; content: string }> = {
-  "/": { rendering: "Static (SSG) + 3D hero (three.js)", content: "Hero, CV, skills road, portfolio" },
+  "/": { rendering: "Static (SSG)", content: "Hero, CV, skills road, portfolio" },
   "/websites": { rendering: "Static (SSG)", content: "Projects from data/sites.json" },
   "/saas": { rendering: "Static (SSG)", content: "Projects from data/saas.json" },
   "/internal-tools": { rendering: "Static (SSG)", content: "Projects from data/tools.json" },
@@ -64,7 +64,7 @@ const stack = [
   { name: "TypeScript (strict)", why: "Typed content: a broken entry fails the build, not the page." },
   { name: "Tailwind CSS v4", why: "Design tokens in one file." },
   { name: "JSON & TS data files", why: "Content apart from layout, reused for HTML, JSON-LD, sitemap and llms.txt." },
-  { name: "three.js", why: "Decorative 3D hero, loaded after the first interaction or 3 s, skipped without hardware graphics." },
+  { name: "three.js", why: "The 3D city walk (/experience), loaded on that page only, skipped without hardware graphics; its text is plain HTML." },
   { name: "Vercel", why: "CDN, HTTPS, a deploy on every push." },
 ];
 

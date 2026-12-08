@@ -19,7 +19,9 @@ export default function ProjectCard({
   /** First project on the page: its image is usually the largest content in view, so it loads first. */
   first?: boolean;
 }) {
-  const host = p.url ? new URL(p.url).host.replace(/^www\./, "") : null;
+  // A link to a page of this site (e.g. /experience) opens in place, without the ↗.
+  const internal = p.url?.startsWith("/");
+  const host = p.url && !internal ? new URL(p.url).host.replace(/^www\./, "") : null;
   const cover = projectCover(p);
   const [type, ...topics] = p.scope ?? [];
 
@@ -68,8 +70,8 @@ export default function ProjectCard({
           {(p.url || p.links) && (
             <div className="flex flex-wrap gap-2.5">
               {p.url && (
-                <a href={p.url} className="btn btn-primary" target="_blank" rel="noopener">
-                  {p.urlLabel ?? `Visit ${host}`} <span aria-hidden="true">↗</span>
+                <a href={p.url} className="btn btn-primary" {...(!internal && { target: "_blank", rel: "noopener" })}>
+                  {p.urlLabel ?? `Visit ${host}`} {!internal && <span aria-hidden="true">↗</span>}
                 </a>
               )}
               {p.links?.map((l) => (

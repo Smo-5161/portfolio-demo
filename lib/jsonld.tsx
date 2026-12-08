@@ -103,7 +103,7 @@ export function projectListJsonLd(title: string, items: Project[]) {
       item: {
         "@type": "CreativeWork",
         name: p.name,
-        ...(p.url && { url: p.url }),
+        ...(p.url && { url: p.url.startsWith("/") ? `${SITE_URL}${p.url}` : p.url }),
         ...(p.description && { description: p.description }),
         ...(p.period && { dateCreated: p.period.start }),
         creator: { "@id": PERSON_ID },

@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
-   Design system, "continuous night": the site carries on the night of the city in the hero.
+   Design system, "continuous night": a near-black night base, as in the city walk (/experience).
    Near-black tinted teal, one light teal for actions and rules, Helvetica, square corners.
    A few sections are light (.theme-light) to give the eye a rest; they redefine the same
-   tokens, so every component works on both. No gradients, no glow outside the city.
+   tokens, so every component works on both. No gradients, no glow outside the city walk.
    Every text/background pair meets WCAG AA (>= 4.5:1).
 ------------------------------------------------------------------- */
 @theme {
@@ -220,67 +220,9 @@
     }
   }
 
-  /* Home hero: the city canvas fills a pinned screen; the section is lengthened for the camera
-     flight only when html.city-on is set before the first paint (motion allowed, JS on). */
-  .city-hero {
-    position: relative;
-    background: #05060f;
-    color: #fff;
-  }
-  .city-pin {
-    position: relative;
-    height: calc(100svh - 4rem);
-    min-height: 34rem;
-    overflow: hidden;
-    background: linear-gradient(180deg, #05060f 0%, #1a1230 60%, #4a2533 100%);
-  }
-  .city-on .city-hero { height: calc(320svh - 4rem); }
-  .city-on .city-pin { position: sticky; top: 0; height: 100svh; }
-  /* The hero runs under the header, which stays hidden while the city is on screen. */
-  .city-on .city-hero { margin-top: -4rem; }
-  /* At the end of the flight the hero text leaves upwards (--city-p: scroll progress, set by
-     components/CityHero.tsx). */
-  .city-text {
-    --out: min(1, max(0, (var(--city-p, 0) - 0.45) / 0.2));
-    transform: translateY(calc(var(--out) * -45vh));
-    opacity: calc(1 - var(--out));
-  }
-  .city-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    transition: opacity 900ms ease-out;
-  }
-  /* The city fades in over the gradient once its first frame is drawn. */
-  .city-canvas.is-drawn {
-    opacity: 1;
-  }
-  /* Darker veil behind the text so it stays readable over the lit buildings. */
-  .city-pin::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(ellipse 48% 38% at 50% 50%, #04141aa6, #04141a00);
-  }
-  .city-hint {
-    position: absolute;
-    z-index: 10;
-    right: 1.5rem;
-    bottom: 1.25rem;
-    font-size: 0.875rem;
-    color: #c4ccca;
-  }
-  /* The section after the city rises over the last part of the flight. */
-  .city-on .city-next {
-    position: relative;
-    z-index: 1;
-    margin-top: -40svh;
-  }
-  @media (max-width: 767px) {
-    .city-on .city-hero { height: calc(230svh - 4rem); }
+  /* Home hero: plain night background. */
+  .hero {
+    background: #0b1416;
   }
 
 }
@@ -352,8 +294,7 @@ section:target:not([data-ready]) > .lab-panel {
   grid-template-rows: 1fr;
 }
 
-/* Home: no header over the city; it slides in once the hero is passed and then stays
-   (html.header-clear is set by components/CityHero.tsx while the hero is on screen). */
+/* No header over the city walk (html.header-clear is set by components/CityExperience.tsx). */
 .header-clear header:not(:focus-within) {
   transform: translateY(-100%);
 }

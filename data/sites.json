@@ -1,7 +1,10 @@
 [
   {
     "id": "helmo-renovation",
-    "cover": { "src": "/projects/helmo-renovation/home.webp", "alt": "Home page of the HELMO Rénovation website" },
+    "cover": {
+      "src": "/projects/helmo-renovation/home.webp",
+      "alt": "Home page of the HELMO Rénovation website"
+    },
     "name": "Helmo Rénovation",
     "url": "https://helmo-renovation.fr/",
     "description": "A 2-month redesign of a renovation company's WordPress site: SEO, UI and UX for its 64 pages, each with its own desktop and mobile layout (128 layouts), with an assistant I trained. The 83 blog articles weren't my work.",
@@ -103,6 +106,64 @@
       {
         "label": "Read the recommendation letter",
         "url": "/recommendation-letters#helmo"
+      }
+    ]
+  },
+  {
+    "id": "city-walk",
+    "cover": {
+      "src": "/projects/city-walk/walk.webp",
+      "alt": "3D night city from the city walk: the SaaS tower with its lit floors FOBBS and Kompute, the Tools tower behind, a glass footbridge and a monorail track"
+    },
+    "name": "City walk: this portfolio as a 3D experience",
+    "url": "/experience",
+    "urlLabel": "Take the walk",
+    "description": "A second, creative version of this portfolio: from the Earth seen from space down into a night city where each tower is a portfolio section and each lit floor a project. Directed by me, vibe-coded with Claude, in the browser with WebGL.",
+    "period": {
+      "start": "2026-12",
+      "ongoing": true
+    },
+    "scope": [
+      "Creative",
+      "3D / WebGL",
+      "UX"
+    ],
+    "stack": [
+      "Next.js",
+      "three.js",
+      "GLSL shaders",
+      "Vercel"
+    ],
+    "context": [
+      "The classic portfolio stays the main entry: it loads fast, reads well on any device and is built for search. The city walk shows the creative side, as its own page linked from here.",
+      "A prototype as of December 2026: three towers so far (Websites, SaaS, Internal Tools). It is not indexed by search engines."
+    ],
+    "work": [
+      {
+        "title": "The journey",
+        "text": "One continuous scroll, like a film shot.",
+        "points": [
+          "Opens on the Earth from space, zooms down to the city, then winds between the buildings below the roofs.",
+          "Passes an elevated road with traffic, glass footbridges, office floors it flies straight through, a crane and a monorail.",
+          "Ends by pulling back into space over the night side of the Earth, with the contact details."
+        ]
+      },
+      {
+        "title": "Projects as floors",
+        "text": "Each section is a tower, each project a lit floor.",
+        "points": [
+          "Resting the pointer on a floor flies the camera into it and opens the project; moving away closes it. A tap on touch screens.",
+          "The same projects are listed as text beside each tower, for the keyboard and screen readers."
+        ]
+      },
+      {
+        "title": "How it is built",
+        "text": "Everything is generated in code, no 3D models or photos.",
+        "points": [
+          "The city, the streets and the Earth are procedural, drawn by custom shaders.",
+          "three.js loads on this page only, and is skipped on devices without hardware graphics: the text still works over a night background.",
+          "The camera stays locked to its route and every move is damped, so it never cuts through a building."
+        ]
       }
     ]
   }
