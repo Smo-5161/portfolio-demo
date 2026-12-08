@@ -298,7 +298,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         <canvas ref={canvasRef} className="exp-canvas" aria-hidden="true" />
         {/* The city sinks into darkness before the closing screen. */}
         <div className="exp-fade" style={{ opacity: clamp01((progress - 0.9) / 0.1) }} aria-hidden="true" />
-        <div className={`exp-ui ${active >= 0 && !open ? "has-text" : ""}`}>
+        <div className={`exp-ui ${(active >= 0 || progress < 0.04) && !open ? "has-text" : ""}`}>
           <a href="/" className="exp-back" data-ui>
             ← Classic portfolio
           </a>
