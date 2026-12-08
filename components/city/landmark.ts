@@ -20,15 +20,20 @@ const canvas = (w: number, h: number) => {
   return [c, c.getContext("2d")!] as const;
 };
 
-/** Dark glass with a grid of dim windows, tiled over the plain storeys. */
+/** Facade tile for the added buildings, matching the city's facades: storeys, framed
+ *  windows, some lit rooms (warm or cool), the rest dark glass. 4 bays by 4 storeys. */
 export function bodyTexture() {
   const [c, g] = canvas(256, 256);
-  g.fillStyle = "#0a0f14";
+  g.fillStyle = "#24262b";
   g.fillRect(0, 0, 256, 256);
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-    const lit = (x * 7 + y * 13 + ((x * y) % 3)) % 6 === 0;
-    g.fillStyle = lit ? "rgba(255,205,140,0.5)" : "rgba(120,150,170,0.07)";
-    g.fillRect(x * 16 + 3, y * 16 + 4, 10, 8);
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+    const r = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453, k = r - Math.floor(r);
+    const X = x * 64, Y = y * 64;
+    g.fillStyle = "#33363c"; g.fillRect(X, Y + 58, 64, 6); // floor slab
+    g.fillStyle = "#3d4047"; g.fillRect(X + 9, Y + 12, 46, 40); // window frame
+    g.fillStyle = k > 0.6 ? (k > 0.85 ? "#bcd6f0" : "#f0b46e") : "#0e1419";
+    g.fillRect(X + 12, Y + 15, 40, 34);
+    if (k > 0.6) { g.fillStyle = "rgba(255,255,255,0.18)"; g.fillRect(X + 12, Y + 15, 40, 5); } // ceiling light
   }
   return c;
 }
@@ -94,7 +99,7 @@ export function buildLandmark(THREE: Three, scene: Scene, spec: LandmarkSpec, gr
   const storeys = (h: number, y: number) => {
     const t = tex(bodyTexture());
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(W / 8, h / 8);
+    t.repeat.set(W / 9, h / 13.6);
     const m = new THREE.Mesh(new THREE.BoxGeometry(W, h, W), new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(0.9, 0.9, 0.95) }));
     m.position.set(x, y + h / 2, z);
     scene.add(m);

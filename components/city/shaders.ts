@@ -99,7 +99,7 @@ vec3 gameFacade(float u, float halfW, float h, float edgeDist, float faceId, flo
   if (k > 0.82) room *= 0.6 + 0.4 * step(0.45, fract(wy * 9.0)); // blinds
   else if (k > 0.65) room *= mix(0.35, 1.0, step(0.32, wx)); // a curtain drawn across
   emis += wc * room * lit * win * (0.32 + 0.3 * hash(cell + 7.0));
-  vec3 glassCol = mix(sky * 0.35, vec3(0.05, 0.07, 0.1), 0.5) + sky * fres * 0.6;
+  vec3 glassCol = vec3(0.05, 0.075, 0.1) * (0.7 + 0.6 * hash(cell + 11.0)) + vec3(0.12, 0.14, 0.2) * fres;
   col = mix(col, glassCol, win * (1.0 - lit * 0.6));
   // balconies on homes: a slab and a railing under the windows
   if (!glass && kind < 0.62 && hash(vec3(seed, 11.0, faceId)) > 0.45) {

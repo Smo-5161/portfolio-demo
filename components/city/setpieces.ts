@@ -46,7 +46,7 @@ export function buildSetPieces(THREE: Three, scene: Scene, pieces: { kind: SetPi
   // and street lamps.
   const viaduct = (s: Spot) => {
     const g = new THREE.Group();
-    const L = 140, y = -9, concrete = new THREE.MeshBasicMaterial({ color: 0x2b2a2e });
+    const L = 140, y = -15, concrete = new THREE.MeshBasicMaterial({ color: 0x2b2a2e });
     box(L, 1.4, 11, concrete, 0, y, 0, g);
     for (const z of [-5.4, 5.4]) box(L, 0.9, 0.3, new THREE.MeshBasicMaterial({ color: 0x45464c }), 0, y + 1.1, z, g);
     for (const x of [-50, -20, 20, 50]) box(3, y + s.y - s.ground, 3, concrete, x, (y - (s.y - s.ground)) / 2 - 0.7, 0, g);
@@ -94,7 +94,7 @@ export function buildSetPieces(THREE: Three, scene: Scene, pieces: { kind: SetPi
       const t = new THREE.CanvasTexture(bodyTexture());
       t.colorSpace = THREE.SRGBColorSpace;
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      t.repeat.set(1, 6);
+      t.repeat.set(1, 60 / 13.6);
       const h = 60;
       box(8, h, 10, new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(0.8, 0.8, 0.85) }), x, (s.ground - s.y) + h / 2, 0, g);
     }
@@ -110,7 +110,7 @@ export function buildSetPieces(THREE: Three, scene: Scene, pieces: { kind: SetPi
       const t = new THREE.CanvasTexture(bodyTexture());
       t.colorSpace = THREE.SRGBColorSpace;
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      t.repeat.set(W / 8, h / 8);
+      t.repeat.set(W / 9, h / 13.6);
       box(W, h, D, new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(0.85, 0.85, 0.9) }), 0, y, 0, g);
     };
     const below = s.y - H / 2 - s.ground;
