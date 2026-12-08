@@ -154,8 +154,8 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         const t = towerAt(n, i);
         const p = route.getPointAt(t), dir = route.getTangentAt(t).setY(0).normalize();
         const right = dir.clone().cross(up).normalize(); // screen right when facing along the route
-        const at = p.clone().addScaledVector(right, 24).addScaledVector(dir, 14);
-        const hold = route.getPointAt(t - 0.035);
+        const at = p.clone().addScaledVector(right, 28).addScaledVector(dir, 10);
+        const hold = route.getPointAt(t - 0.068);
         const face = new THREE.Vector2(hold.x - at.x, hold.z - at.z).normalize();
         return { t, at, hold, face: [face.x, face.y] as [number, number] };
       });
@@ -181,7 +181,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       // Scroll → distance along the route: slow into each tower, hold, move on; the camera
       // never climbs out of the streets.
       const keys: [number, number][] = [[0, 0]];
-      holds.forEach(([a, b], i) => { keys.push([a, placed[i].t - 0.04], [b, placed[i].t - 0.028]); });
+      holds.forEach(([a, b], i) => { keys.push([a, placed[i].t - 0.075], [b, placed[i].t - 0.062]); });
       keys.push([1, 1]);
       const along = (u: number) => {
         let k = 0;
@@ -199,8 +199,12 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         const pos = route.getPointAt(t);
         const look = route.getPointAt(Math.min(1, t + 0.03)).add(new THREE.Vector3(0, -2, 0));
         placed.forEach((pl, i) => {
-          const w = turn(u, i) * 0.62; // the tower ends up right of centre, the text on the left
-          if (w > 0) look.lerp(new THREE.Vector3(pl.at.x, towers[i].mid, pl.at.z), w);
+          const w = turn(u, i);
+          if (w <= 0) return;
+          // Rise to the height of the project floors, and turn partly towards the tower so it
+          // stands right of centre, the text on the left.
+          pos.y = lerp(pos.y, towers[i].mid + 2, w);
+          look.lerp(new THREE.Vector3(pl.at.x, towers[i].mid, pl.at.z), w * 0.45);
         });
         return { pos, look };
       };
