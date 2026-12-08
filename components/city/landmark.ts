@@ -24,16 +24,16 @@ function bodyTexture() {
   const [c, g] = canvas(256, 256);
   g.fillStyle = "#0a0f14";
   g.fillRect(0, 0, 256, 256);
-  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
-    const lit = (x * 7 + y * 13) % 5 === 0;
-    g.fillStyle = lit ? "rgba(255,205,140,0.55)" : "rgba(120,150,170,0.08)";
-    g.fillRect(x * 32 + 5, y * 32 + 8, 22, 16);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const lit = (x * 7 + y * 13 + ((x * y) % 3)) % 6 === 0;
+    g.fillStyle = lit ? "rgba(255,205,140,0.5)" : "rgba(120,150,170,0.07)";
+    g.fillRect(x * 16 + 3, y * 16 + 4, 10, 8);
   }
   return c;
 }
 
 /** A project floor: glass, window mullions, neon edges and the project's name. */
-function floorTexture(name: string, color: string, level: number) {
+function floorTexture(name: string | null, color: string, level: number) {
   const [c, g] = canvas(1024, 512);
   const grad = g.createLinearGradient(0, 0, 0, 512);
   grad.addColorStop(0, "#0d1a22");
@@ -47,6 +47,7 @@ function floorTexture(name: string, color: string, level: number) {
   g.shadowColor = color; g.shadowBlur = 24; g.fillStyle = color;
   g.fillRect(0, 0, 1024, 14);
   g.fillRect(0, 498, 1024, 14);
+  if (!name) return c;
   g.font = `700 ${Math.min(150, 1700 / Math.max(6, name.length))}px ${FONT}`;
   g.textAlign = "center"; g.textBaseline = "middle";
   g.shadowBlur = 36; g.fillText(name, 512, 270);
@@ -72,7 +73,7 @@ function signTexture(label: string, color: string) {
 }
 
 export type Landmark = {
-  floors: { mesh: Mesh; mat: MeshBasicMaterial; y: number }[];
+  floors: { mesh: Mesh; mats: MeshBasicMaterial[]; y: number }[];
   /** Where the camera stands to look at the tower, and where it looks. */
   view: { pos: [number, number, number]; look: [number, number, number] };
   /** Camera position and target in front of one floor. */
@@ -93,7 +94,7 @@ export function buildLandmark(THREE: Three, scene: Scene, spec: LandmarkSpec, gr
   const storeys = (h: number, y: number) => {
     const t = tex(bodyTexture());
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(W / 6, h / 6);
+    t.repeat.set(W / 8, h / 8);
     const m = new THREE.Mesh(new THREE.BoxGeometry(W, h, W), new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(0.9, 0.9, 0.95) }));
     m.position.set(x, y + h / 2, z);
     scene.add(m);
@@ -102,14 +103,26 @@ export function buildLandmark(THREE: Three, scene: Scene, spec: LandmarkSpec, gr
   storeys(UPPER, y0 + n * FLOOR_H);
 
   const floors = spec.floors.map((name, k) => {
-    const mat = new THREE.MeshBasicMaterial({ map: tex(floorTexture(name, color, k + 1)), color: new THREE.Color(0.85, 0.85, 0.85), toneMapped: false });
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(W + 0.8, FLOOR_H - 0.6, W + 0.8), mat);
+    // The name on the front and back, plain lit glass on the sides, dark slabs top and bottom.
+    const named = new THREE.MeshBasicMaterial({ map: tex(floorTexture(name, color, k + 1)), toneMapped: false });
+    const plain = new THREE.MeshBasicMaterial({ map: tex(floorTexture(null, color, k + 1)), toneMapped: false });
+    const slab = new THREE.MeshBasicMaterial({ color: 0x05080c });
+    const mats = [plain, plain, slab, slab, named, named];
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(W + 0.8, FLOOR_H - 0.6, W + 0.8), mats);
     const y = y0 + k * FLOOR_H + FLOOR_H / 2;
     mesh.position.set(x, y, z);
     mesh.userData.floor = k;
     scene.add(mesh);
-    return { mesh, mat, y };
+    return { mesh, mats: [named, plain], y };
   });
+
+  // Neon edges up the four corners, in the section's colour.
+  const edge = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(2.2), toneMapped: false });
+  for (const [ex, ez] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.25, height, 0.25), edge);
+    bar.position.set(x + (ex * W) / 2, groundY + height / 2, z + (ez * W) / 2);
+    scene.add(bar);
+  }
 
   // Roof: the section name on all four sides, and a thin mast.
   const sign = tex(signTexture(spec.label, color));
@@ -131,11 +144,12 @@ export function buildLandmark(THREE: Three, scene: Scene, spec: LandmarkSpec, gr
   const mid = y0 + (n * FLOOR_H) / 2;
   return {
     floors,
-    view: { pos: [x + 10, mid + 6, z - 34 - n * 4], look: [x, mid + 2, z] },
+    // The tower stands right of centre, leaving the left of the screen to the text.
+    view: { pos: [x - 6, mid + 8, z - 62 - n * 4], look: [x - 16, mid + 4, z] },
     floorView: (k) => {
       const y = floors[k].y;
       // Slightly to the right, so the floor sits left of the project panel.
-      return { pos: [x + 5, y + 1, z - W / 2 - 12], look: [x + 5, y, z] };
+      return { pos: [x + 9, y + 1, z - W / 2 - 20], look: [x + 9, y, z] };
     },
   };
 }

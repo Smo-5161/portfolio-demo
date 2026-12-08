@@ -8,7 +8,7 @@
 //   keyboard and screen-reader way in), and the project panel. Without WebGL the walk still
 //   works as text over the night gradient.
 import { useEffect, useRef, useState } from "react";
-import type { Mesh, MeshBasicMaterial, WebGLRenderer } from "three";
+import type { Mesh, WebGLRenderer } from "three";
 import { buildCityScene } from "./city/scene";
 import { buildLandmark, TOWER_W, type Landmark } from "./city/landmark";
 import { land } from "./city/layout";
@@ -45,7 +45,7 @@ const holdRanges = (n: number): [number, number][] =>
 
 /** Scroll timeline: overview, then for each tower fly over, descend, hold, rise; overview at the end. */
 function timeline(views: Landmark["view"][]) {
-  const over: Key = { u: 0, pos: [0, 230, -170], look: [-20, 40, 120] };
+  const over: Key = { u: 0, pos: [10, 150, -150], look: [-20, 50, 140] };
   const keys: Key[] = [over, { ...over, u: 0.06 }];
   views.forEach((v, i) => {
     const { size: slot, start: s } = slotOf(views.length, i);
@@ -54,7 +54,7 @@ function timeline(views: Landmark["view"][]) {
     keys.push({ u: s + slot * 0.86, pos: v.pos, look: v.look });
     keys.push({ u: s + slot, pos: [v.pos[0], FLY, v.pos[2]], look: [v.look[0], v.look[1] + 20, v.look[2] + 60] });
   });
-  keys.push({ u: 1, pos: [40, 240, 260], look: [-20, 30, 60] });
+  keys.push({ u: 1, pos: [40, 160, 290], look: [-20, 40, 80] });
   const at = (u: number): Key => {
     let k = 0;
     while (k < keys.length - 2 && u > keys[k + 1].u) k++;
@@ -139,8 +139,8 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       const clear = (x: number, z: number) =>
         stations.some((s) => {
           const dx = x - s.x, dz = z - s.z;
-          if (Math.hypot(dx, dz) < TOWER_W + 8) return true;
-          return Math.abs(dx - 5) < 16 && dz < 0 && dz > -120; // corridor in front of the tower
+          if (Math.hypot(dx, dz) < TOWER_W + 14) return true;
+          return Math.abs(dx + 6) < 22 && dz < 0 && dz > -140; // corridor in front of the tower
         });
       const city = buildCityScene(THREE, Reflector, scene, { small, signs: false, clear });
       const towers = stations.map((s) => buildLandmark(THREE, scene, { x: s.x, z: s.z, label: s.label, color: s.color, floors: s.projects.map((p) => p.short) }, Math.max(1, land(s.x, s.z))));
@@ -208,9 +208,9 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         look.set(lk[0], lk[1], lk[2]);
         camera.lookAt(look);
         towers.forEach((t, s) => t.floors.forEach((f, i) => {
-          const lit = (o && o.s === s && o.k === i) || (h && h.s === s && h.k === i);
-          const v = lerp((f.mat as MeshBasicMaterial).color.r, lit ? 1.9 : 0.85, 0.15);
-          (f.mat as MeshBasicMaterial).color.setRGB(v, v, v);
+          const goal = o && o.s === s && o.k === i ? 1.05 : h && h.s === s && h.k === i ? 1.3 : 0.8;
+          const v = lerp(f.mats[0].color.r, goal, 0.15);
+          f.mats.forEach((m) => m.color.setRGB(v, v, v));
         }));
         city.tick(clock, camera.position);
         composer.render();
@@ -246,7 +246,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
     <div ref={wrapRef} className="exp" style={{ height: `${(stations.length * 2 + 2) * 100}svh` }}>
       <div className="exp-stage">
         <canvas ref={canvasRef} className="exp-canvas" aria-hidden="true" />
-        <div className="exp-ui">
+        <div className={`exp-ui ${active >= 0 && !open ? "has-text" : ""}`}>
           <a href="/" className="exp-back" data-ui>
             ← Classic portfolio
           </a>

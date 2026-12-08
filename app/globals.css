@@ -644,10 +644,25 @@ html:has(.snap-page) footer {
 .exp-canvas.is-drawn {
   opacity: 1;
 }
+.exp-page {
+  margin-top: calc(-4rem - 1px); /* under the hidden header */
+}
 .exp-ui {
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+/* A dark veil on the left while a tower's text is shown, so it reads over the city. */
+.exp-ui::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(5 4 10 / 0.75) 0%, rgb(5 4 10 / 0.35) 35%, transparent 60%);
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+.exp-ui.has-text::before {
+  opacity: 1;
 }
 .exp-ui [data-ui],
 .exp-ui [data-ui] * {
@@ -674,6 +689,7 @@ html:has(.snap-page) footer {
   line-height: 0.95;
   letter-spacing: -0.03em;
   margin-top: 0.75rem;
+  margin-bottom: 0.5rem;
 }
 .exp-h2 {
   font-size: clamp(2rem, 4.5vw, 3.75rem);
