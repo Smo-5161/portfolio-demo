@@ -20,16 +20,50 @@ import { AB_TEST, ctaScript } from "@/lib/ab-test";
 
 export const metadata = pageMetadata("/");
 
-// CV blocks, in the order of the PDF.
-const cvBlocks: [string, typeof resume.experience][] = [
-  ["Education", resume.education],
-  ["Work experience", resume.experience],
-];
-const cvPairs: [string, [string, string][]][] = [
-  ["Skills", resume.skills],
-  ["Languages", resume.languages],
-  ["Interests & personal projects", resume.interests],
-];
+type CvEntry = (typeof resume.experience)[number];
+
+/** A CV block (education, work experience): dated entries with their bullets. */
+function CvSection({ title, items, wide = false }: { title: string; items: CvEntry[]; wide?: boolean }) {
+  return (
+    <section aria-label={title}>
+      <h3 className="text-xl mb-2">{title}</h3>
+      <ol className={`grid gap-x-8 gap-y-4 ${wide ? "md:grid-cols-2" : ""}`}>
+        {items.map((e) => (
+          <li key={e.org + e.title} className="border-t border-stroke pt-2">
+            <p className="text-sm font-bold text-ink-500">
+              {e.period}
+              {e.place && <span className="font-normal"> · {e.place}</span>}
+            </p>
+            <p className="mt-1 font-bold leading-snug">
+              {e.title} · <span className="font-normal">{e.org}</span>
+            </p>
+            <ul className="plain-list cv-tight mt-1.5 text-sm text-ink-700">
+              {e.bullets.map((b) => (
+                <li key={b}>{b}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** A CV list of "name: detail" lines (skills, languages, interests). */
+function CvPairs({ title, items }: { title: string; items: [string, string][] }) {
+  return (
+    <section aria-label={title}>
+      <h3 className="text-lg mb-1.5">{title}</h3>
+      <ul className="plain-list cv-tight text-sm text-ink-700">
+        {items.map(([k, v]) => (
+          <li key={k}>
+            <strong className="text-ink-900">{k}</strong>: {v}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 // One muted outline colour per portfolio section, so the eight cards read as different parts.
 const EDGES = ["#5f8f8a", "#9a8a6a", "#6b7ea3", "#9a7480", "#7f8f62", "#8a7a9e", "#a08560", "#5f8fa3"];
@@ -247,53 +281,26 @@ export default function Home() {
                     </Link>
                   </p>
                 </div>
-                {/* Education in a narrow column beside the work experience, to keep the CV short. */}
+                {/* Left: education, certifications and languages; right: work experience. Then
+                    skills and interests side by side. Laid out wide to keep the CV short. */}
                 <div className="mt-6 grid gap-x-10 gap-y-6 lg:grid-cols-[1fr_2fr]">
-                  {cvBlocks.map(([title, items], b) => (
-                  <section key={title} aria-label={title}>
-                    <h3 className="text-xl mb-2">{title}</h3>
-                    <ol className={`grid gap-x-8 gap-y-4 ${b === 0 ? "" : "md:grid-cols-2"}`}>
-                      {items.map((e) => (
-                        <li key={e.org + e.title} className="border-t border-stroke pt-2">
-                          <p className="text-sm font-bold text-ink-500">
-                            {e.period}
-                            {e.place && <span className="font-normal"> · {e.place}</span>}
-                          </p>
-                          <p className="mt-1 font-bold leading-snug">
-                            {e.title} · <span className="font-normal">{e.org}</span>
-                          </p>
-                          <ul className="plain-list cv-tight mt-1.5 text-sm text-ink-700">
-                            {e.bullets.map((b) => (
-                              <li key={b}>{b}</li>
-                            ))}
-                          </ul>
-                        </li>
-                      ))}
-                    </ol>
-                  </section>
-                ))}
-                </div>
-                <div className="mt-6 grid gap-x-10 gap-y-5 border-t border-stroke pt-5 md:grid-cols-2 xl:grid-cols-4">
-                  <section aria-label="Certifications">
-                    <h3 className="text-lg mb-2">Certifications</h3>
-                    <ul className="plain-list cv-tight text-sm text-ink-700">
-                      {resume.certifications.map((c) => (
-                        <li key={c}>{c}</li>
-                      ))}
-                    </ul>
-                  </section>
-                  {cvPairs.map(([title, items]) => (
-                    <section key={title} aria-label={title}>
-                      <h3 className="text-lg mb-2">{title}</h3>
+                  <div className="grid content-start gap-y-5">
+                    <CvSection title="Education" items={resume.education} />
+                    <section aria-label="Certifications">
+                      <h3 className="text-lg mb-1.5">Certifications</h3>
                       <ul className="plain-list cv-tight text-sm text-ink-700">
-                        {items.map(([k, v]) => (
-                          <li key={k}>
-                            <strong className="text-ink-900">{k}</strong>: {v}
-                          </li>
+                        {resume.certifications.map((c) => (
+                          <li key={c}>{c}</li>
                         ))}
                       </ul>
                     </section>
-                  ))}
+                    <CvPairs title="Languages" items={resume.languages} />
+                  </div>
+                  <CvSection title="Work experience" items={resume.experience} wide />
+                </div>
+                <div className="mt-6 grid gap-x-10 gap-y-5 border-t border-stroke pt-5 md:grid-cols-2">
+                  <CvPairs title="Skills" items={resume.skills} />
+                  <CvPairs title="Interests & personal projects" items={resume.interests} />
                 </div>
               </div>
             </div>
