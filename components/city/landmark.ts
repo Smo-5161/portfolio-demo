@@ -11,7 +11,8 @@ const FLOOR_H = 9; // one project floor
 const LOWER = 34; // plain storeys under the project floors
 const UPPER = 12; // plain storeys above them
 
-export type LandmarkSpec = { x: number; z: number; label: string; color: string; floors: string[] };
+/** `face`: unit vector (x, z) from the tower towards where it is seen from. */
+export type LandmarkSpec = { x: number; z: number; face: [number, number]; label: string; color: string; floors: string[] };
 
 const canvas = (w: number, h: number) => {
   const c = document.createElement("canvas");
@@ -75,7 +76,7 @@ export type Landmark = {
   floors: { mesh: Mesh; mats: MeshBasicMaterial[]; y: number }[];
   /** Height of the middle of the project floors. */
   mid: number;
-  /** Camera position and target in front of one floor, on the tower's +x side (the avenue). */
+  /** Camera position and target in front of one floor, on the side the tower is seen from. */
   floorView: (k: number) => { pos: [number, number, number]; look: [number, number, number] };
 };
 
@@ -143,10 +144,10 @@ export function buildLandmark(THREE: Three, scene: Scene, spec: LandmarkSpec, gr
     floors,
     mid: y0 + (n * FLOOR_H) / 2,
     floorView: (k) => {
-      // Seen from the avenue (+x), the right of the screen is towards -z: looking a little to -z
-      // keeps the floor on the left, clear of the project panel.
-      const y = floors[k].y;
-      return { pos: [x + W / 2 + 22, y + 1, z - 7], look: [x, y, z - 7] };
+      // Looking back at the tower along -face, the right of the screen is (fz, -fx): shifting
+      // the view that way keeps the floor on the left, clear of the project panel.
+      const [fx, fz] = spec.face, rx = fz, rz = -fx, y = floors[k].y, d = W / 2 + 22;
+      return { pos: [x + fx * d + rx * 7, y + 1, z + fz * d + rz * 7], look: [x + rx * 7, y, z + rz * 7] };
     },
   };
 }

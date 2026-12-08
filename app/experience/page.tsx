@@ -19,11 +19,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-// Towers along the avenue, deeper and deeper into the city (z), past the river.
+// One tower per section, met in this order along the route through the city.
 const SECTIONS = [
-  { path: "/websites", title: "Websites", label: "WEBSITES", color: "#3fe0ff", z: 90, items: sites },
-  { path: "/saas", title: "SaaS", label: "SAAS", color: "#ff3fb4", z: 180, items: saas },
-  { path: "/internal-tools", title: "Internal Tools", label: "TOOLS", color: "#ffc23f", z: 270, items: tools },
+  { path: "/websites", title: "Websites", label: "WEBSITES", color: "#3fe0ff", items: sites },
+  { path: "/saas", title: "SaaS", label: "SAAS", color: "#ff3fb4", items: saas },
+  { path: "/internal-tools", title: "Internal Tools", label: "TOOLS", color: "#ffc23f", items: tools },
 ];
 
 const stations: WalkStation[] = SECTIONS.map(({ items, ...s }) => ({

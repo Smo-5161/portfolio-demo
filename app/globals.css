@@ -771,6 +771,12 @@ html:has(.snap-page) footer {
   --color-ink-700: #c4ccca;
   --color-ink-500: #9aa7a5;
 }
+.exp-panel-body {
+  animation: exp-panel-body-in 450ms ease both;
+}
+@keyframes exp-panel-body-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
 @keyframes exp-panel-in {
   from { transform: translateX(40px); opacity: 0; }
 }
@@ -815,50 +821,16 @@ html:has(.exp-page) footer.theme-light {
   color: #f1f3f2;
   display: flex;
   align-items: flex-end;
-  --mx: 50%;
-  --my: 40%;
 }
-.exp-end-name {
+.exp-glass {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: start center;
-  padding-top: 8vh;
-  font-size: clamp(5rem, 17vw, 18rem);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 0.9;
-  text-align: center;
-  user-select: none;
-}
-.exp-end-name > span {
-  grid-area: 1 / 1;
-}
-/* Out of focus everywhere… */
-.exp-end-blur {
-  color: rgb(241 243 242 / 0.16);
-  filter: blur(14px);
-}
-/* …sharp and lit only around the pointer. */
-.exp-end-sharp {
-  color: #f1f3f2;
-  text-shadow: 0 0 40px rgb(95 184 176 / 0.6);
-  -webkit-mask-image: radial-gradient(circle 0 at var(--mx) var(--my), #000 0, transparent 100%);
-  mask-image: radial-gradient(circle 0 at var(--mx) var(--my), #000 0, transparent 100%);
-  }
-.exp-end.has-pointer .exp-end-sharp {
-  -webkit-mask-image: radial-gradient(circle 16rem at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 100%);
-  mask-image: radial-gradient(circle 16rem at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 100%);
-}
-.exp-end-halo {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(circle 22rem at var(--mx) var(--my), rgb(95 184 176 / 0.22), rgb(176 123 255 / 0.08) 45%, transparent 70%);
+  width: 100%;
+  height: 100%;
   opacity: 0;
-  transition: opacity 500ms ease;
+  transition: opacity 1200ms ease;
 }
-.exp-end.has-pointer .exp-end-halo {
+.exp-glass.is-drawn {
   opacity: 1;
 }
 .exp-end-body {
@@ -902,8 +874,4 @@ html:has(.exp-page) footer.theme-light {
 .exp-end-foot a:hover,
 .exp-end-foot button:hover {
   color: #f1f3f2;
-}
-@media (hover: none) {
-  /* No pointer to follow: the name stays softly lit as a whole. */
-  .exp-end-blur { color: rgb(241 243 242 / 0.28); }
 }

@@ -1,11 +1,8 @@
-"use client";
-
-// Closing screen of the city walk, in place of the site footer: black, the contact details,
-// and a name in very large type that stays out of focus except where the pointer passes,
-// under a soft halo that follows it.
-import { useRef } from "react";
+// Closing screen of the city walk, in place of the site footer: the contact details over a
+// background of dark melted glass that bends a little under the pointer (MeltedGlass).
 import { contact } from "@/lib/site";
 import CookieSettingsButton from "./CookieSettingsButton";
+import MeltedGlass from "./MeltedGlass";
 
 const links = [
   { label: "Email", value: contact.email, href: `mailto:${contact.email}` },
@@ -14,23 +11,9 @@ const links = [
 ];
 
 export default function ExperienceEnd() {
-  const ref = useRef<HTMLElement>(null);
-  const move = (e: React.PointerEvent) => {
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    el.style.setProperty("--my", `${e.clientY - r.top}px`);
-    el.classList.add("has-pointer");
-  };
-
   return (
-    <section ref={ref} className="exp-end" aria-labelledby="end-title" onPointerMove={move} onPointerLeave={() => ref.current?.classList.remove("has-pointer")}>
-      <div className="exp-end-name" aria-hidden="true">
-        <span className="exp-end-blur">{contact.name}</span>
-        <span className="exp-end-sharp">{contact.name}</span>
-      </div>
-      <div className="exp-end-halo" aria-hidden="true" />
+    <section className="exp-end" aria-labelledby="end-title">
+      <MeltedGlass />
       <div className="exp-end-body">
         <p className="exp-eyebrow">End of the walk</p>
         <h2 id="end-title" className="exp-h2 max-w-[18ch]">Let&apos;s talk about a Digital Project Manager role.</h2>

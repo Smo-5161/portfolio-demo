@@ -1,7 +1,7 @@
 "use client";
 
 // The city walk (/experience): scrolling moves the camera deeper and deeper into the night
-// city, down one long avenue, past one tower per portfolio section. Each project is a lit
+// city, winding between the buildings below the roofs, past one tower per portfolio section. Each project is a lit
 // floor: resting the pointer on it flies the camera into that floor and opens the project;
 // moving away closes it. On touch screens a tap opens it.
 // - Scene: the home hero's city (city/scene.ts) plus the section towers (city/landmark.ts).
@@ -25,64 +25,33 @@ export type WalkProject = {
   url?: string;
   urlLabel?: string;
 };
-export type WalkStation = { path: string; label: string; title: string; line: string; color: string; z: number; projects: WalkProject[] };
+export type WalkStation = { path: string; label: string; title: string; line: string; color: string; projects: WalkProject[] };
 
 type V3 = [number, number, number];
-type Key = { u: number; pos: V3; look: V3; hold?: "in" | "out" };
 type Floor = { s: number; k: number };
 
-/** The avenue the camera follows (x), and the side of it where the towers stand. */
-const AVENUE_X = -20;
-const TOWER_X = AVENUE_X - 30;
+/** The winding route through the city, below the roofs (x, height, z). */
+const ROUTE: V3[] = [
+  [-20, 36, 20], [-4, 34, 60], [-30, 38, 100], [-6, 36, 140], [-34, 40, 185],
+  [-8, 36, 230], [-32, 38, 275], [-12, 34, 320], [-26, 30, 370], [-18, 24, 440],
+];
+const LANE = 8; // half-width kept clear around the route
 const OPEN_DELAY = 280; // ms the pointer rests on a floor before it opens
 const CLOSE_DELAY = 380; // ms away from the floor and the panel before it closes
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const mix = (a: V3, b: V3, t: number): V3 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
+const smooth = (t: number) => t * t * (3 - 2 * t);
 const same = (a: Floor | null, b: Floor | null) => !!a && !!b && a.s === b.s && a.k === b.k;
 
-/** Scroll share of each tower: it starts after the opening shot. */
-const slotOf = (n: number, i: number) => ({ size: 0.84 / n, start: 0.05 + (i * 0.84) / n });
-/** Scroll ranges where the camera holds beside each tower. */
+/** Scroll ranges where the camera holds beside each tower (a little after the opening shot). */
 const holdRanges = (n: number): [number, number][] =>
   Array.from({ length: n }, (_, i) => {
-    const { size, start } = slotOf(n, i);
+    const size = 0.88 / n, start = 0.04 + i * size;
     return [start + size * 0.38, start + size * 0.9];
   });
-
-/**
- * Scroll timeline: the camera only moves forward (+z) and slowly lower, so the walk reads as
- * going deeper into the city. It slows into each tower, holds while its text is up, and
- * speeds away; after the last tower it sinks into the fog.
- */
-function timeline(towers: { z: number; mid: number }[]) {
-  const A = AVENUE_X;
-  const keys: Key[] = [
-    { u: 0, pos: [A, 70, -95], look: [A, 45, 80] },
-    { u: 0.05, pos: [A, 66, -70], look: [A, 44, 90] },
-  ];
-  towers.forEach((t, i) => {
-    const { size, start } = slotOf(towers.length, i);
-    const y = t.mid + 6;
-    keys.push({ u: start + size * 0.12, pos: [A + 2, y + 6, t.z - 95], look: [A - 4, y, t.z + 60] });
-    keys.push({ u: start + size * 0.42, pos: [A + 4, y, t.z - 34], look: [A - 12, y - 2, t.z], hold: "in" });
-    keys.push({ u: start + size * 0.86, pos: [A + 4, y - 1, t.z - 30], look: [A - 12, y - 3, t.z + 2], hold: "out" });
-  });
-  const last = towers[towers.length - 1];
-  keys.push({ u: 1, pos: [A, 22, last.z + 150], look: [A, 16, last.z + 340] });
-  return (u: number) => {
-    let k = 0;
-    while (k < keys.length - 2 && u > keys[k + 1].u) k++;
-    const a = keys[k], b = keys[k + 1];
-    let t = clamp01((u - a.u) / Math.max(1e-6, b.u - a.u));
-    // Ease into a hold and out of it; elsewhere a steady glide.
-    if (a.hold === "in") t = t * t * (3 - 2 * t);
-    else if (b.hold === "in") t = Math.sin((t * Math.PI) / 2);
-    else if (a.hold === "out") t = 1 - Math.cos((t * Math.PI) / 2);
-    return { pos: mix(a.pos, b.pos, t), look: mix(a.look, b.look, t) };
-  };
-}
+/** Where each tower stands along the route (share of its length). */
+const towerAt = (n: number, i: number) => 0.14 + (i + 0.5) * (0.74 / n);
 
 export default function CityExperience({ stations }: { stations: WalkStation[] }) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -174,19 +143,67 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(small ? 66 : 52, 1, 0.5, 1400);
-      // Keep clear: the avenue, the tower plots, and the space between each tower and the avenue.
+      const camera = new THREE.PerspectiveCamera(small ? 68 : 56, 1, 0.5, 1400);
+      const v3 = (p: V3) => new THREE.Vector3(p[0], p[1], p[2]);
+      const route = new THREE.CatmullRomCurve3(ROUTE.map(v3), false, "centripetal");
+      const up = new THREE.Vector3(0, 1, 0);
+
+      // Section towers beside the route, on its right, facing the point the camera holds at.
+      const n = stations.length;
+      const placed = stations.map((_, i) => {
+        const t = towerAt(n, i);
+        const p = route.getPointAt(t), dir = route.getTangentAt(t).setY(0).normalize();
+        const right = dir.clone().cross(up).normalize(); // screen right when facing along the route
+        const at = p.clone().addScaledVector(right, 24).addScaledVector(dir, 14);
+        const hold = route.getPointAt(t - 0.035);
+        const face = new THREE.Vector2(hold.x - at.x, hold.z - at.z).normalize();
+        return { t, at, hold, face: [face.x, face.y] as [number, number] };
+      });
+
+      // Keep clear: a narrow lane along the route, the tower plots, and each tower's sightline.
+      const lane = route.getSpacedPoints(240);
+      const nearSegment = (x: number, z: number, a: { x: number; z: number }, b: { x: number; z: number }, r: number) => {
+        const abx = b.x - a.x, abz = b.z - a.z, k = clamp01(((x - a.x) * abx + (z - a.z) * abz) / (abx * abx + abz * abz));
+        return Math.hypot(x - (a.x + abx * k), z - (a.z + abz * k)) < r;
+      };
       const clear = (x: number, z: number) =>
-        Math.abs(x - AVENUE_X) < 12 ||
-        stations.some((s) => {
-          const dz = z - s.z;
-          return Math.hypot(x - TOWER_X, dz) < TOWER_W / 2 + 6 || (x > TOWER_X && x < AVENUE_X && dz > -45 && dz < 12);
-        });
+        lane.some((q) => Math.abs(q.x - x) < LANE && Math.abs(q.z - z) < LANE && Math.hypot(q.x - x, q.z - z) < LANE) ||
+        placed.some((pl) => Math.hypot(x - pl.at.x, z - pl.at.z) < TOWER_W / 2 + 5 || nearSegment(x, z, pl.hold, pl.at, 9));
       const city = buildCityScene(THREE, Reflector, scene, { small, signs: false, clear });
-      const towers: Landmark[] = stations.map((s) =>
-        buildLandmark(THREE, scene, { x: TOWER_X, z: s.z, label: s.label, color: s.color, floors: s.projects.map((p) => p.short) }, Math.max(1, land(TOWER_X, s.z))),
+      const towers: Landmark[] = stations.map((s, i) =>
+        buildLandmark(
+          THREE, scene,
+          { x: placed[i].at.x, z: placed[i].at.z, face: placed[i].face, label: s.label, color: s.color, floors: s.projects.map((p) => p.short) },
+          Math.max(1, land(placed[i].at.x, placed[i].at.z)),
+        ),
       );
-      const camAt = timeline(towers.map((tw, i) => ({ z: stations[i].z, mid: tw.mid })));
+
+      // Scroll → distance along the route: slow into each tower, hold, move on; the camera
+      // never climbs out of the streets.
+      const keys: [number, number][] = [[0, 0]];
+      holds.forEach(([a, b], i) => { keys.push([a, placed[i].t - 0.04], [b, placed[i].t - 0.028]); });
+      keys.push([1, 1]);
+      const along = (u: number) => {
+        let k = 0;
+        while (k < keys.length - 2 && u > keys[k + 1][0]) k++;
+        const [ua, sa] = keys[k], [ub, sb] = keys[k + 1];
+        return lerp(sa, sb, smooth(clamp01((u - ua) / Math.max(1e-6, ub - ua))));
+      };
+      // How much the camera turns towards tower i at scroll u (0 far from it, 1 while holding).
+      const turn = (u: number, i: number) => {
+        const [a, b] = holds[i];
+        return smooth(clamp01((u - (a - 0.05)) / 0.05)) * (1 - smooth(clamp01((u - b) / 0.05)));
+      };
+      const pathView = (u: number) => {
+        const t = clamp01(along(u));
+        const pos = route.getPointAt(t);
+        const look = route.getPointAt(Math.min(1, t + 0.03)).add(new THREE.Vector3(0, -2, 0));
+        placed.forEach((pl, i) => {
+          const w = turn(u, i) * 0.62; // the tower ends up right of centre, the text on the left
+          if (w > 0) look.lerp(new THREE.Vector3(pl.at.x, towers[i].mid, pl.at.z), w);
+        });
+        return { pos, look };
+      };
 
       const composer = new EffectComposer(renderer);
       composer.addPass(new RenderPass(scene, camera));
@@ -240,22 +257,33 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       window.addEventListener("pointerdown", onDown, { passive: true });
       window.addEventListener("pointerup", onUp);
 
-      let u = target.u, zoom = 0, last = performance.now(), clock = 0, raf = 0;
-      let zoomPos: V3 = [0, 0, 0], zoomLook: V3 = [0, 0, 0];
-      const look = new THREE.Vector3();
+      let u = target.u, last = performance.now(), clock = 0, raf = 0;
+      // The camera eases towards where it should be, so scrolling, opening a floor and moving
+      // from one floor to the next are all one continuous, damped motion.
+      const start = pathView(u);
+      const camPos = start.pos.clone(), camLook = start.look.clone();
+      const goalPos = new THREE.Vector3(), goalLook = new THREE.Vector3();
       const loop = (now: number) => {
         raf = requestAnimationFrame(loop);
         if (document.hidden) { last = now; return; }
-        clock += Math.min(0.05, (now - last) / 1000); last = now;
-        u = lerp(u, target.u, 0.07);
+        const dt = Math.min(0.05, (now - last) / 1000);
+        clock += dt; last = now;
+        u = lerp(u, target.u, 1 - Math.exp(-dt * 4));
         const o = ui.current.open, h = ui.current.hover;
-        if (o) ({ pos: zoomPos, look: zoomLook } = towers[o.s].floorView(o.k));
-        zoom = lerp(zoom, o ? 1 : 0, 0.07);
-        const k = camAt(u), z = zoom * zoom * (3 - 2 * zoom);
-        const pos = mix(k.pos, zoomPos, z), lk = mix(k.look, zoomLook, z);
-        camera.position.set(pos[0], pos[1], pos[2]);
-        look.set(lk[0], lk[1], lk[2]);
-        camera.lookAt(look);
+        if (o) {
+          const fv = towers[o.s].floorView(o.k);
+          goalPos.set(fv.pos[0], fv.pos[1], fv.pos[2]);
+          goalLook.set(fv.look[0], fv.look[1], fv.look[2]);
+        } else {
+          const pv = pathView(u);
+          goalPos.copy(pv.pos);
+          goalLook.copy(pv.look);
+        }
+        const k = 1 - Math.exp(-dt * (o ? 3.2 : 6));
+        camPos.lerp(goalPos, k);
+        camLook.lerp(goalLook, k);
+        camera.position.copy(camPos);
+        camera.lookAt(camLook);
         towers.forEach((tw, s) => tw.floors.forEach((f, i) => {
           const goal = same(o, { s, k: i }) ? 1.05 : same(h, { s, k: i }) ? 1.3 : 0.8;
           const v = lerp(f.mats[0].color.r, goal, 0.15);
@@ -348,23 +376,26 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
               <button type="button" className="exp-close" onClick={() => setOpen(null)}>
                 Close ✕
               </button>
-              <p className="exp-eyebrow" style={{ color: stations[open.s].color }}>
-                {stations[open.s].title} · Floor {String(open.k + 1).padStart(2, "0")}
-              </p>
-              <h2 className="exp-h2">{proj.name}</h2>
-              <p className="text-sm text-ink-500 mt-1">{proj.period}</p>
-              {proj.cover && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={proj.cover.src} alt={proj.cover.alt} className="mt-4 w-full aspect-video object-cover object-top" />
-              )}
-              <p className="mt-4 text-ink-700">{proj.description}</p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                <a href={proj.href} className="btn btn-primary">Read the full case</a>
-                {proj.url && (
-                  <a href={proj.url} className="btn btn-secondary" target="_blank" rel="noopener">
-                    {proj.urlLabel ?? "Visit the site"} ↗
-                  </a>
+              {/* Keyed by project: moving to another floor fades the content across. */}
+              <div key={proj.id} className="exp-panel-body">
+                <p className="exp-eyebrow" style={{ color: stations[open.s].color }}>
+                  {stations[open.s].title} · Floor {String(open.k + 1).padStart(2, "0")}
+                </p>
+                <h2 className="exp-h2">{proj.name}</h2>
+                <p className="text-sm text-ink-500 mt-1">{proj.period}</p>
+                {proj.cover && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={proj.cover.src} alt={proj.cover.alt} className="mt-4 w-full aspect-video object-cover object-top" />
                 )}
+                <p className="mt-4 text-ink-700">{proj.description}</p>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <a href={proj.href} className="btn btn-primary">Read the full case</a>
+                  {proj.url && (
+                    <a href={proj.url} className="btn btn-secondary" target="_blank" rel="noopener">
+                      {proj.urlLabel ?? "Visit the site"} ↗
+                    </a>
+                  )}
+                </div>
               </div>
             </aside>
           )}
