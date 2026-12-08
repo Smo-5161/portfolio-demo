@@ -35,7 +35,7 @@ const ROUTE: V3[] = [
   [-20, 36, 20], [-4, 34, 60], [-30, 38, 100], [-6, 36, 140], [-34, 40, 185],
   [-8, 36, 230], [-32, 38, 275], [-12, 34, 320], [-26, 30, 370], [-18, 24, 440],
 ];
-const LANE = 8; // half-width kept clear around the route
+const LANE = 10; // half-width kept clear around the route
 const OPEN_DELAY = 280; // ms the pointer rests on a floor before it opens
 const CLOSE_DELAY = 380; // ms away from the floor and the panel before it closes
 
@@ -168,7 +168,10 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       };
       const clear = (x: number, z: number) =>
         lane.some((q) => Math.abs(q.x - x) < LANE && Math.abs(q.z - z) < LANE && Math.hypot(q.x - x, q.z - z) < LANE) ||
-        placed.some((pl) => Math.hypot(x - pl.at.x, z - pl.at.z) < TOWER_W / 2 + 5 || nearSegment(x, z, pl.hold, pl.at, 9));
+        placed.some((pl) =>
+          Math.hypot(x - pl.at.x, z - pl.at.z) < TOWER_W / 2 + 5 ||
+          Math.hypot(x - pl.hold.x, z - pl.hold.z) < 16 || // room around the camera while it holds
+          nearSegment(x, z, pl.hold, pl.at, 10));
       const city = buildCityScene(THREE, Reflector, scene, { small, signs: false, clear });
       const towers: Landmark[] = stations.map((s, i) =>
         buildLandmark(
