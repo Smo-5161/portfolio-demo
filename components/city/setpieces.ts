@@ -1,6 +1,7 @@
-// Things the city walk passes on its way from tower to tower, so the route feels lived in:
-// a tunnel of steel gantries, a steel truss bridge overhead, an office floor the camera flies
-// straight through, neon signs hanging from cables, and a monorail crossing with a moving train.
+// Things the city walk passes on its way from tower to tower, so the city feels lived in: an
+// elevated road with traffic and street lamps, a glass footbridge between two buildings, an
+// office floor the camera flies straight through, signs hanging from cables, a tower crane on
+// a building site, and a monorail crossing with a moving train.
 // Each piece is built in its own frame: z along the route, x across it, y up from the camera's
 // height there; `place` turns that frame into the city's.
 import type { Group, Material, Object3D, Scene } from "three";
@@ -12,9 +13,11 @@ const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
 const NEON = ["#ff3fb4", "#3fe0ff", "#ffc23f", "#b07bff", "#3fffc8"];
 
 export type Spot = { x: number; y: number; z: number; angle: number; ground: number };
-export type SetPiece = "gantries" | "truss" | "office" | "signs" | "monorail";
+export type SetPiece = "viaduct" | "footbridge" | "office" | "signs" | "crane" | "monorail";
 /** Ground each piece takes, in its own frame (x across, z along): city towers stay off it. */
-const SPAN: Record<SetPiece, [number, number]> = { gantries: [12, 24], truss: [31, 4], office: [16, 15], signs: [19, 5], monorail: [61, 4] };
+const SPAN: Record<SetPiece, [number, number]> = {
+  viaduct: [71, 7], footbridge: [24, 6], office: [16, 15], signs: [19, 5], crane: [32, 6], monorail: [61, 4],
+};
 export function occupies(kind: SetPiece, s: Spot, x: number, z: number) {
   const dx = x - s.x, dz = z - s.z, c = Math.cos(s.angle), n = Math.sin(s.angle);
   const across = dx * c - dz * n, along = dx * n + dz * c;
@@ -39,36 +42,62 @@ export function buildSetPieces(THREE: Three, scene: Scene, pieces: { kind: SetPi
     scene.add(g);
   };
 
-  // A run of square steel frames lined with neon: the camera threads through them.
-  const gantries = (s: Spot) => {
+  // An elevated road across the route, below the camera: cars in both directions, guard rails
+  // and street lamps.
+  const viaduct = (s: Spot) => {
     const g = new THREE.Group();
-    for (let k = 0; k < 5; k++) {
-      const z = (k - 2) * 9, col = neon(NEON[k % NEON.length]);
-      box(0.9, 20, 0.9, steel, -10, 0, z, g);
-      box(0.9, 20, 0.9, steel, 10, 0, z, g);
-      box(21, 0.9, 0.9, steel, 0, 10, z, g);
-      box(21, 0.9, 0.9, steel, 0, -10, z, g);
-      box(19, 0.15, 0.15, col, 0, 9.4, z, g);
-      box(0.15, 18.8, 0.15, col, -9.4, 0, z, g);
-      box(0.15, 18.8, 0.15, col, 9.4, 0, z, g);
+    const L = 140, y = -9, concrete = new THREE.MeshBasicMaterial({ color: 0x2b2a2e });
+    box(L, 1.4, 11, concrete, 0, y, 0, g);
+    for (const z of [-5.4, 5.4]) box(L, 0.9, 0.3, new THREE.MeshBasicMaterial({ color: 0x45464c }), 0, y + 1.1, z, g);
+    for (const x of [-50, -20, 20, 50]) box(3, y + s.y - s.ground, 3, concrete, x, (y - (s.y - s.ground)) / 2 - 0.7, 0, g);
+    const lampLight = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.25, 0.8), toneMapped: false });
+    for (let x = -L / 2 + 6; x < L / 2; x += 14) {
+      const z = x % 28 === 0 ? -5.2 : 5.2;
+      box(0.2, 6, 0.2, steel, x, y + 3.6, z, g);
+      box(1.6, 0.25, 0.5, lampLight, x, y + 6.6, z * 0.85, g);
     }
+    // Cars: a body, and a light at each end (white ahead, red behind).
+    const bodies = ["#7a1f1f", "#d8d8d8", "#1f2f4a", "#2a2a2a", "#b38b2c"].map((c) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(0.35) }));
+    const head = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.4, 1.2), toneMapped: false });
+    const tail = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 0.1, 0.08), toneMapped: false });
+    const cars: { o: Group; lane: number; speed: number; off: number }[] = [];
+    for (let k = 0; k < 14; k++) {
+      const lane = k % 2 ? 1 : -1, car = new THREE.Group();
+      box(4.2, 1.3, 1.9, bodies[k % bodies.length], 0, 0, 0, car);
+      box(2.4, 0.8, 1.7, bodies[(k + 2) % bodies.length], -0.3 * lane, 0.9, 0, car);
+      box(0.1, 0.3, 1.5, lane > 0 ? head : tail, 2.12, 0, 0, car);
+      box(0.1, 0.3, 1.5, lane > 0 ? tail : head, -2.12, 0, 0, car);
+      car.position.set(0, y + 1.4, lane * 2.6);
+      g.add(car);
+      cars.push({ o: car, lane, speed: 9 + (k % 5) * 1.6, off: k * 23 });
+    }
+    updates.push((t) => cars.forEach((c) => { c.o.position.x = ((((t * c.speed + c.off) * c.lane) % L) + L * 1.5) % L - L / 2; }));
     place(g, s);
   };
 
-  // A steel truss bridge across the route, just above the camera.
-  const truss = (s: Spot) => {
+  // A glass footbridge between two buildings, just above the camera, people's lights inside.
+  const footbridge = (s: Spot) => {
     const g = new THREE.Group();
-    const L = 60, y = 6, bay = 3;
-    for (const z of [-1.6, 1.6]) { box(L, 0.6, 0.6, steel, 0, y, z, g); box(L, 0.6, 0.6, steel, 0, y + 3, z, g); }
-    const pts: number[] = [];
-    for (let x = -L / 2; x < L / 2; x += bay) {
-      for (const z of [-1.6, 1.6]) pts.push(x, y, z, x + bay, y + 3, z, x + bay, y, z, x + bay, y + 3, z);
-      pts.push(x, y, -1.6, x, y, 1.6, x, y + 3, -1.6, x, y + 3, 1.6);
+    const L = 28, y = 6;
+    const frame = new THREE.MeshBasicMaterial({ color: 0x3a3f47 });
+    box(L, 0.4, 3.2, frame, 0, y, 0, g);
+    box(L, 0.3, 3.2, frame, 0, y + 3, 0, g);
+    for (let x = -L / 2; x <= L / 2; x += 2.8) for (const z of [-1.6, 1.6]) box(0.15, 3, 0.15, frame, x, y + 1.5, z, g);
+    const glass = new THREE.MeshBasicMaterial({ color: 0x8fc4d0, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide });
+    for (const z of [-1.6, 1.6]) {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(L, 3), glass);
+      p.position.set(0, y + 1.5, z);
+      g.add(p);
     }
-    const lg = new THREE.BufferGeometry();
-    lg.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-    g.add(new THREE.LineSegments(lg, steelLight));
-    for (let x = -L / 2 + 4; x < L / 2; x += 8) box(0.8, 0.12, 0.8, neon("#ffe6c0", 2.5), x, y - 0.4, 0, g); // lamps underneath
+    box(L - 1, 0.06, 0.5, new THREE.MeshBasicMaterial({ color: new THREE.Color(1.3, 1.15, 0.9), toneMapped: false }), 0, y + 2.8, 0, g);
+    for (const x of [-L / 2 - 4, L / 2 + 4]) {
+      const t = new THREE.CanvasTexture(bodyTexture());
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(1, 6);
+      const h = 60;
+      box(8, h, 10, new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(0.8, 0.8, 0.85) }), x, (s.ground - s.y) + h / 2, 0, g);
+    }
     place(g, s);
   };
 
@@ -139,7 +168,7 @@ export function buildSetPieces(THREE: Three, scene: Scene, pieces: { kind: SetPi
       tex.colorSpace = THREE.SRGBColorSpace;
       const pivot = new THREE.Group();
       pivot.position.set(x, 9, k % 2 ? 3 : -2);
-      const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 6.4), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, toneMapped: false, color: new THREE.Color(1.3, 1.3, 1.3) }));
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 6.4), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, toneMapped: false, color: new THREE.Color(0.75, 0.75, 0.75) }));
       sign.position.y = -3.6;
       pivot.add(sign);
       g.add(pivot);
@@ -154,11 +183,11 @@ export function buildSetPieces(THREE: Three, scene: Scene, pieces: { kind: SetPi
     const g = new THREE.Group();
     const L = 120, y = 9;
     box(L, 1.2, 2.2, steel, 0, y, 0, g);
-    box(L, 0.12, 0.12, neon("#3fe0ff", 2), 0, y - 0.7, 1.15, g);
+    box(L, 0.12, 0.12, neon("#3fe0ff", 0.8), 0, y - 0.7, 1.15, g);
     for (const x of [-30, 30, -56, 56]) box(1.6, y + s.y - s.ground, 1.6, steel, x, (y - (s.y - s.ground)) / 2, 0, g);
     const train = new THREE.Group();
     const shell = new THREE.MeshBasicMaterial({ color: 0x1c2128 });
-    const windows = neon("#ffd9a0", 1.8);
+    const windows = neon("#ffd9a0", 1.1);
     for (let k = 0; k < 4; k++) {
       box(11, 3, 3, shell, k * 11.6, 0, 0, train);
       box(10, 0.9, 3.05, windows, k * 11.6, 0.4, 0, train);
@@ -169,7 +198,36 @@ export function buildSetPieces(THREE: Three, scene: Scene, pieces: { kind: SetPi
     place(g, s);
   };
 
-  const build = { gantries, truss, office, signs, monorail };
+  // A tower crane on a building site beside the route, its jib slowly turning, a red light on top.
+  const crane = (s: Spot) => {
+    const g = new THREE.Group();
+    const base = s.ground - s.y, H = 70, yellow = new THREE.MeshBasicMaterial({ color: 0x8a6a12 });
+    const X = 26; // beside the route, not on it
+    const mast = new THREE.Group();
+    mast.position.set(X, base, 0);
+    const pts: number[] = [];
+    for (let y = 0; y < H; y += 2.4) for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]].map((p, i, all) => [p, all[(i + 1) % 4]]))
+      pts.push(a[0], y, a[1], b[0], y + 2.4, b[1]);
+    for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) pts.push(x, 0, z, x, H, z);
+    const lg = new THREE.BufferGeometry();
+    lg.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+    mast.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: new THREE.Color(0.55, 0.45, 0.12) })));
+    g.add(mast);
+    const head = new THREE.Group();
+    head.position.set(X, base + H, 0);
+    box(56, 1.4, 1.4, yellow, 14, 0, 0, head); // jib
+    box(3, 2.2, 2.2, yellow, -10, -0.2, 0, head); // counterweight
+    box(2.4, 2, 2.4, new THREE.MeshBasicMaterial({ color: 0x2b2f36 }), 0, -1.6, 0, head); // cab
+    box(0.06, 12, 0.06, steel, 30, -6, 0, head); // hook cable
+    box(1.2, 1.2, 1.2, yellow, 30, -12.5, 0, head);
+    const blink = new THREE.MeshBasicMaterial({ color: new THREE.Color(2, 0.1, 0.05), toneMapped: false });
+    box(0.5, 0.5, 0.5, blink, 41.5, 1, 0, head);
+    g.add(head);
+    updates.push((t) => { head.rotation.y = t * 0.05; blink.color.setRGB(Math.sin(t * 3) > 0.6 ? 2 : 0.15, 0.05, 0.03); });
+    place(g, s);
+  };
+
+  const build = { viaduct, footbridge, office, signs, crane, monorail };
   for (const p of pieces) build[p.kind](p.spot);
   return (t: number) => updates.forEach((u) => u(t));
 }

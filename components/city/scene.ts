@@ -17,9 +17,15 @@ export function buildCityScene(
   THREE: Three,
   Reflector: typeof ReflectorType,
   scene: Scene,
-  opts: CityOptions & { small: boolean },
+  opts: CityOptions & {
+    small: boolean;
+    neon?: number; // brightness of every neon and screen (default 1)
+    game?: boolean; // detailed, game-like facades (the city walk)
+  },
 ) {
   const { small } = opts;
+  const neonK = opts.neon ?? 1;
+  const look = { uNeon: { value: neonK }, uGame: { value: opts.game ? 1 : 0 } };
   const fogColor = new THREE.Color(...FOG_COLOR);
   scene.fog = new THREE.FogExp2(fogColor, FOG_DENSITY);
   const time = { value: 0 };
@@ -46,7 +52,7 @@ export function buildCityScene(
   const camUniform = { value: new THREE.Vector3() };
   const buildingMat = new THREE.ShaderMaterial({
     vertexShader: BUILDING_VS, fragmentShader: BUILDING_FS,
-    uniforms: { ...fog, uCam: camUniform, uTime: time },
+    uniforms: { ...fog, ...look, uCam: camUniform, uTime: time },
   });
   const prism = (sides: number) => {
     const g = new THREE.CylinderGeometry(0.5, 0.5, 1, sides).translate(0, 0.5, 0);
@@ -112,7 +118,7 @@ export function buildCityScene(
     g.setAttribute("aInfo", new THREE.InstancedBufferAttribute(new Float32Array(items.flatMap((it) => it.info)), 3));
     const mesh = new THREE.InstancedMesh(g, new THREE.ShaderMaterial({
       vertexShader: PANEL_VS, fragmentShader: PANEL_FS,
-      uniforms: { ...fog, uTime: time, uAtlas: { value: tex }, uCells: { value: new THREE.Vector2(cells[0], cells[1]) }, uFrame: { value: frame ? 1 : 0 } },
+      uniforms: { ...fog, ...look, uTime: time, uAtlas: { value: tex }, uCells: { value: new THREE.Vector2(cells[0], cells[1]) }, uFrame: { value: frame ? 1 : 0 } },
     }), items.length);
     items.forEach((it, i) => mesh.setMatrixAt(i, it.m));
     mesh.frustumCulled = false;
@@ -183,7 +189,7 @@ export function buildCityScene(
   const lg = new THREE.BufferGeometry();
   lg.setAttribute("position", new THREE.Float32BufferAttribute(linePos, 3));
   lg.setAttribute("color", new THREE.Float32BufferAttribute(lineCol, 3));
-  const lines = new THREE.LineSegments(lg, new THREE.ShaderMaterial({ vertexShader: LINE_VS, fragmentShader: LINE_FS, uniforms: { ...fog } }));
+  const lines = new THREE.LineSegments(lg, new THREE.ShaderMaterial({ vertexShader: LINE_VS, fragmentShader: LINE_FS, uniforms: { ...fog, ...look } }));
   lines.frustumCulled = false;
   scene.add(lines);
 
@@ -216,7 +222,7 @@ export function buildCityScene(
   };
   instanced(new THREE.CylinderGeometry(0.08, 0.5, 1, 6).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ color: 0x3a3646, roughness: 0.5, metalness: 0.6 }), spireItems);
   const rings = instanced(new THREE.TorusGeometry(1, 0.06, 6, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), ringItems.map((it) => it.m));
-  ringItems.forEach((it, i) => rings.setColorAt(i, new THREE.Color(it.c[0], it.c[1], it.c[2])));
+  ringItems.forEach((it, i) => rings.setColorAt(i, new THREE.Color(it.c[0], it.c[1], it.c[2]).multiplyScalar(neonK)));
   const beaconMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 0.3, 0.2), toneMapped: false });
   instanced(new THREE.SphereGeometry(0.45, 8, 6), beaconMat, beaconItems);
 
@@ -269,7 +275,7 @@ export function buildCityScene(
     camUniform.value.set(cam.x, cam.y, cam.z);
     time.value = t;
     waterUniforms.uTime.value = t;
-    beaconMat.color.setRGB(0.3 + 3.7 * Math.max(0, Math.sin(t * 2.2)), 0.2, 0.15);
+    beaconMat.color.setRGB((0.3 + 3.7 * Math.max(0, Math.sin(t * 2.2))) * neonK, 0.2 * neonK, 0.15 * neonK);
     moveTraffic(t);
   };
   return { tick, water, towers, fog, time, buildingMat };

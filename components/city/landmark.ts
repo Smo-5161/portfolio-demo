@@ -116,7 +116,7 @@ export function buildLandmark(THREE: Three, scene: Scene, spec: LandmarkSpec, gr
   });
 
   // Neon edges up the four corners, in the section's colour.
-  const edge = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(2.2), toneMapped: false });
+  const edge = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(0.9), toneMapped: false });
   for (const [ex, ez] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
     const bar = new THREE.Mesh(new THREE.BoxGeometry(0.25, height, 0.25), edge);
     bar.position.set(x + (ex * W) / 2, groundY + height / 2, z + (ez * W) / 2);
@@ -127,7 +127,7 @@ export function buildLandmark(THREE: Three, scene: Scene, spec: LandmarkSpec, gr
   const sign = tex(signTexture(spec.label, color));
   const top = groundY + height;
   for (let s = 0; s < 4; s++) {
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(W - 1, (W - 1) / 4), new THREE.MeshBasicMaterial({ map: sign, toneMapped: false, color: new THREE.Color(1.15, 1.15, 1.15) }));
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(W - 1, (W - 1) / 4), new THREE.MeshBasicMaterial({ map: sign, toneMapped: false, color: new THREE.Color(0.85, 0.85, 0.85) }));
     const a = (s * Math.PI) / 2;
     plane.position.set(x + Math.sin(a) * (W / 2 + 0.05), top + W / 8 + 0.5, z - Math.cos(a) * (W / 2 + 0.05));
     plane.rotation.y = Math.PI - a;

@@ -36,11 +36,11 @@ const ROUTE: V3[] = [
   [-20, 36, 20], [-4, 34, 60], [-30, 38, 100], [-6, 36, 140], [-34, 40, 185],
   [-8, 36, 230], [-32, 38, 275], [-12, 34, 320], [-26, 30, 370], [-18, 24, 440],
 ];
-const LANE = 10; // half-width kept clear around the route
+const LANE = 13; // half-width kept clear around the route
 /** What the route passes between the towers, and where (share of its length). */
 const PIECES: [SetPiece, number][] = [
-  ["gantries", 0.06], ["truss", 0.14], ["office", 0.33], ["signs", 0.4],
-  ["monorail", 0.58], ["truss", 0.63], ["office", 0.84], ["gantries", 0.93],
+  ["viaduct", 0.06], ["footbridge", 0.13], ["office", 0.33], ["signs", 0.4], ["crane", 0.55],
+  ["monorail", 0.6], ["footbridge", 0.63], ["office", 0.84], ["viaduct", 0.93],
 ];
 /** The opening shot, high above the city; the first scroll dives from it into the streets. */
 const OVERVIEW = { pos: [-10, 175, -150] as V3, look: [-15, 40, 160] as V3 };
@@ -196,7 +196,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
           Math.hypot(x - pl.hold.x, z - pl.hold.z) < 24 || // room around the camera while it holds
           nearSegment(x, z, pl.hold, pl.at, 10)) ||
         pieces.some((pc) => occupies(pc.kind, pc.spot, x, z));
-      const city = buildCityScene(THREE, Reflector, scene, { small, signs: false, clear });
+      const city = buildCityScene(THREE, Reflector, scene, { small, signs: false, clear, neon: 0.45, game: true });
       const towers: Landmark[] = stations.map((s, i) =>
         buildLandmark(
           THREE, scene,
@@ -246,7 +246,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
 
       const composer = new EffectComposer(renderer);
       composer.addPass(new RenderPass(scene, camera));
-      composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), small ? 0.8 : 0.95, 0.55, 0.95));
+      composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), small ? 0.45 : 0.5, 0.4, 0.9));
       composer.addPass(new OutputPass());
 
       const resize = () => {
@@ -297,11 +297,10 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       window.addEventListener("pointerup", onUp);
 
       let u = target.u, last = performance.now(), clock = 0, raf = 0;
-      // The camera eases towards where it should be, so scrolling, opening a floor and moving
-      // from one floor to the next are all one continuous, damped motion.
-      const start = pathView(u);
-      const camPos = start.pos.clone(), camLook = start.look.clone();
+      const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
       const goalPos = new THREE.Vector3(), goalLook = new THREE.Vector3();
+      const floorPos = new THREE.Vector3(), floorLook = new THREE.Vector3();
+      let zoom = 0;
       const loop = (now: number) => {
         raf = requestAnimationFrame(loop);
         if (document.hidden) { last = now; return; }
@@ -309,22 +308,26 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         clock += dt; last = now;
         u = lerp(u, target.u, 1 - Math.exp(-dt * 4));
         const o = ui.current.open, h = ui.current.hover;
+        // The camera stays on the route (only the scroll is smoothed, so it can never cut
+        // through a building); opening a floor blends towards that floor's view, and moving to
+        // another floor glides the target, both damped.
         if (o) {
           const fv = towers[o.s].floorView(o.k);
           goalPos.set(fv.pos[0], fv.pos[1], fv.pos[2]);
           goalLook.set(fv.look[0], fv.look[1], fv.look[2]);
-        } else {
-          const pv = pathView(u);
-          goalPos.copy(pv.pos);
-          goalLook.copy(pv.look);
+          if (zoom < 0.01) { floorPos.copy(goalPos); floorLook.copy(goalLook); }
         }
-        const k = 1 - Math.exp(-dt * (o ? 3.2 : 6));
-        camPos.lerp(goalPos, k);
-        camLook.lerp(goalLook, k);
+        const kf = 1 - Math.exp(-dt * 3.5);
+        floorPos.lerp(goalPos, kf);
+        floorLook.lerp(goalLook, kf);
+        zoom = lerp(zoom, o ? 1 : 0, 1 - Math.exp(-dt * 3));
+        const pv = pathView(u), z = smooth(zoom);
+        camPos.copy(pv.pos).lerp(floorPos, z);
+        camLook.copy(pv.look).lerp(floorLook, z);
         camera.position.copy(camPos);
         camera.lookAt(camLook);
         towers.forEach((tw, s) => tw.floors.forEach((f, i) => {
-          const goal = same(o, { s, k: i }) ? 1.05 : same(h, { s, k: i }) ? 1.3 : 0.8;
+          const goal = same(o, { s, k: i }) ? 0.85 : same(h, { s, k: i }) ? 1.05 : 0.65;
           const v = lerp(f.mats[0].color.r, goal, 0.15);
           f.mats.forEach((m) => m.color.setRGB(v, v, v));
         }));
