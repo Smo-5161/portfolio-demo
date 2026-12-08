@@ -13,6 +13,27 @@ export const FOG_DENSITY = 0.0032;
 
 type Three = typeof import("three");
 
+/** One 10 m city block as a ground tile: a sidewalk square, asphalt around it, a dashed centre
+ *  line and a crossing; repeated over the ground so the streets run between the towers. */
+function streetTexture(THREE: Three) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#2a2a31"; g.fillRect(0, 0, 128, 128); // asphalt
+  g.fillStyle = "#4a4850"; g.fillRect(22, 22, 84, 84); // sidewalk
+  g.fillStyle = "#3a3940"; g.fillRect(26, 26, 76, 76); // the block itself
+  g.fillStyle = "#9a9486";
+  for (let k = 0; k < 128; k += 16) { g.fillRect(k + 4, 0, 7, 2); g.fillRect(0, k + 4, 2, 7); } // centre lines
+  for (let k = 0; k < 6; k++) g.fillRect(4 + k * 3, 30, 2, 12); // a zebra crossing
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(90, 90);
+  t.offset.set(0.5, 0.1); // streets between the towers, which stand on the 10 m grid
+  t.anisotropy = 8;
+  return t;
+}
+
 export function buildCityScene(
   THREE: Three,
   Reflector: typeof ReflectorType,
@@ -20,12 +41,15 @@ export function buildCityScene(
   opts: CityOptions & {
     small: boolean;
     neon?: number; // brightness of every neon and screen (default 1)
-    game?: boolean; // detailed, game-like facades (the city walk)
+    lift?: boolean; // brighter facades and more lit windows, no all-dark towers (the city walk)
+    streets?: boolean; // asphalt, sidewalks and road markings on the ground instead of dark earth
   },
 ) {
   const { small } = opts;
   const neonK = opts.neon ?? 1;
-  const look = { uNeon: { value: neonK }, uGame: { value: opts.game ? 1 : 0 } };
+  const look = { uNeon: { value: neonK }, uLift: { value: opts.lift ? 1 : 0 } };
+  // Without the signs, no lettering anywhere: no blade signs, posters without words.
+  const words = opts.signs !== false;
   const fogColor = new THREE.Color(...FOG_COLOR);
   scene.fog = new THREE.FogExp2(fogColor, FOG_DENSITY);
   const time = { value: 0 };
@@ -44,7 +68,7 @@ export function buildCityScene(
   const gp = ground.attributes.position;
   for (let k = 0; k < gp.count; k++) gp.setY(k, land(gp.getX(k), gp.getZ(k)));
   ground.computeVertexNormals();
-  scene.add(new THREE.Mesh(ground, new THREE.MeshStandardMaterial({ color: 0x141119, roughness: 0.95 })));
+  scene.add(new THREE.Mesh(ground, opts.streets ? new THREE.MeshBasicMaterial({ map: streetTexture(THREE) }) : new THREE.MeshStandardMaterial({ color: 0x141119, roughness: 0.95 })));
   scene.add(new THREE.HemisphereLight(0x6d5aa0, 0x120c16, 0.9));
 
   // Buildings: one instanced mesh per shape, all with the same shader
@@ -130,7 +154,7 @@ export function buildCityScene(
     const span = face === 0 ? t.w : t.d;
     const bw = span * 0.9, bh = Math.min((t.top - t.yb) * 0.5, bw * (1.2 + hash(t.seed, 9, 9) * 1.2));
     const yc = t.yb + (t.top - t.yb) * (0.3 + hash(t.seed, 10, 10) * 0.4);
-    const kind = hash(t.seed, 7, 7) < 0.5 ? 4 : Math.floor(hash(t.seed, 11, 11) * 4);
+    const kind = words && hash(t.seed, 7, 7) < 0.5 ? 4 : Math.floor(hash(t.seed, 11, 11) * 4);
     return { m: place(t, face, 0, bw, bh, yc), info: [hash(t.seed, 6, 6) * 100, kind, Math.floor(hash(t.seed, 12, 12) * 8)] };
   });
   panelSet(posterAtlas(), POSTER_CELLS, true, screens);
@@ -140,7 +164,7 @@ export function buildCityScene(
     const yc = t.yb + 2 + bh / 2 + hash(t.seed, 16, 16) * Math.max(0, t.top - t.yb - bh - 4);
     return { m: place(t, 0, corner, bw, bh, yc), info: [hash(t.seed, 17, 17) * 100, 4, Math.floor(hash(t.seed, 18, 18) * BLADE_CELLS[0])] };
   });
-  panelSet(bladeAtlas(), BLADE_CELLS, false, blades);
+  if (words) panelSet(bladeAtlas(), BLADE_CELLS, false, blades);
 
   // Neon and steel lines: tower bracing, hologram outlines, bridge cables
   const linePos: number[] = [], lineCol: number[] = [];

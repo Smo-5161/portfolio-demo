@@ -1,10 +1,10 @@
-// The city walk: a second, more creative way through the portfolio. One tower per section, one
-// lit floor per project (components/CityExperience.tsx), and a closing screen in place of the
-// site footer (components/ExperienceEnd.tsx). A prototype: noindex, outside the
-// sitemap and llms.txt; the classic portfolio stays the main entry.
+// The city walk: a second, more creative way through the portfolio. From the Earth seen from
+// space down into the streets and back out, one tower per section, one lit floor per project,
+// and the contact details at the end in place of the footer (components/CityExperience.tsx).
+// A prototype: noindex, outside the sitemap and llms.txt; the classic portfolio stays the main
+// entry.
 import type { Metadata } from "next";
 import CityExperience, { type WalkStation } from "@/components/CityExperience";
-import ExperienceEnd from "@/components/ExperienceEnd";
 import { SECTION_LINES, projectCover } from "@/lib/portfolio-data";
 import { formatPeriod } from "@/lib/site";
 import type { Project } from "@/lib/types";
@@ -46,7 +46,6 @@ export default function ExperiencePage() {
   return (
     <main className="exp-page">
       <CityExperience stations={stations} />
-      <ExperienceEnd />
     </main>
   );
 }

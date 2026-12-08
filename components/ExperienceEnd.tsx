@@ -1,8 +1,7 @@
-// Closing screen of the city walk, in place of the site footer: the contact details over a
-// background of dark melted glass that bends a little under the pointer (MeltedGlass).
+// Closing screen of the city walk, in place of the site footer: the contact details, shown over
+// the dark Earth once the camera has pulled back into space (CityExperience).
 import { contact } from "@/lib/site";
 import CookieSettingsButton from "./CookieSettingsButton";
-import MeltedGlass from "./MeltedGlass";
 
 const links = [
   { label: "Email", value: contact.email, href: `mailto:${contact.email}` },
@@ -10,10 +9,9 @@ const links = [
   { label: "LinkedIn", value: "linkedin.com/in/antoine-smolar", href: contact.linkedin, external: true },
 ];
 
-export default function ExperienceEnd() {
+export default function ExperienceEnd({ on }: { on: boolean }) {
   return (
-    <section className="exp-end" aria-labelledby="end-title">
-      <MeltedGlass />
+    <section className={`exp-end ${on ? "is-on" : ""}`} aria-labelledby="end-title" data-ui={on ? "" : undefined}>
       <div className="exp-end-body">
         <p className="exp-eyebrow">End of the walk</p>
         <h2 id="end-title" className="exp-h2 max-w-[18ch]">Let&apos;s talk about a Digital Project Manager role.</h2>

@@ -10,10 +10,10 @@ vec3 applyFog(vec3 c, float depth) {
 }`;
 
 // Look of the scene: uNeon scales every neon and screen (1 on the home hero, lower in the city
-// walk); uGame switches the facades to the more detailed, game-like architecture of the walk.
+// walk); uLift brightens the facades and lights more windows, so no tower is a black block.
 const LOOK = /* glsl */ `
 uniform float uNeon;
-uniform float uGame;`;
+uniform float uLift;`;
 
 const HASH = /* glsl */ `
 float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }`;
@@ -59,60 +59,6 @@ ${FOG}
 ${HASH}
 ${LOOK}
 
-// The walk's facades: storeys, framed windows with lit rooms, blinds and curtains, balconies,
-// air-conditioning units, corner pillars, a cornice and shops at street level.
-vec3 gameFacade(float u, float halfW, float h, float edgeDist, float faceId, float seed, float diff, float fres, vec3 sky, out vec3 emis) {
-  emis = vec3(0.0);
-  float kind = hash(vec3(seed, 4.0, 4.0));
-  bool glass = kind > 0.62 && kind < 0.86;
-  vec3 base = kind < 0.32 ? vec3(0.34, 0.3, 0.27) : kind < 0.62 ? vec3(0.32, 0.15, 0.11) : glass ? vec3(0.08, 0.12, 0.16) : vec3(0.26, 0.27, 0.3);
-  base *= 0.55 + 0.45 * hash(vec3(seed, 5.0, 5.0));
-  vec3 col = base * (0.16 + 0.26 * diff);
-  float fh = 3.4, storey = floor(h / fh), fy = fract(h / fh);
-  float bayW = glass ? 1.6 : 2.0 + 1.4 * hash(vec3(seed, 9.0, 1.0));
-  float bx = (u + halfW) / bayW, bay = floor(bx), fx = fract(bx);
-  // shops at street level
-  if (h < 4.6) {
-    float shop = step(0.06, fx) * step(fx, 0.94) * step(0.06, h / 4.6) * step(h / 4.6, 0.78);
-    vec3 awn = vec3(0.9, 0.25, 0.2);
-    float a = hash(vec3(bay, seed, 7.0));
-    awn = a < 0.33 ? vec3(0.15, 0.55, 0.5) : a < 0.66 ? vec3(0.85, 0.6, 0.2) : awn;
-    col = mix(col, awn * 0.25, step(0.8, h / 4.6) * step(h / 4.6, 0.95));
-    emis += vec3(1.0, 0.78, 0.5) * shop * (0.35 + 0.4 * hash(vec3(bay, seed, 8.0)));
-    return col;
-  }
-  // window opening in each bay and storey
-  float x0 = glass ? 0.04 : 0.2, x1 = glass ? 0.96 : 0.8, y0 = glass ? 0.14 : 0.28, y1 = glass ? 0.98 : 0.86;
-  float win = step(x0, fx) * step(fx, x1) * step(y0, fy) * step(fy, y1);
-  float frame = (1.0 - win) * step(x0 - 0.05, fx) * step(fx, x1 + 0.05) * step(y0 - 0.06, fy) * step(fy, y1 + 0.05);
-  col += vec3(0.08) * frame * (glass ? 0.4 : 1.0);
-  col += base * 0.35 * step(fy, 0.07) * (1.0 - win); // floor slab
-  // corner pillars and the cornice
-  col = mix(col, base * 0.5, (1.0 - smoothstep(0.35, 0.5, edgeDist)) * (glass ? 0.3 : 1.0));
-  // the room behind the glass
-  vec3 cell = vec3(bay, storey, seed + faceId);
-  float lit = step(0.42, hash(cell)) * step(0.25, hash(vec3(storey, seed, faceId)));
-  float wx = (fx - x0) / (x1 - x0), wy = (fy - y0) / (y1 - y0);
-  vec3 wc = hash(cell + 3.0) < (glass ? 0.7 : 0.25) ? vec3(0.75, 0.88, 1.0) : vec3(1.0, 0.68, 0.38);
-  float room = (0.55 + 0.45 * (1.0 - abs(wx - 0.5) * 2.0)) * (0.65 + 0.35 * wy) + 0.4 * step(0.9, wy);
-  float k = hash(cell + 5.0);
-  if (k > 0.82) room *= 0.6 + 0.4 * step(0.45, fract(wy * 9.0)); // blinds
-  else if (k > 0.65) room *= mix(0.35, 1.0, step(0.32, wx)); // a curtain drawn across
-  emis += wc * room * lit * win * (0.32 + 0.3 * hash(cell + 7.0));
-  vec3 glassCol = vec3(0.05, 0.075, 0.1) * (0.7 + 0.6 * hash(cell + 11.0)) + vec3(0.12, 0.14, 0.2) * fres;
-  col = mix(col, glassCol, win * (1.0 - lit * 0.6));
-  // balconies on homes: a slab and a railing under the windows
-  if (!glass && kind < 0.62 && hash(vec3(seed, 11.0, faceId)) > 0.45) {
-    float rail = step(fy, 0.26) * step(0.1, fy) * step(0.12, fx) * step(fx, 0.88);
-    float bars = step(0.5, fract(fx * 22.0));
-    col = mix(col, vec3(0.18, 0.19, 0.21) * (0.4 + 0.6 * diff), rail * (0.55 + 0.45 * bars));
-  }
-  // air-conditioning units under some windows
-  float ac = step(0.86, hash(cell + 9.0)) * step(0.58, fx) * step(fx, 0.84) * step(0.1, fy) * step(fy, 0.26);
-  col = mix(col, vec3(0.42, 0.43, 0.45) * (0.3 + 0.5 * diff), ac);
-  return col;
-}
-
 void main() {
   vec3 n = normalize(vN);
   float side = 1.0 - abs(n.y);
@@ -122,7 +68,7 @@ void main() {
   vec3 V = normalize(uCam - vWorld);
   float fres = pow(1.0 - max(dot(V, n), 0.0), 4.0);
   vec3 sky = mix(vec3(0.4, 0.12, 0.3), vec3(0.08, 0.06, 0.2), clamp(vWorld.y / 160.0, 0.0, 1.0));
-  vec3 col = vBody * diff;
+  vec3 col = vBody * diff * (1.0 + 1.6 * uLift);
   vec3 emis = vec3(0.0);
   float h = vLocal.y;
 
@@ -156,22 +102,14 @@ void main() {
     float lit = step(0.8, hash(vec3(c, seed)));
     float win = step(0.35, f.x) * step(f.x, 0.65) * step(0.3, f.y) * step(f.y, 0.6);
     emis += vec3(1.0, 0.62, 0.3) * lit * win * side * 0.7;
-  } else if (side > 0.5 && uGame > 0.5) {
-    vec3 ge;
-    col = gameFacade(u, halfW, h, edgeDist, faceId, seed, diff, fres, sky, ge);
-    emis += ge;
-    col = mix(col, col * 1.4 + 0.04, step(vSize.y - 0.7, h)); // parapet
-    col += vec3(0.05, 0.015, 0.08) * exp(-vWorld.y / 14.0);
-    if (style > 0.5 && style < 1.5) emis += vLed * smoothstep(2.75, 2.95, abs(fract(h / 6.0) - 0.5) * 6.0) * 3.0 * uNeon;
-    else if (style > 1.5 && style < 2.5) emis += vLed * (1.0 - smoothstep(0.08, 0.3, edgeDist)) * step(vSize.y * 0.7, h) * 3.0 * uNeon;
   } else if (side > 0.5) {
     vec2 q = vec2((u + halfW) / 1.05, h / 1.35);
     vec2 c = floor(q), f = fract(q);
     float win = step(0.16, f.x) * step(f.x, 0.74) * step(0.2, f.y) * step(f.y, 0.8);
     float r = hash(vec3(c, seed + faceId));
     // whole floors tend to be lit or dark together, like offices and flats
-    float floorLit = step(0.35, hash(vec3(c.y, seed, faceId)));
-    float lit = step(0.45, r) * floorLit;
+    float floorLit = step(mix(0.35, 0.12, uLift), hash(vec3(c.y, seed, faceId)));
+    float lit = step(mix(0.45, 0.3, uLift), r) * floorLit;
     // offices (tall towers) mostly cool white, homes mostly warm
     float cool = vSize.y > 40.0 ? 0.75 : 0.12;
     vec3 wc = mix(vec3(1.0, 0.66, 0.34), vec3(0.72, 0.88, 1.0), step(1.0 - cool, hash(vec3(c.yx, seed))));
@@ -195,7 +133,7 @@ void main() {
       emis += vLed * (1.0 - smoothstep(0.0, vSize.y * 0.6, h)) * 0.45 * uNeon;
     }
   } else {
-    col = uGame > 0.5 ? vBody * 2.5 + sky * 0.06 : vBody * 0.6 + sky * 0.1;
+    col = vBody * 0.6 + sky * 0.1;
     if (style > 0.5 && style < 3.5) {
       float rim = round ? 0.5 * vSize.x - length(vLocal.xz) : min(0.5 * vSize.x - abs(vLocal.x), 0.5 * vSize.z - abs(vLocal.z));
       emis += vLed * (1.0 - smoothstep(0.08, 0.3, rim)) * 2.5 * uNeon;

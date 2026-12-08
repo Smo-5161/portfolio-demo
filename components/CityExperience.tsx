@@ -13,6 +13,8 @@ import type { Mesh, WebGLRenderer } from "three";
 import { buildCityScene } from "./city/scene";
 import { buildLandmark, TOWER_W, type Landmark } from "./city/landmark";
 import { buildSetPieces, occupies, type SetPiece, type Spot } from "./city/setpieces";
+import { buildSpace } from "./city/space";
+import ExperienceEnd from "./ExperienceEnd";
 import { land } from "./city/layout";
 
 export type WalkProject = {
@@ -39,12 +41,21 @@ const ROUTE: V3[] = [
 const LANE = 13; // half-width kept clear around the route
 /** What the route passes between the towers, and where (share of its length). */
 const PIECES: [SetPiece, number][] = [
-  ["viaduct", 0.06], ["footbridge", 0.13], ["office", 0.33], ["signs", 0.4], ["crane", 0.55],
+  ["viaduct", 0.06], ["footbridge", 0.13], ["office", 0.33], ["crane", 0.55],
   ["monorail", 0.6], ["footbridge", 0.63], ["office", 0.84], ["viaduct", 0.93],
 ];
 /** The opening shot, high above the city; the first scroll dives from it into the streets. */
 const OVERVIEW = { pos: [-10, 175, -150] as V3, look: [-15, 40, 160] as V3 };
-const DIVE: [number, number] = [0.015, 0.075]; // scroll range of the dive
+// Scroll phases: the Earth from space, a fast zoom down to the city (a cut through black at
+// SPACE_IN), the dive into the streets, the walk, then a cut at SPACE_OUT back into space,
+// pulling away from the Earth, now dark, while the contact details appear.
+const SPACE_IN = 0.07;
+const DIVE: [number, number] = [0.075, 0.13];
+const ROUTE_END = 0.9;
+const SPACE_OUT = 0.92;
+const CUT = 0.012; // half-width of each cut through black
+/** Opacity of the black cut at scroll u. */
+const cutAt = (u: number) => Math.max(0, 1 - Math.abs(u - SPACE_IN) / CUT, 1 - Math.abs(u - SPACE_OUT) / CUT);
 const OPEN_DELAY = 280; // ms the pointer rests on a floor before it opens
 const CLOSE_DELAY = 380; // ms away from the floor and the panel before it closes
 
@@ -56,7 +67,7 @@ const same = (a: Floor | null, b: Floor | null) => !!a && !!b && a.s === b.s && 
 /** Scroll ranges where the camera holds beside each tower (after the dive). */
 const holdRanges = (n: number): [number, number][] =>
   Array.from({ length: n }, (_, i) => {
-    const size = (0.98 - DIVE[1]) / n, start = DIVE[1] + i * size;
+    const size = (ROUTE_END - DIVE[1]) / n, start = DIVE[1] + i * size;
     return [start + size * 0.38, start + size * 0.9];
   });
 /** Where each tower stands along the route (share of its length). */
@@ -196,7 +207,8 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
           Math.hypot(x - pl.hold.x, z - pl.hold.z) < 24 || // room around the camera while it holds
           nearSegment(x, z, pl.hold, pl.at, 10)) ||
         pieces.some((pc) => occupies(pc.kind, pc.spot, x, z));
-      const city = buildCityScene(THREE, Reflector, scene, { small, signs: false, clear, neon: 0.45, game: true });
+      const city = buildCityScene(THREE, Reflector, scene, { small, signs: false, clear, neon: 0.45, lift: true, streets: true });
+      const space = buildSpace(THREE);
       const towers: Landmark[] = stations.map((s, i) =>
         buildLandmark(
           THREE, scene,
@@ -211,7 +223,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       // streets the camera never climbs out of them.
       const keys: [number, number][] = [[DIVE[1], 0]];
       holds.forEach(([a, b], i) => { keys.push([a, placed[i].t - 0.075], [b, placed[i].t - 0.062]); });
-      keys.push([1, 1]);
+      keys.push([ROUTE_END, 1]);
       const along = (u: number) => {
         if (u <= DIVE[1]) return 0;
         let k = 0;
@@ -257,6 +269,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         city.water.getRenderTarget().setSize(Math.round(W * k), Math.round(H * k));
         camera.aspect = W / H;
         camera.updateProjectionMatrix();
+        space.resize(W / H);
       };
       resize();
 
@@ -333,7 +346,15 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         }));
         city.tick(clock, camera.position);
         tickPieces(clock);
-        composer.render();
+        if (u < SPACE_IN || u > SPACE_OUT) {
+          // In space: zooming in at the start, pulling out over the dark Earth at the end.
+          const zoomIn = Math.pow(clamp01(u / SPACE_IN), 1.6);
+          const zoomOut = 1 - smooth(clamp01((u - SPACE_OUT) / (1 - SPACE_OUT)));
+          space.update(clock, u < SPACE_IN ? zoomIn : zoomOut, u < SPACE_IN ? 0 : 1);
+          renderer.render(space.scene, space.camera);
+        } else {
+          composer.render();
+        }
         canvas.classList.add("is-drawn");
       };
       raf = requestAnimationFrame(loop);
@@ -364,20 +385,20 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
   const hp = hover ? stations[hover.s].projects[hover.k] : null;
 
   return (
-    <div ref={wrapRef} className="exp" style={{ height: `${(stations.length * 2 + 2) * 100}svh` }}>
+    <div ref={wrapRef} className="exp" style={{ height: `${(stations.length * 2 + 4) * 100}svh` }}>
       <div className="exp-stage">
         <canvas ref={canvasRef} className="exp-canvas" aria-hidden="true" />
-        {/* The city sinks into darkness before the closing screen. */}
-        <div className="exp-fade" style={{ opacity: clamp01((progress - 0.9) / 0.1) }} aria-hidden="true" />
+        {/* Black cuts between space and the city. */}
+        <div className="exp-fade" style={{ opacity: cutAt(progress) }} aria-hidden="true" />
         <div className={`exp-ui ${(active >= 0 || progress < 0.02) && !open ? "has-text" : ""}`}>
           <a href="/" className="exp-back" data-ui>
             ← Classic portfolio
           </a>
 
           <div className={`exp-intro ${progress < 0.02 ? "is-on" : ""}`}>
-            <p className="exp-eyebrow">Antoine Smolar · Portfolio</p>
-            <h1 className="exp-title">A city of projects</h1>
-            <p className="exp-lede">Each tower is a part of my work, each lit floor a project. Scroll to go deeper into the city.</p>
+            <p className="exp-eyebrow">Portfolio</p>
+            <h1 className="exp-title">Antoine Smolar</h1>
+            <p className="exp-lede">Each tower is a part of my work, each lit floor a project. Scroll down to the city.</p>
             <p className="exp-hint">Scroll</p>
           </div>
 
@@ -442,6 +463,8 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
               </div>
             </aside>
           )}
+
+          <ExperienceEnd on={progress > 0.97} />
         </div>
       </div>
     </div>
