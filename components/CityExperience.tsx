@@ -43,7 +43,7 @@ const PIECES: [SetPiece, number][] = [
   ["monorail", 0.58], ["truss", 0.63], ["office", 0.84], ["gantries", 0.93],
 ];
 /** The opening shot, high above the city; the first scroll dives from it into the streets. */
-const OVERVIEW = { pos: [-10, 210, -170] as V3, look: [-15, 30, 130] as V3 };
+const OVERVIEW = { pos: [-10, 175, -150] as V3, look: [-15, 40, 160] as V3 };
 const DIVE: [number, number] = [0.015, 0.075]; // scroll range of the dive
 const OPEN_DELAY = 280; // ms the pointer rests on a floor before it opens
 const CLOSE_DELAY = 380; // ms away from the floor and the panel before it closes
@@ -157,13 +157,19 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       const route = new THREE.CatmullRomCurve3(ROUTE.map(v3), false, "centripetal");
       const up = new THREE.Vector3(0, 1, 0);
 
-      // Section towers beside the route, on its right, facing the point the camera holds at.
+      // Section towers beside the route, on its right, facing the point the camera holds at,
+      // and far enough from every part of the route that the camera never brushes them.
       const n = stations.length;
+      const samples = route.getSpacedPoints(300);
+      const roomFrom = (q: { x: number; z: number }) => Math.min(...samples.map((r) => Math.hypot(r.x - q.x, r.z - q.z)));
       const placed = stations.map((_, i) => {
         const t = towerAt(n, i);
         const p = route.getPointAt(t), dir = route.getTangentAt(t).setY(0).normalize();
         const right = dir.clone().cross(up).normalize(); // screen right when facing along the route
-        const at = p.clone().addScaledVector(right, 28).addScaledVector(dir, 10);
+        let side = 28;
+        const spotFor = (d: number) => p.clone().addScaledVector(right, d).addScaledVector(dir, 10);
+        while (side < 70 && roomFrom(spotFor(side)) < TOWER_W / 2 + 16) side += 4;
+        const at = spotFor(side);
         const hold = route.getPointAt(t - 0.068);
         const face = new THREE.Vector2(hold.x - at.x, hold.z - at.z).normalize();
         return { t, at, hold, face: [face.x, face.y] as [number, number] };
@@ -178,7 +184,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
 
       // Keep clear: a narrow lane along the route, the tower plots, each tower's sightline and
       // the ground the set pieces stand on.
-      const lane = route.getSpacedPoints(240);
+      const lane = samples;
       const nearSegment = (x: number, z: number, a: { x: number; z: number }, b: { x: number; z: number }, r: number) => {
         const abx = b.x - a.x, abz = b.z - a.z, k = clamp01(((x - a.x) * abx + (z - a.z) * abz) / (abx * abx + abz * abz));
         return Math.hypot(x - (a.x + abx * k), z - (a.z + abz * k)) < r;

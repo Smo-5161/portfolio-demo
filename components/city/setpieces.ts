@@ -93,7 +93,7 @@ export function buildSetPieces(THREE: Three, scene: Scene, pieces: { kind: SetPi
     for (const x of [-8, 0, 8]) for (const z of [-8, -2.7, 2.7, 8]) box(4, 0.08, 1.2, light, x, H / 2 - 0.3, z, g);
     for (const x of [-11, 11]) for (const z of [-7, 0, 7]) box(0.6, H, 0.6, new THREE.MeshBasicMaterial({ color: 0x2a2f36 }), x, 0, z, g);
     const desk = new THREE.MeshBasicMaterial({ color: 0x3a3f47 });
-    const screens = ["#3fe0ff", "#3fffc8", "#b07bff"].map((c) => neon(c, 1.4));
+    const screens = ["#3fe0ff", "#3fffc8", "#b07bff"].map((c) => neon(c, 0.75));
     let n = 0;
     for (const x of [-8, -5, 5, 8]) for (let z = -9; z <= 9; z += 3) {
       box(2, 0.1, 1.1, desk, x, -H / 2 + 1, z, g);
