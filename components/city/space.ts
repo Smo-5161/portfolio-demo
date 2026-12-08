@@ -124,7 +124,7 @@ export function buildSpace(THREE: Three) {
       // Far: the whole globe, a little off centre. Near: straight down onto the surface.
       const d = 1 + 2.6 * Math.pow(1 - zoom, 2.2) + 0.015;
       camera.position.copy(target).multiplyScalar(d);
-      camera.position.x -= (1 - zoom) * 0.9; // the globe sits right of the title
+      camera.position.x -= (1 - zoom) * 1.5; // the globe sits right of the title
       look.set(0, 0, 0).lerp(target, Math.min(1, zoom * 1.05));
       camera.lookAt(look);
     },

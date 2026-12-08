@@ -8,7 +8,6 @@ import type { Group, Material, Object3D, Scene } from "three";
 import { bodyTexture } from "./landmark";
 
 type Three = typeof import("three");
-const NEON = ["#ff3fb4", "#3fe0ff", "#ffc23f", "#b07bff", "#3fffc8"];
 
 export type Spot = { x: number; y: number; z: number; angle: number; ground: number };
 export type SetPiece = "viaduct" | "footbridge" | "office" | "crane" | "monorail";
