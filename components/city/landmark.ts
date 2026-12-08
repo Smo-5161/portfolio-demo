@@ -150,7 +150,7 @@ export function buildLandmark(THREE: Three, scene: Scene, spec: LandmarkSpec, gr
     floorView: (k) => {
       const y = floors[k].y;
       // Shifted towards -x (screen right), so the floor sits left of the project panel.
-      return { pos: [x - 9, y + 1, z - W / 2 - 20], look: [x - 9, y, z] };
+      return { pos: [x - 6, y + 1, z - W / 2 - 22], look: [x - 6, y, z] };
     },
   };
 }
