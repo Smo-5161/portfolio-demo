@@ -21,7 +21,7 @@ const canvas = (w: number, h: number) => {
 };
 
 /** Dark glass with a grid of dim windows, tiled over the plain storeys. */
-function bodyTexture() {
+export function bodyTexture() {
   const [c, g] = canvas(256, 256);
   g.fillStyle = "#0a0f14";
   g.fillRect(0, 0, 256, 256);

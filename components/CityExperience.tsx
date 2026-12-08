@@ -12,6 +12,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Mesh, WebGLRenderer } from "three";
 import { buildCityScene } from "./city/scene";
 import { buildLandmark, TOWER_W, type Landmark } from "./city/landmark";
+import { buildSetPieces, occupies, type SetPiece, type Spot } from "./city/setpieces";
 import { land } from "./city/layout";
 
 export type WalkProject = {
@@ -36,6 +37,14 @@ const ROUTE: V3[] = [
   [-8, 36, 230], [-32, 38, 275], [-12, 34, 320], [-26, 30, 370], [-18, 24, 440],
 ];
 const LANE = 10; // half-width kept clear around the route
+/** What the route passes between the towers, and where (share of its length). */
+const PIECES: [SetPiece, number][] = [
+  ["gantries", 0.06], ["truss", 0.14], ["office", 0.33], ["signs", 0.4],
+  ["monorail", 0.58], ["truss", 0.63], ["office", 0.84], ["gantries", 0.93],
+];
+/** The opening shot, high above the city; the first scroll dives from it into the streets. */
+const OVERVIEW = { pos: [-10, 210, -170] as V3, look: [-15, 30, 130] as V3 };
+const DIVE: [number, number] = [0.015, 0.075]; // scroll range of the dive
 const OPEN_DELAY = 280; // ms the pointer rests on a floor before it opens
 const CLOSE_DELAY = 380; // ms away from the floor and the panel before it closes
 
@@ -44,10 +53,10 @@ const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const same = (a: Floor | null, b: Floor | null) => !!a && !!b && a.s === b.s && a.k === b.k;
 
-/** Scroll ranges where the camera holds beside each tower (a little after the opening shot). */
+/** Scroll ranges where the camera holds beside each tower (after the dive). */
 const holdRanges = (n: number): [number, number][] =>
   Array.from({ length: n }, (_, i) => {
-    const size = 0.88 / n, start = 0.04 + i * size;
+    const size = (0.98 - DIVE[1]) / n, start = DIVE[1] + i * size;
     return [start + size * 0.38, start + size * 0.9];
   });
 /** Where each tower stands along the route (share of its length). */
@@ -160,7 +169,15 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         return { t, at, hold, face: [face.x, face.y] as [number, number] };
       });
 
-      // Keep clear: a narrow lane along the route, the tower plots, and each tower's sightline.
+      // Set pieces along the route, each in the frame of the route at that point.
+      const spotAt = (t: number): Spot => {
+        const p = route.getPointAt(t), d = route.getTangentAt(t);
+        return { x: p.x, y: p.y, z: p.z, angle: Math.atan2(d.x, d.z), ground: Math.max(0, land(p.x, p.z)) };
+      };
+      const pieces = PIECES.map(([kind, t]) => ({ kind, spot: spotAt(t) }));
+
+      // Keep clear: a narrow lane along the route, the tower plots, each tower's sightline and
+      // the ground the set pieces stand on.
       const lane = route.getSpacedPoints(240);
       const nearSegment = (x: number, z: number, a: { x: number; z: number }, b: { x: number; z: number }, r: number) => {
         const abx = b.x - a.x, abz = b.z - a.z, k = clamp01(((x - a.x) * abx + (z - a.z) * abz) / (abx * abx + abz * abz));
@@ -171,7 +188,8 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         placed.some((pl) =>
           Math.hypot(x - pl.at.x, z - pl.at.z) < TOWER_W / 2 + 5 ||
           Math.hypot(x - pl.hold.x, z - pl.hold.z) < 16 || // room around the camera while it holds
-          nearSegment(x, z, pl.hold, pl.at, 10));
+          nearSegment(x, z, pl.hold, pl.at, 10)) ||
+        pieces.some((pc) => occupies(pc.kind, pc.spot, x, z));
       const city = buildCityScene(THREE, Reflector, scene, { small, signs: false, clear });
       const towers: Landmark[] = stations.map((s, i) =>
         buildLandmark(
@@ -181,12 +199,15 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         ),
       );
 
-      // Scroll → distance along the route: slow into each tower, hold, move on; the camera
-      // never climbs out of the streets.
-      const keys: [number, number][] = [[0, 0]];
+      const tickPieces = buildSetPieces(THREE, scene, pieces);
+
+      // Scroll → distance along the route: slow into each tower, hold, move on; once in the
+      // streets the camera never climbs out of them.
+      const keys: [number, number][] = [[DIVE[1], 0]];
       holds.forEach(([a, b], i) => { keys.push([a, placed[i].t - 0.075], [b, placed[i].t - 0.062]); });
       keys.push([1, 1]);
       const along = (u: number) => {
+        if (u <= DIVE[1]) return 0;
         let k = 0;
         while (k < keys.length - 2 && u > keys[k + 1][0]) k++;
         const [ua, sa] = keys[k], [ub, sb] = keys[k + 1];
@@ -197,10 +218,14 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         const [a, b] = holds[i];
         return smooth(clamp01((u - (a - 0.05)) / 0.05)) * (1 - smooth(clamp01((u - b) / 0.05)));
       };
+      const overPos = v3(OVERVIEW.pos), overLook = v3(OVERVIEW.look);
       const pathView = (u: number) => {
         const t = clamp01(along(u));
         const pos = route.getPointAt(t);
         const look = route.getPointAt(Math.min(1, t + 0.03)).add(new THREE.Vector3(0, -2, 0));
+        // Opening: from high above, dive into the first street.
+        const dive = smooth(clamp01((u - DIVE[0]) / (DIVE[1] - DIVE[0])));
+        if (dive < 1) return { pos: overPos.clone().lerp(pos, dive), look: overLook.clone().lerp(look, dive) };
         placed.forEach((pl, i) => {
           const w = turn(u, i);
           if (w <= 0) return;
@@ -298,6 +323,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
           f.mats.forEach((m) => m.color.setRGB(v, v, v));
         }));
         city.tick(clock, camera.position);
+        tickPieces(clock);
         composer.render();
         canvas.classList.add("is-drawn");
       };
@@ -334,12 +360,12 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         <canvas ref={canvasRef} className="exp-canvas" aria-hidden="true" />
         {/* The city sinks into darkness before the closing screen. */}
         <div className="exp-fade" style={{ opacity: clamp01((progress - 0.9) / 0.1) }} aria-hidden="true" />
-        <div className={`exp-ui ${(active >= 0 || progress < 0.04) && !open ? "has-text" : ""}`}>
+        <div className={`exp-ui ${(active >= 0 || progress < 0.02) && !open ? "has-text" : ""}`}>
           <a href="/" className="exp-back" data-ui>
             ← Classic portfolio
           </a>
 
-          <div className={`exp-intro ${progress < 0.04 ? "is-on" : ""}`}>
+          <div className={`exp-intro ${progress < 0.02 ? "is-on" : ""}`}>
             <p className="exp-eyebrow">Antoine Smolar · Portfolio</p>
             <h1 className="exp-title">A city of projects</h1>
             <p className="exp-lede">Each tower is a part of my work, each lit floor a project. Scroll to go deeper into the city.</p>
