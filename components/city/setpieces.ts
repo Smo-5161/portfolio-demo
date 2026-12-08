@@ -1,22 +1,20 @@
 // Things the city walk passes on its way from tower to tower, so the city feels lived in: an
 // elevated road with traffic and street lamps, a glass footbridge between two buildings, an
-// office floor the camera flies straight through, signs hanging from cables, a tower crane on
-// a building site, and a monorail crossing with a moving train.
+// office floor the camera flies straight through, a tower crane on a building site, and a
+// monorail crossing with a moving train.
 // Each piece is built in its own frame: z along the route, x across it, y up from the camera's
 // height there; `place` turns that frame into the city's.
 import type { Group, Material, Object3D, Scene } from "three";
 import { bodyTexture } from "./landmark";
-import { SIGN_WORDS } from "./layout";
 
 type Three = typeof import("three");
-const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
 const NEON = ["#ff3fb4", "#3fe0ff", "#ffc23f", "#b07bff", "#3fffc8"];
 
 export type Spot = { x: number; y: number; z: number; angle: number; ground: number };
-export type SetPiece = "viaduct" | "footbridge" | "office" | "signs" | "crane" | "monorail";
+export type SetPiece = "viaduct" | "footbridge" | "office" | "crane" | "monorail";
 /** Ground each piece takes, in its own frame (x across, z along): city towers stay off it. */
 const SPAN: Record<SetPiece, [number, number]> = {
-  viaduct: [71, 7], footbridge: [24, 6], office: [16, 15], signs: [19, 5], crane: [32, 6], monorail: [61, 4],
+  viaduct: [71, 7], footbridge: [24, 6], office: [16, 15], crane: [32, 6], monorail: [61, 4],
 };
 export function occupies(kind: SetPiece, s: Spot, x: number, z: number) {
   const dx = x - s.x, dz = z - s.z, c = Math.cos(s.angle), n = Math.sin(s.angle);
@@ -145,39 +143,6 @@ export function buildSetPieces(THREE: Three, scene: Scene, pieces: { kind: SetPi
     place(g, s);
   };
 
-  // Neon signs hanging from cables strung across the route, swaying a little.
-  const signs = (s: Spot) => {
-    const g = new THREE.Group();
-    const pts = [-18, 9, -2, 18, 9, -2, -18, 9.5, 3, 18, 9.5, 3];
-    const lg = new THREE.BufferGeometry();
-    lg.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-    g.add(new THREE.LineSegments(lg, steelLight));
-    const hung: Object3D[] = [];
-    [-11, -4, 5, 12].forEach((x, k) => {
-      const word = SIGN_WORDS[(k * 3 + 1) % SIGN_WORDS.length], col = NEON[k % NEON.length];
-      const c = document.createElement("canvas");
-      c.width = 128; c.height = 512;
-      const ctx = c.getContext("2d")!;
-      ctx.fillStyle = "#07040d"; ctx.fillRect(0, 0, 128, 512);
-      ctx.strokeStyle = col; ctx.lineWidth = 6; ctx.shadowColor = col; ctx.shadowBlur = 16; ctx.strokeRect(8, 8, 112, 496);
-      ctx.fillStyle = col; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      const letters = word.slice(0, 8).split("");
-      ctx.font = `700 ${Math.min(80, 440 / letters.length)}px ${FONT}`;
-      letters.forEach((ch, i) => ctx.fillText(ch, 64, 40 + ((i + 0.5) * 440) / letters.length));
-      const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      const pivot = new THREE.Group();
-      pivot.position.set(x, 9, k % 2 ? 3 : -2);
-      const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 6.4), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, toneMapped: false, color: new THREE.Color(0.75, 0.75, 0.75) }));
-      sign.position.y = -3.6;
-      pivot.add(sign);
-      g.add(pivot);
-      hung.push(pivot);
-    });
-    updates.push((t) => hung.forEach((p, k) => { p.rotation.z = Math.sin(t * 0.9 + k) * 0.04; p.rotation.x = Math.sin(t * 0.7 + k * 2) * 0.03; }));
-    place(g, s);
-  };
-
   // An elevated monorail across the route, with a train going back and forth above the camera.
   const monorail = (s: Spot) => {
     const g = new THREE.Group();
@@ -227,7 +192,7 @@ export function buildSetPieces(THREE: Three, scene: Scene, pieces: { kind: SetPi
     place(g, s);
   };
 
-  const build = { viaduct, footbridge, office, signs, crane, monorail };
+  const build = { viaduct, footbridge, office, crane, monorail };
   for (const p of pieces) build[p.kind](p.spot);
   return (t: number) => updates.forEach((u) => u(t));
 }

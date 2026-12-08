@@ -44,7 +44,7 @@ ${NOISE}
 void main() {
   vec3 p = normalize(vObj);
   float h = fbm(p * 2.3);
-  float land = smoothstep(0.5, 0.53, h);
+  float land = smoothstep(0.55, 0.57, h);
   vec3 ocean = mix(vec3(0.005, 0.03, 0.1), vec3(0.02, 0.09, 0.22), fbm(p * 7.0));
   vec3 ground = mix(vec3(0.06, 0.14, 0.05), vec3(0.32, 0.26, 0.15), smoothstep(0.35, 0.7, fbm(p * 5.0 + 3.0)));
   vec3 col = mix(ocean, ground, land);
@@ -56,7 +56,8 @@ void main() {
   float diff = max(dot(n, L), 0.0);
   vec3 day = col * (0.04 + 1.3 * diff) + clouds * diff * 0.9;
   // City lights where it is night on land.
-  float towns = pow(fbm(p * 38.0), 5.0) * 9.0 * land * (1.0 - ice);
+  // sparse pin-points, gathered in a few regions
+  float towns = smoothstep(0.66, 0.8, fbm(p * 70.0)) * smoothstep(0.45, 0.7, fbm(p * 5.0 + 7.0)) * land * (1.0 - ice) * 1.6;
   float night = 1.0 - smoothstep(0.0, 0.25, dot(n, L));
   vec3 lights = vec3(1.0, 0.62, 0.28) * towns * night * (1.0 - clouds * 0.7);
   // Thin blue atmosphere at the rim, brighter on the lit side.
@@ -72,7 +73,7 @@ varying vec3 vN;
 varying vec3 vView;
 void main() {
   vec3 n = normalize(vN);
-  float k = pow(0.72 - dot(n, normalize(vView)), 4.0);
+  float k = pow(max(0.0, 0.62 - dot(n, normalize(vView))), 5.0) * 3.0;
   float lit = 0.12 + 0.88 * smoothstep(-0.3, 0.5, dot(n, normalize(uSun)));
   gl_FragColor = vec4(vec3(0.3, 0.55, 1.0) * k * lit * 2.0, 1.0);
 }`;
@@ -105,7 +106,7 @@ export function buildSpace(THREE: Three) {
   );
   scene.add(earth);
   scene.add(new THREE.Mesh(
-    new THREE.SphereGeometry(1.07, 64, 48),
+    new THREE.SphereGeometry(1.035, 64, 48),
     new THREE.ShaderMaterial({ vertexShader: EARTH_VS, fragmentShader: AIR_FS, uniforms: { uSun: sun }, side: THREE.BackSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
   ));
 
@@ -123,7 +124,7 @@ export function buildSpace(THREE: Three) {
       // Far: the whole globe, a little off centre. Near: straight down onto the surface.
       const d = 1 + 2.6 * Math.pow(1 - zoom, 2.2) + 0.015;
       camera.position.copy(target).multiplyScalar(d);
-      camera.position.x += (1 - zoom) * 0.6;
+      camera.position.x -= (1 - zoom) * 0.9; // the globe sits right of the title
       look.set(0, 0, 0).lerp(target, Math.min(1, zoom * 1.05));
       camera.lookAt(look);
     },

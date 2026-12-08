@@ -13,8 +13,8 @@ import saas from "@/data/saas.json";
 import tools from "@/data/tools.json";
 
 export const metadata: Metadata = {
-  title: "A city of projects: the portfolio as a 3D walk",
-  description: "A creative take on the portfolio of Antoine Smolar: fly through a night city where each tower is a section and each lit floor a project.",
+  title: "The portfolio as a 3D city walk",
+  description: "A creative take on the portfolio of Antoine Smolar: from the Earth seen from space down into a night city where each tower is a section and each lit floor a project.",
   alternates: { canonical: "/experience" },
   robots: { index: false, follow: true },
 };
