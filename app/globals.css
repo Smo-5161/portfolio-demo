@@ -163,13 +163,6 @@
     padding-top: 0.5rem;
     border-top: 1px solid var(--color-stroke);
   }
-  /* The CV: the same list, closer together. */
-  .cv-tight { line-height: 1.4; }
-  .cv-tight > li + li {
-    margin-top: 0.3rem;
-    padding-top: 0.3rem;
-  }
-
   /* Inside a Lab section: one frame only (the section card). Blocks are separated by thin rules
      and spacing instead of nested cards. */
   .lab-block {
