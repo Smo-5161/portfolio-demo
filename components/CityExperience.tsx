@@ -36,7 +36,8 @@ type Floor = { s: number; k: number };
 /** The winding route through the city, below the roofs (x, height, z). */
 const ROUTE: V3[] = [
   [-20, 36, 20], [-4, 34, 60], [-30, 38, 100], [-6, 36, 140], [-34, 40, 185],
-  [-8, 36, 230], [-32, 38, 275], [-12, 34, 320], [-26, 30, 370], [-18, 24, 440],
+  [-8, 36, 230], [-32, 38, 275], [-12, 34, 320], [-30, 36, 365], [-6, 34, 410],
+  [-32, 38, 455], [-10, 36, 500], [-30, 34, 545], [-12, 36, 590], [-28, 32, 640], [-18, 24, 710],
 ];
 const LANE = 13; // half-width kept clear around the route
 /** What the route passes between the towers, and where (share of its length). */
@@ -241,7 +242,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       };
       const city = buildCityScene(THREE, Reflector, scene, {
         small, signs: false, clear, neon: 0.45, lift: true, streets: true,
-        flat: true, infill: true, extent: { i: [-50, 50], j: [-30, 72] }, // out to the horizon
+        flat: true, infill: true, extent: { i: [-45, 45], j: [-30, 95] }, // out to the horizon
       });
       const space = buildSpace(THREE);
       const towers: Landmark[] = stations.map((s, i) =>
