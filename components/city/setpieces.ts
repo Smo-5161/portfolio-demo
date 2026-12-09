@@ -13,7 +13,7 @@ export type Spot = { x: number; y: number; z: number; angle: number; ground: num
 export type SetPiece = "viaduct" | "footbridge" | "office" | "crane" | "monorail";
 /** Ground each piece takes, in its own frame (x across, z along): city towers stay off it. */
 const SPAN: Record<SetPiece, [number, number]> = {
-  viaduct: [71, 7], footbridge: [24, 6], office: [16, 15], crane: [32, 6], monorail: [61, 4],
+  viaduct: [361, 7], footbridge: [24, 6], office: [16, 15], crane: [32, 6], monorail: [61, 4],
 };
 export function occupies(kind: SetPiece, s: Spot, x: number, z: number) {
   const dx = x - s.x, dz = z - s.z, c = Math.cos(s.angle), n = Math.sin(s.angle);
@@ -43,13 +43,14 @@ export function buildSetPieces(THREE: Three, scene: Scene, pieces: { kind: SetPi
   // and street lamps.
   const viaduct = (s: Spot) => {
     const g = new THREE.Group();
-    const L = 140, y = -15, concrete = new THREE.MeshBasicMaterial({ color: 0x2b2a2e });
+    const L = 720, y = -15, concrete = new THREE.MeshBasicMaterial({ color: 0x2b2a2e });
     box(L, 1.4, 11, concrete, 0, y, 0, g);
     for (const z of [-5.4, 5.4]) box(L, 0.9, 0.3, new THREE.MeshBasicMaterial({ color: 0x45464c }), 0, y + 1.1, z, g);
-    for (const x of [-50, -20, 20, 50]) box(3, y + s.y - s.ground, 3, concrete, x, (y - (s.y - s.ground)) / 2 - 0.7, 0, g);
+    // Long enough to run out of sight into the haze at both ends; a pier every 40 m.
+    for (let x = -L / 2 + 20; x < L / 2; x += 40) box(3, y + s.y - s.ground, 3, concrete, x, (y - (s.y - s.ground)) / 2 - 0.7, 0, g);
     const lampLight = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.25, 0.8), toneMapped: false });
-    for (let x = -L / 2 + 6; x < L / 2; x += 14) {
-      const z = x % 28 === 0 ? -5.2 : 5.2;
+    for (let x = -L / 2 + 6, k = 0; x < L / 2; x += 14, k++) {
+      const z = k % 2 ? -5.2 : 5.2;
       box(0.2, 6, 0.2, steel, x, y + 3.6, z, g);
       box(1.6, 0.25, 0.5, lampLight, x, y + 6.6, z * 0.85, g);
     }
@@ -58,7 +59,7 @@ export function buildSetPieces(THREE: Three, scene: Scene, pieces: { kind: SetPi
     const head = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.4, 1.2), toneMapped: false });
     const tail = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 0.1, 0.08), toneMapped: false });
     const cars: { o: Group; lane: number; speed: number; off: number }[] = [];
-    for (let k = 0; k < 14; k++) {
+    for (let k = 0; k < 40; k++) {
       const lane = k % 2 ? 1 : -1, car = new THREE.Group();
       box(4.2, 1.3, 1.9, bodies[k % bodies.length], 0, 0, 0, car);
       box(2.4, 0.8, 1.7, bodies[(k + 2) % bodies.length], -0.3 * lane, 0.9, 0, car);
@@ -66,7 +67,7 @@ export function buildSetPieces(THREE: Three, scene: Scene, pieces: { kind: SetPi
       box(0.1, 0.3, 1.5, lane > 0 ? tail : head, -2.12, 0, 0, car);
       car.position.set(0, y + 1.4, lane * 2.6);
       g.add(car);
-      cars.push({ o: car, lane, speed: 9 + (k % 5) * 1.6, off: k * 23 });
+      cars.push({ o: car, lane, speed: 9 + (k % 5) * 1.6, off: k * 37 });
     }
     updates.push((t) => cars.forEach((c) => { c.o.position.x = ((((t * c.speed + c.off) * c.lane) % L) + L * 1.5) % L - L / 2; }));
     place(g, s);

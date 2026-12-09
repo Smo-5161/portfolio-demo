@@ -604,7 +604,7 @@ html:has(.snap-page) footer {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgb(5 4 10 / 0.75) 0%, rgb(5 4 10 / 0.35) 35%, transparent 60%);
+  background: linear-gradient(90deg, rgb(4 3 9 / 0.92) 0%, rgb(4 3 9 / 0.78) 32%, rgb(4 3 9 / 0.35) 55%, transparent 72%);
   opacity: 0;
   transition: opacity 600ms ease;
 }

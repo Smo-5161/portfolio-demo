@@ -11,8 +11,13 @@ const FLOOR_H = 9; // one project floor
 const LOWER = 34; // plain storeys under the project floors
 const UPPER = 12; // plain storeys above them
 
-/** `face`: unit vector (x, z) from the tower towards where it is seen from. */
-export type LandmarkSpec = { x: number; z: number; face: [number, number]; label: string; color: string; floors: string[] };
+/** `face`: unit vector (x, z) from the tower towards where it is seen from. `tunnel`: height of
+ *  an opening straight through the tower along x, for a monorail (in its upper storeys). */
+export type LandmarkSpec = { x: number; z: number; face: [number, number]; label: string; color: string; floors: string[]; tunnel?: number };
+
+const TUNNEL_H = 3.6, TUNNEL_W = 2.6; // half-height and half-width of the opening
+/** Height of the middle of a tower's upper storeys, where a tunnel can pass. */
+export const tunnelHeight = (groundY: number, floors: number) => groundY + LOWER + floors * FLOOR_H + UPPER / 2;
 
 const canvas = (w: number, h: number) => {
   const c = document.createElement("canvas");
@@ -96,13 +101,33 @@ export function buildLandmark(THREE: Three, scene: Scene, spec: LandmarkSpec, gr
     t.anisotropy = 4;
     return t;
   };
-  const storeys = (h: number, y: number) => {
+  // A block of plain storeys, from height y0 to y1 and from z0 to z1 (relative to the centre).
+  const block = (y0: number, y1: number, z0 = -W / 2, z1 = W / 2) => {
+    const h = y1 - y0, d = z1 - z0;
+    if (h <= 0 || d <= 0) return;
     const t = tex(bodyTexture());
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(W / 9, h / 13.6);
-    const m = new THREE.Mesh(new THREE.BoxGeometry(W, h, W), new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(0.9, 0.9, 0.95) }));
-    m.position.set(x, y + h / 2, z);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(W, h, d), new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(0.9, 0.9, 0.95) }));
+    m.position.set(x, y0 + h / 2, z + (z0 + z1) / 2);
     scene.add(m);
+  };
+  // Plain storeys; where the tunnel crosses them, built around the opening instead.
+  const storeys = (h: number, y: number) => {
+    const t = spec.tunnel;
+    if (t === undefined || t + TUNNEL_H <= y || t - TUNNEL_H >= y + h) return block(y, y + h);
+    block(y, t - TUNNEL_H);
+    block(t + TUNNEL_H, y + h);
+    block(t - TUNNEL_H, t + TUNNEL_H, -W / 2, -TUNNEL_W);
+    block(t - TUNNEL_H, t + TUNNEL_H, TUNNEL_W, W / 2);
+    // the inside of the opening: dark ceiling and floor
+    const inner = new THREE.MeshBasicMaterial({ color: 0x07090c, side: THREE.DoubleSide });
+    for (const yy of [t - TUNNEL_H, t + TUNNEL_H]) {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(W, TUNNEL_W * 2), inner);
+      p.rotation.x = Math.PI / 2;
+      p.position.set(x, yy + (yy < t ? 0.01 : -0.01), z);
+      scene.add(p);
+    }
   };
   storeys(LOWER, groundY);
   storeys(UPPER, y0 + n * FLOOR_H);
