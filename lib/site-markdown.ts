@@ -38,7 +38,7 @@ function project(p: Project, path: string) {
     p.duration && `Duration: ${p.duration}`,
     p.url && `Link: ${url(p.url)}`,
     ...(p.links ?? []).map((l) => `${l.label}: ${url(l.url)}`),
-    p.stack?.length && `Tools: ${p.stack.join(", ")}`,
+    p.stack !== undefined && p.stack.length > 0 && `Tools: ${p.stack.join(", ")}`,
   ].filter(Boolean) as string[];
   const slides = p.slides?.transcript?.map((s, k) =>
     join(
@@ -52,11 +52,11 @@ function project(p: Project, path: string) {
     `Page: ${url(`${path}#${p.id}`)}`,
     facts.length > 0 && list(facts),
     p.description,
-    p.context?.length && join("**Context**", list(p.context)),
-    p.scope?.length && join("**Scope**", list(p.scope)),
+    p.context !== undefined && p.context.length > 0 && join("**Context**", list(p.context)),
+    p.scope !== undefined && p.scope.length > 0 && join("**Scope**", list(p.scope)),
     ...(p.work ?? []).map((w) => join(`**${w.title}**`, w.text, list(w.points))),
     p.design && join("**Design**", p.design.summary, list(p.design.palette.map((c) => `${c.name} ${c.hex}: ${c.role}`)), p.design.fontFamily && `Font: ${p.design.fontFamily}`),
-    p.seoScores?.length && join("**Scores**", list(p.seoScores.map((s) => `${s.label}: ${[s.before && `before ${s.before}`, s.after && `after ${s.after}`].filter(Boolean).join(", ")}`))),
+    p.seoScores !== undefined && p.seoScores.length > 0 && join("**Scores**", list(p.seoScores.map((s) => `${s.label}: ${[s.before && `before ${s.before}`, s.after && `after ${s.after}`].filter(Boolean).join(", ")}`))),
     p.gallery && join(`**${p.gallery.title}**`, list(p.gallery.items.map((i) => i.caption ?? i.alt))),
     p.slides && join(`**Slides: ${p.slides.title}**`, p.slides.pdf && `PDF: ${url(p.slides.pdf)}`, ...(slides ?? [])),
     p.note && `Note: ${p.note}`,
