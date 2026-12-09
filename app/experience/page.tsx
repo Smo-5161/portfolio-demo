@@ -1,5 +1,5 @@
 // The city walk: a second, more creative way through the portfolio. From the Earth seen from
-// space down into the streets and back out, one tower per section, one lit floor per project,
+// space down into the streets and back out, one tower per section, its projects inside,
 // and the contact details at the end in place of the footer (components/CityExperience.tsx).
 // A prototype: noindex, outside the sitemap and llms.txt; the classic portfolio stays the main
 // entry.
@@ -14,7 +14,7 @@ import tools from "@/data/tools.json";
 
 export const metadata: Metadata = {
   title: "The portfolio as a 3D city walk",
-  description: "A creative take on the portfolio of Antoine Smolar: from the Earth seen from space down into a night city where each tower is a section and each lit floor a project.",
+  description: "A creative take on the portfolio of Antoine Smolar: from the Earth seen from space down into a night city where each tower is a section, with its projects inside.",
   alternates: { canonical: "/experience" },
   robots: { index: false, follow: true },
 };

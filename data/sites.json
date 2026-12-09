@@ -113,12 +113,12 @@
     "id": "city-walk",
     "cover": {
       "src": "/projects/city-walk/walk.webp",
-      "alt": "3D night city from the city walk: the SaaS tower with its lit floors FOBBS and Kompute, the Tools tower behind, a glass footbridge and a monorail track"
+      "alt": "3D night city from the city walk: the SaaS tower with its lit floors FOBBS and Kompute (an earlier version), the Tools tower behind, a glass footbridge and a monorail track"
     },
     "name": "City walk: this portfolio as a 3D experience",
     "url": "/experience",
     "urlLabel": "Take the walk",
-    "description": "A second, creative version of this portfolio: from the Earth seen from space down into a night city where each tower is a portfolio section and each lit floor a project. Directed by me, vibe-coded with Claude, in the browser with WebGL.",
+    "description": "A second, creative version of this portfolio: from the Earth seen from space down into a night city where each tower is a portfolio section, with its projects inside. Directed by me, vibe-coded with Claude, in the browser with WebGL.",
     "period": {
       "start": "2026-12",
       "ongoing": true
@@ -149,16 +149,16 @@
         ]
       },
       {
-        "title": "Projects as floors",
-        "text": "Each section is a tower, each project a lit floor.",
+        "title": "Projects inside the towers",
+        "text": "Each section is a tower the route runs through.",
         "points": [
-          "Resting the pointer on a floor flies the camera into it and opens the project; moving away closes it. A tap on touch screens.",
-          "The same projects are listed as text beside each tower, for the keyboard and screen readers."
+          "The walk enters each tower by a lit opening and passes the section's projects one by one, each a screen with its cover and the details beside it: nothing to click.",
+          "It then leaves by the far side towards the next tower; all the text is HTML, for the keyboard and screen readers."
         ]
       },
       {
         "title": "How it is built",
-        "text": "Everything is generated in code, no 3D models or photos.",
+        "text": "Everything is generated in code, no 3D models; the only pictures are the project covers.",
         "points": [
           "The city, the streets and the Earth are procedural, drawn by custom shaders.",
           "three.js loads on this page only, and is skipped on devices without hardware graphics: the text still works over a night background.",

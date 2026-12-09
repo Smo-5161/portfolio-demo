@@ -1,17 +1,19 @@
 "use client";
 
-// The city walk (/experience): scrolling moves the camera deeper and deeper into the night
-// city, winding between the buildings below the roofs, past one tower per portfolio section. Each project is a lit
-// floor: resting the pointer on it flies the camera into that floor and opens the project;
-// moving away closes it. On touch screens a tap opens it.
-// - Scene: the home hero's city (city/scene.ts) plus the section towers (city/landmark.ts).
-// - All text is HTML over the canvas: section titles, a list of each tower's projects (also the
-//   keyboard and screen-reader way in), and the project panel. Without WebGL the walk still
-//   works as text over the night gradient.
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { Mesh, WebGLRenderer } from "three";
+// The city walk (/experience): scrolling moves the camera from the Earth seen from space down
+// into the night city, then deeper and deeper through its streets. One tower per portfolio
+// section stands across the route: the walk goes into it, past each of the section's projects
+// (a lit screen with its cover, the details beside it), and out through the far side towards
+// the next tower. Nothing to click to see a project: scrolling shows them all.
+// - Scene: the home hero's city (city/scene.ts), the section towers (city/landmark.ts) and,
+//   inside each, its gallery (city/gallery.ts), a scene of its own entered through a short cut.
+// - All text is HTML over the canvas. Without WebGL the walk still works as text over the
+//   night gradient.
+import { useEffect, useRef, useState } from "react";
+import type { WebGLRenderer } from "three";
 import { buildCityScene } from "./city/scene";
-import { buildLandmark, tunnelHeight, TOWER_W, type Landmark } from "./city/landmark";
+import { buildLandmark, railHeight, TOWER_W, type Opening } from "./city/landmark";
+import { buildGallery, type Gallery, type View } from "./city/gallery";
 import { buildSetPieces, occupies, type SetPiece, type Spot } from "./city/setpieces";
 import { buildSpace } from "./city/space";
 import ExperienceEnd from "./ExperienceEnd";
@@ -31,7 +33,7 @@ export type WalkProject = {
 export type WalkStation = { path: string; label: string; title: string; line: string; color: string; projects: WalkProject[] };
 
 type V3 = [number, number, number];
-type Floor = { s: number; k: number };
+type Room = { s: number; k: number };
 
 /** The winding route through the city, below the roofs (x, height, z). */
 const ROUTE: V3[] = [
@@ -41,8 +43,8 @@ const ROUTE: V3[] = [
 const LANE = 13; // half-width kept clear around the route
 /** What the route passes between the towers, and where (share of its length). */
 const PIECES: [SetPiece, number][] = [
-  ["viaduct", 0.06], ["footbridge", 0.13], ["office", 0.33], ["crane", 0.55],
-  ["footbridge", 0.63], ["office", 0.84], ["viaduct", 0.93],
+  ["viaduct", 0.06], ["footbridge", 0.13], ["office", 0.36], ["crane", 0.59],
+  ["footbridge", 0.66], ["office", 0.86], ["viaduct", 0.93],
 ];
 /** The opening shot, high above the city; the first scroll dives from it into the streets. */
 const OVERVIEW = { pos: [-10, 175, -150] as V3, look: [-15, 40, 160] as V3 };
@@ -54,95 +56,81 @@ const DIVE: [number, number] = [0.075, 0.13];
 const ROUTE_END = 0.9;
 const SPACE_OUT = 0.92;
 const CUT = 0.012; // half-width of each cut through black
+const DOOR = 0.007; // half-width of the cut at each tower's way in and way out
 // Pieces that need their ground empty; the others leave room for low buildings beneath them.
 const SOLID: SetPiece[] = ["office", "footbridge", "crane"];
+const OPENING = { w: 4.6, h: 3.8 }; // the route's way through a tower
 
-// The Earth shots bend a little under the pointer: a soft lens with a ripple and a hint of
-// colour fringing, strongest while the pointer moves.
-const BEND = {
-  uniforms: { tDiffuse: { value: null }, uMouse: { value: [0.5, 0.5] }, uAmt: { value: 0 }, uAspect: { value: 1 }, uTime: { value: 0 } },
+// The Earth shots bend under the pointer like a light gravitational lens: a softened point
+// mass, so what lies behind it is pushed into a ring around the pointer, a mirrored image
+// inside, and nothing torn at the centre.
+const LENS = {
+  uniforms: { tDiffuse: { value: null }, uMouse: { value: [0.5, 0.5] }, uAmt: { value: 0 }, uAspect: { value: 1 } },
   vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform vec2 uMouse; uniform float uAmt, uAspect, uTime;
+    uniform sampler2D tDiffuse; uniform vec2 uMouse; uniform float uAmt, uAspect;
     varying vec2 vUv;
     void main() {
       vec2 d = vUv - uMouse; d.x *= uAspect;
-      float r = length(d), k = uAmt * exp(-r * r * 12.0);
-      vec2 off = -d * k * 0.22 + normalize(d + 1e-5) * k * 0.012 * sin(r * 45.0 - uTime * 5.0);
-      off.x /= uAspect;
-      float ca = k * 0.006;
-      vec4 c = texture2D(tDiffuse, vUv + off);
-      c.r = texture2D(tDiffuse, vUv + off + vec2(ca, 0.0)).r;
-      c.b = texture2D(tDiffuse, vUv + off - vec2(ca, 0.0)).b;
+      float r = length(d);
+      float e = 0.06 * uAmt, s = e * 0.45;          // Einstein radius, softening
+      float a = e * e * r / (r * r + s * s);         // deflection
+      vec2 src = d - (r > 0.0 ? d / r : vec2(0.0)) * a;
+      src.x /= uAspect;
+      vec4 c = texture2D(tDiffuse, uMouse + src);
+      float ring = exp(-pow((r - e) / (e * 0.22 + 1e-4), 2.0));
+      c.rgb *= 1.0 + 0.18 * uAmt * ring;
       gl_FragColor = c;
     }`,
 };
-/** Opacity of the black cut at scroll u. */
-const cutAt = (u: number) => Math.max(0, 1 - Math.abs(u - SPACE_IN) / CUT, 1 - Math.abs(u - SPACE_OUT) / CUT);
-const OPEN_DELAY = 280; // ms the pointer rests on a floor before it opens
-const CLOSE_DELAY = 380; // ms away from the floor and the panel before it closes
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
 const smooth = (t: number) => t * t * (3 - 2 * t);
-const same = (a: Floor | null, b: Floor | null) => !!a && !!b && a.s === b.s && a.k === b.k;
 
-/** Scroll ranges where the camera holds beside each tower (after the dive). */
-const holdRanges = (n: number): [number, number][] =>
+/** Scroll ranges spent inside each tower, and where its approach begins. */
+const insideRanges = (n: number): { approach: number; a: number; b: number }[] =>
   Array.from({ length: n }, (_, i) => {
     const size = (ROUTE_END - DIVE[1]) / n, start = DIVE[1] + i * size;
-    return [start + size * 0.38, start + size * 0.9];
+    return { approach: start + size * 0.12, a: start + size * 0.28, b: start + size * 0.96 };
   });
 /** Where each tower stands along the route (share of its length). */
 const towerAt = (n: number, i: number) => 0.14 + (i + 0.5) * (0.74 / n);
+/** Opacity of the black cuts at scroll u: space ↔ city, and each tower's way in and out. */
+const fadeAt = (u: number, n: number) =>
+  Math.max(
+    0, 1 - Math.abs(u - SPACE_IN) / CUT, 1 - Math.abs(u - SPACE_OUT) / CUT,
+    ...insideRanges(n).flatMap(({ a, b }) => [1 - Math.abs(u - a) / DOOR, 1 - Math.abs(u - b) / DOOR]),
+  );
+
+/** Inside a tower with `count` projects, at share p of the way: walking from the way in to the
+ *  first screen, a pause at each screen, walking on, then out. `k` is the screen in view. */
+function roomAt(p: number, count: number) {
+  const move = 0.5 / (count + 1), hold = 0.5 / count;
+  let at = 0;
+  for (let j = 0; j <= count; j++) {
+    if (p < at + move) return { from: j - 1, to: j, t: smooth((p - at) / move), k: (p - at) / move < 0.35 ? j - 1 : (p - at) / move > 0.65 && j < count ? j : -1 };
+    at += move;
+    if (j < count) {
+      if (p < at + hold) return { from: j, to: j, t: (p - at) / hold, k: j };
+      at += hold;
+    }
+  }
+  return { from: count, to: count, t: 1, k: -1 };
+}
 
 export default function CityExperience({ stations }: { stations: WalkStation[] }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [active, setActive] = useState(-1); // tower on screen, -1 between towers
-  const [hover, setHover] = useState<(Floor & { x: number; y: number }) | null>(null);
-  const [open, setOpen] = useState<Floor | null>(null);
+  const [near, setNear] = useState(-1); // tower being approached, -1 elsewhere
+  const [room, setRoom] = useState<Room | null>(null); // project on screen inside a tower
   const [progress, setProgress] = useState(0);
-  // Shared with the render loop without re-running the effect.
-  const ui = useRef({ hover: null as Floor | null, open: null as Floor | null });
-  ui.current.hover = hover;
-  ui.current.open = open;
-
-  // Opening and closing a floor with a short delay, so passing over one does not open it.
-  // `closed` is the floor that just closed: it does not reopen until the pointer has left it.
-  // `at` is where the pointer was when a floor opened: the camera then moves and the floor
-  // slides away under it, so it only closes once the pointer itself has moved.
-  const timers = useRef({ open: 0, close: 0, pending: null as Floor | null, closed: null as Floor | null, at: { x: 0, y: 0 } });
-  const keep = useCallback(() => window.clearTimeout(timers.current.close), []);
-  const requestOpen = useCallback((f: Floor, now = false) => {
-    window.clearTimeout(timers.current.close);
-    if (same(ui.current.open, f) || (!now && same(timers.current.pending, f))) return;
-    window.clearTimeout(timers.current.open);
-    timers.current.pending = f;
-    timers.current.open = window.setTimeout(() => { timers.current.pending = null; setOpen(f); }, now ? 0 : OPEN_DELAY);
-  }, []);
-  const requestClose = useCallback(() => {
-    window.clearTimeout(timers.current.open);
-    timers.current.pending = null;
-    window.clearTimeout(timers.current.close);
-    timers.current.close = window.setTimeout(() => {
-      timers.current.closed = ui.current.open;
-      setOpen(null);
-    }, CLOSE_DELAY);
-  }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  const n = stations.length;
 
   useEffect(() => {
     const wrap = wrapRef.current, canvas = canvasRef.current;
     if (!wrap || !canvas) return;
     const root = document.documentElement;
-    const t = timers.current;
     root.classList.add("header-clear");
     const small = window.matchMedia("(max-width: 767px)").matches;
     let stopped = false;
@@ -153,13 +141,14 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       return run > 0 ? clamp01(-r.top / run) : 0;
     };
     const target = { u: prog() };
-    const holds = holdRanges(stations.length);
+    const ranges = insideRanges(n);
     const onScroll = () => {
-      target.u = prog();
-      setProgress(target.u);
-      setActive(holds.findIndex(([a, b]) => target.u >= a && target.u <= b));
-      setHover(null);
-      if (ui.current.open) setOpen(null); // scrolling on leaves the floor
+      const u = (target.u = prog());
+      setProgress(u);
+      setNear(ranges.findIndex((r) => u >= r.approach && u < r.a));
+      const s = ranges.findIndex((r) => u >= r.a && u <= r.b);
+      const k = s < 0 ? -1 : roomAt((u - ranges[s].a) / (ranges[s].b - ranges[s].a), stations[s].projects.length).k;
+      setRoom((cur) => (k < 0 ? null : cur && cur.s === s && cur.k === k ? cur : { s, k }));
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -188,26 +177,18 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(small ? 68 : 56, 1, 0.5, 2200);
+      const roomCam = new THREE.PerspectiveCamera(small ? 70 : 58, 1, 0.1, 200);
       const v3 = (p: V3) => new THREE.Vector3(p[0], p[1], p[2]);
       const route = new THREE.CatmullRomCurve3(ROUTE.map(v3), false, "centripetal");
-      const up = new THREE.Vector3(0, 1, 0);
+      const length = route.getLength();
 
-      // Section towers beside the route, on its right, facing the point the camera holds at,
-      // and far enough from every part of the route that the camera never brushes them.
-      const n = stations.length;
-      const samples = route.getSpacedPoints(300);
-      const roomFrom = (q: { x: number; z: number }) => Math.min(...samples.map((r) => Math.hypot(r.x - q.x, r.z - q.z)));
+      // Section towers standing across the route, turned along it, so the route runs straight
+      // through each by its opening. `in` and `out` are where the walk enters and leaves it.
       const placed = stations.map((_, i) => {
         const t = towerAt(n, i);
-        const p = route.getPointAt(t), dir = route.getTangentAt(t).setY(0).normalize();
-        const right = dir.clone().cross(up).normalize(); // screen right when facing along the route
-        let side = 28;
-        const spotFor = (d: number) => p.clone().addScaledVector(right, d).addScaledVector(dir, 10);
-        while (side < 70 && roomFrom(spotFor(side)) < TOWER_W / 2 + 16) side += 4;
-        const at = spotFor(side);
-        const hold = route.getPointAt(t - 0.068);
-        const face = new THREE.Vector2(hold.x - at.x, hold.z - at.z).normalize();
-        return { t, at, hold, face: [face.x, face.y] as [number, number] };
+        const at = route.getPointAt(t), dir = route.getTangentAt(t).setY(0).normalize();
+        const inset = (TOWER_W / 2 - 2) / length;
+        return { t, at, angle: Math.atan2(dir.x, dir.z), in: t - inset, out: t + inset, ground: Math.max(1, flatLand(at.x, at.z)) };
       });
 
       // Set pieces along the route, each in the frame of the route at that point.
@@ -216,26 +197,19 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         return { x: p.x, y: p.y, z: p.z, angle: Math.atan2(d.x, d.z), ground: Math.max(0, flatLand(p.x, p.z)) };
       };
       const pieces = PIECES.map(([kind, t]) => ({ kind, spot: spotAt(t) }));
-      // The monorail runs along x straight through the second tower, by an opening in its
-      // upper storeys (the track sits just below the middle of the opening).
-      const railTower = Math.min(1, n - 1);
-      const railGround = Math.max(1, flatLand(placed[railTower].at.x, placed[railTower].at.z));
-      const tunnel = tunnelHeight(railGround, stations[railTower].projects.length);
-      pieces.push({ kind: "monorail", spot: { x: placed[railTower].at.x, y: tunnel - 10, z: placed[railTower].at.z, angle: 0, ground: railGround } });
+      // The monorail crosses the route through the second tower, by an opening in its upper
+      // storeys (the train runs 9 to 13 m above the piece's height).
+      const rail = Math.min(1, n - 1), railY = railHeight(placed[rail].ground);
+      pieces.push({ kind: "monorail", spot: { x: placed[rail].at.x, y: railY - 10.5, z: placed[rail].at.z, angle: placed[rail].angle, ground: placed[rail].ground } });
 
-      // Keep clear: a narrow lane along the route, the tower plots, each tower's sightline and
-      // the ground the set pieces stand on.
-      const lane = samples;
-      const nearSegment = (x: number, z: number, a: { x: number; z: number }, b: { x: number; z: number }, r: number) => {
-        const abx = b.x - a.x, abz = b.z - a.z, k = clamp01(((x - a.x) * abx + (z - a.z) * abz) / (abx * abx + abz * abz));
-        return Math.hypot(x - (a.x + abx * k), z - (a.z + abz * k)) < r;
-      };
-      // Under the camera's path only low buildings, so the streets stay full but never block it.
+      // Keep clear: the tower plots and the ground the solid pieces stand on; along the route
+      // and under the other pieces only low buildings, so the streets stay full but never
+      // block the camera.
+      const lane = route.getSpacedPoints(300);
       const clear = (x: number, z: number): "empty" | "low" | false => {
         if (placed.some((pl) => Math.hypot(x - pl.at.x, z - pl.at.z) < TOWER_W / 2 + 5)) return "empty";
         if (pieces.some((pc) => SOLID.includes(pc.kind) && occupies(pc.kind, pc.spot, x, z))) return "empty";
         if (lane.some((q) => Math.abs(q.x - x) < LANE && Math.abs(q.z - z) < LANE && Math.hypot(q.x - x, q.z - z) < LANE)) return "low";
-        if (placed.some((pl) => Math.hypot(x - pl.hold.x, z - pl.hold.z) < 24 || nearSegment(x, z, pl.hold, pl.at, 10))) return "low";
         if (pieces.some((pc) => occupies(pc.kind, pc.spot, x, z))) return "low";
         return false;
       };
@@ -244,20 +218,19 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         flat: true, infill: true, extent: { i: [-50, 50], j: [-30, 72] }, // out to the horizon
       });
       const space = buildSpace(THREE);
-      const towers: Landmark[] = stations.map((s, i) =>
-        buildLandmark(
-          THREE, scene,
-          { x: placed[i].at.x, z: placed[i].at.z, face: placed[i].face, label: s.label, color: s.color, floors: s.projects.map((p) => p.short), ...(i === railTower && { tunnel }) },
-          Math.max(1, flatLand(placed[i].at.x, placed[i].at.z)),
-        ),
-      );
-
+      stations.forEach((s, i) => {
+        const pl = placed[i];
+        const openings: Opening[] = [{ axis: "z", y: pl.at.y, ...OPENING, lit: true }];
+        if (i === rail) openings.push({ axis: "x", y: railY, w: 2.6, h: 3.4 });
+        buildLandmark(THREE, scene, { x: pl.at.x, z: pl.at.z, angle: pl.angle, label: s.label, color: s.color, openings }, pl.ground);
+      });
+      const galleries: Gallery[] = stations.map((s) => buildGallery(THREE, s.color, s.projects));
       const tickPieces = buildSetPieces(THREE, scene, pieces);
 
-      // Scroll → distance along the route: slow into each tower, hold, move on; once in the
-      // streets the camera never climbs out of them.
+      // Scroll → distance along the route: towards each tower's way in, then (after its
+      // gallery) on from its way out; once in the streets the camera never climbs out of them.
       const keys: [number, number][] = [[DIVE[1], 0]];
-      holds.forEach(([a, b], i) => { keys.push([a, placed[i].t - 0.075], [b, placed[i].t - 0.062]); });
+      ranges.forEach(({ a, b }, i) => { keys.push([a, placed[i].in], [b, placed[i].out]); });
       keys.push([ROUTE_END, 1]);
       const along = (u: number) => {
         if (u <= DIVE[1]) return 0;
@@ -266,147 +239,103 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         const [ua, sa] = keys[k], [ub, sb] = keys[k + 1];
         return lerp(sa, sb, smooth(clamp01((u - ua) / Math.max(1e-6, ub - ua))));
       };
-      // How much the camera turns towards tower i at scroll u (0 far from it, 1 while holding).
-      const turn = (u: number, i: number) => {
-        const [a, b] = holds[i];
-        return smooth(clamp01((u - (a - 0.05)) / 0.05)) * (1 - smooth(clamp01((u - b) / 0.05)));
-      };
       const overPos = v3(OVERVIEW.pos), overLook = v3(OVERVIEW.look);
       const pathView = (u: number) => {
         const t = clamp01(along(u));
         const pos = route.getPointAt(t);
-        const look = route.getPointAt(Math.min(1, t + 0.03)).add(new THREE.Vector3(0, -2, 0));
+        const look = route.getPointAt(Math.min(1, t + 0.03));
+        // Close to a tower, look straight down its opening.
+        placed.forEach((pl) => {
+          const w = smooth(clamp01(1 - Math.abs(t - pl.t) / 0.05));
+          if (w > 0) look.lerp(pl.at.clone().add(new THREE.Vector3(Math.sin(pl.angle), 0, Math.cos(pl.angle)).multiplyScalar(30)), w);
+        });
+        look.y -= 2 * (1 - smooth(clamp01(1 - Math.min(...placed.map((pl) => Math.abs(t - pl.t))) / 0.05)));
         // Opening: from high above, dive into the first street.
         const dive = smooth(clamp01((u - DIVE[0]) / (DIVE[1] - DIVE[0])));
         if (dive < 1) return { pos: overPos.clone().lerp(pos, dive), look: overLook.clone().lerp(look, dive) };
-        placed.forEach((pl, i) => {
-          const w = turn(u, i);
-          if (w <= 0) return;
-          // Rise to the height of the project floors, and turn partly towards the tower so it
-          // stands right of centre, the text on the left.
-          pos.y = lerp(pos.y, towers[i].mid + 2, w);
-          look.lerp(new THREE.Vector3(pl.at.x, towers[i].mid, pl.at.z), w * 0.45);
-          look.y = lerp(look.y, towers[i].mid, w);
-        });
+        return { pos, look };
+      };
+      // Inside tower s at share p of its gallery.
+      const roomView = (s: number, p: number) => {
+        const g = galleries[s], count = stations[s].projects.length, r = roomAt(p, count);
+        const stop = (j: number): View => (j < 0 ? g.entry : j >= count ? g.exit : g.views[j]);
+        const a = stop(r.from), b = stop(r.to);
+        const pos = v3(a.pos).lerp(v3(b.pos), r.t), look = v3(a.look).lerp(v3(b.look), r.t);
+        if (r.from === r.to && r.from >= 0 && r.from < count) pos.z += (r.t - 0.5) * 1.2; // a slow drift while pausing
         return { pos, look };
       };
 
+      const bloom = () => new UnrealBloomPass(new THREE.Vector2(256, 256), small ? 0.45 : 0.5, 0.4, 0.9);
       const composer = new EffectComposer(renderer);
       composer.addPass(new RenderPass(scene, camera));
-      composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), small ? 0.45 : 0.5, 0.4, 0.9));
+      composer.addPass(bloom());
       composer.addPass(new OutputPass());
+      const roomComposer = new EffectComposer(renderer);
+      const roomPass = new RenderPass(galleries[0].scene, roomCam);
+      roomComposer.addPass(roomPass);
+      roomComposer.addPass(bloom());
+      roomComposer.addPass(new OutputPass());
       const spaceComposer = new EffectComposer(renderer);
       spaceComposer.addPass(new RenderPass(space.scene, space.camera));
-      const bend = new ShaderPass(BEND);
-      spaceComposer.addPass(bend);
+      const lens = new ShaderPass(LENS);
+      spaceComposer.addPass(lens);
       spaceComposer.addPass(new OutputPass());
-      const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, amt: 0, moved: 0 };
+      const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, amt: 0, on: 0 };
 
       const resize = () => {
         const W = window.innerWidth, H = window.innerHeight;
         renderer.setSize(W, H, false);
-        composer.setSize(W, H);
-        spaceComposer.setSize(W, H);
-        bend.uniforms.uAspect.value = W / H;
+        for (const c of [composer, roomComposer, spaceComposer]) c.setSize(W, H);
+        lens.uniforms.uAspect.value = W / H;
         const k = renderer.getPixelRatio() * (small ? 0.35 : 0.5);
         city.water.getRenderTarget().setSize(Math.round(W * k), Math.round(H * k));
-        camera.aspect = W / H;
-        camera.updateProjectionMatrix();
+        for (const c of [camera, roomCam]) { c.aspect = W / H; c.updateProjectionMatrix(); }
         space.resize(W / H);
       };
       resize();
 
-      // Picking floors under the pointer: the open tower's floors, else the tower on screen.
-      const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-      const pick = (cx: number, cy: number): Floor | null => {
-        const s = ui.current.open?.s ?? holds.findIndex(([a, b]) => target.u >= a && target.u <= b);
-        if (s < 0) return null;
-        ndc.set((cx / window.innerWidth) * 2 - 1, -(cy / window.innerHeight) * 2 + 1);
-        ray.setFromCamera(ndc, camera);
-        const hit = ray.intersectObjects(towers[s].floors.map((f) => f.mesh as Mesh), false)[0];
-        return hit ? { s, k: hit.object.userData.floor as number } : null;
-      };
-      const overUi = (e: Event) => (e.target as Element | null)?.closest?.("[data-ui]");
+      // The lens follows the pointer while it is over the page, and fades when it leaves.
       const onMove = (e: PointerEvent) => {
         mouse.tx = e.clientX / window.innerWidth;
         mouse.ty = 1 - e.clientY / window.innerHeight;
-        mouse.moved = 1;
-        if (e.pointerType !== "mouse" || overUi(e)) return;
-        const f = pick(e.clientX, e.clientY);
-        setHover(f && !same(f, ui.current.open) ? { ...f, x: e.clientX, y: e.clientY } : null);
-        canvas.style.cursor = f ? "pointer" : "";
-        if (!f) t.closed = null;
-        if (ui.current.open && Math.hypot(e.clientX - t.at.x, e.clientY - t.at.y) < 80) return;
-        if (f && !same(f, t.closed)) {
-          if (!same(f, ui.current.open)) t.at = { x: e.clientX, y: e.clientY };
-          requestOpen(f);
-        } else if (ui.current.open || t.pending) requestClose();
+        mouse.on = e.pointerType === "mouse" ? 1 : 0;
       };
-      // Touch: a tap opens a floor, a tap elsewhere closes it.
-      let down: { x: number; y: number } | null = null;
-      const onDown = (e: PointerEvent) => { down = e.pointerType !== "mouse" && !overUi(e) ? { x: e.clientX, y: e.clientY } : null; };
-      const onUp = (e: PointerEvent) => {
-        if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) return;
-        const f = pick(e.clientX, e.clientY);
-        if (f) requestOpen(f, true);
-        else setOpen(null);
-      };
+      const onLeave = () => { mouse.on = 0; };
       window.addEventListener("pointermove", onMove, { passive: true });
-      window.addEventListener("pointerdown", onDown, { passive: true });
-      window.addEventListener("pointerup", onUp);
+      document.addEventListener("pointerleave", onLeave);
 
       let u = target.u, last = performance.now(), clock = 0, raf = 0;
-      const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
-      const goalPos = new THREE.Vector3(), goalLook = new THREE.Vector3();
-      const floorPos = new THREE.Vector3(), floorLook = new THREE.Vector3();
-      let zoom = 0;
       const loop = (now: number) => {
         raf = requestAnimationFrame(loop);
         if (document.hidden) { last = now; return; }
         const dt = Math.min(0.05, (now - last) / 1000);
         clock += dt; last = now;
         u = lerp(u, target.u, 1 - Math.exp(-dt * 4));
-        const o = ui.current.open, h = ui.current.hover;
-        // The camera stays on the route (only the scroll is smoothed, so it can never cut
-        // through a building); opening a floor blends towards that floor's view, and moving to
-        // another floor glides the target, both damped.
-        if (o) {
-          const fv = towers[o.s].floorView(o.k);
-          goalPos.set(fv.pos[0], fv.pos[1], fv.pos[2]);
-          goalLook.set(fv.look[0], fv.look[1], fv.look[2]);
-          if (zoom < 0.01) { floorPos.copy(goalPos); floorLook.copy(goalLook); }
-        }
-        const kf = 1 - Math.exp(-dt * 3.5);
-        floorPos.lerp(goalPos, kf);
-        floorLook.lerp(goalLook, kf);
-        zoom = lerp(zoom, o ? 1 : 0, 1 - Math.exp(-dt * 3));
-        const pv = pathView(u), z = smooth(zoom);
-        camPos.copy(pv.pos).lerp(floorPos, z);
-        camLook.copy(pv.look).lerp(floorLook, z);
-        camera.position.copy(camPos);
-        camera.lookAt(camLook);
-        towers.forEach((tw, s) => tw.floors.forEach((f, i) => {
-          const goal = same(o, { s, k: i }) ? 0.85 : same(h, { s, k: i }) ? 1.05 : 0.65;
-          const v = lerp(f.mats[0].color.r, goal, 0.15);
-          f.mats.forEach((m) => m.color.setRGB(v, v, v));
-        }));
-        city.tick(clock, camera.position);
-        tickPieces(clock);
+        const inside = ranges.findIndex((r) => u >= r.a && u <= r.b);
         if (u < SPACE_IN || u > SPACE_OUT) {
           // In space: zooming in at the start, pulling out over the dark Earth at the end.
           const zoomIn = Math.pow(clamp01(u / SPACE_IN), 1.6);
           const zoomOut = 1 - smooth(clamp01((u - SPACE_OUT) / (1 - SPACE_OUT)));
           space.update(clock, u < SPACE_IN ? zoomIn : zoomOut, u < SPACE_IN ? 0 : 1);
-          const km = 1 - Math.exp(-dt * 6);
+          const km = 1 - Math.exp(-dt * 5);
           mouse.x += (mouse.tx - mouse.x) * km;
           mouse.y += (mouse.ty - mouse.y) * km;
-          mouse.amt += ((mouse.moved ? 1 : 0.25) - mouse.amt) * (1 - Math.exp(-dt * 2.5));
-          mouse.moved = Math.max(0, mouse.moved - dt * 1.5);
-          bend.uniforms.uMouse.value = [mouse.x, mouse.y];
-          bend.uniforms.uAmt.value = mouse.amt;
-          bend.uniforms.uTime.value = clock;
+          mouse.amt += (mouse.on - mouse.amt) * (1 - Math.exp(-dt * 2));
+          lens.uniforms.uMouse.value = [mouse.x, mouse.y];
+          lens.uniforms.uAmt.value = mouse.amt;
           spaceComposer.render();
+        } else if (inside >= 0) {
+          const r = ranges[inside], v = roomView(inside, clamp01((u - r.a) / (r.b - r.a)));
+          roomCam.position.copy(v.pos);
+          roomCam.lookAt(v.look);
+          roomPass.scene = galleries[inside].scene;
+          roomComposer.render();
         } else {
+          const pv = pathView(u);
+          camera.position.copy(pv.pos);
+          camera.lookAt(pv.look);
+          city.tick(clock, camera.position);
+          tickPieces(clock);
           composer.render();
         }
         canvas.classList.add("is-drawn");
@@ -417,11 +346,9 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       cleanup = () => {
         cancelAnimationFrame(raf);
         window.removeEventListener("pointermove", onMove);
-        window.removeEventListener("pointerdown", onDown);
-        window.removeEventListener("pointerup", onUp);
+        document.removeEventListener("pointerleave", onLeave);
         window.removeEventListener("resize", resize);
-        composer.dispose();
-        spaceComposer.dispose();
+        for (const c of [composer, roomComposer, spaceComposer]) c.dispose();
         renderer.dispose();
       };
     })();
@@ -430,22 +357,19 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       stopped = true;
       window.removeEventListener("scroll", onScroll);
       root.classList.remove("header-clear");
-      window.clearTimeout(t.open);
-      window.clearTimeout(t.close);
       cleanup();
     };
-  }, [stations, requestOpen, requestClose]);
+  }, [stations, n]);
 
-  const proj = open ? stations[open.s].projects[open.k] : null;
-  const hp = hover ? stations[hover.s].projects[hover.k] : null;
+  const showText = near >= 0 || !!room || progress < 0.02;
 
   return (
-    <div ref={wrapRef} className="exp" style={{ height: `${(stations.length * 2 + 4) * 100}svh` }}>
+    <div ref={wrapRef} className="exp" style={{ height: `${(n * 3 + 4) * 100}svh` }}>
       <div className="exp-stage">
         <canvas ref={canvasRef} className="exp-canvas" aria-hidden="true" />
-        {/* Black cuts between space and the city. */}
-        <div className="exp-fade" style={{ opacity: cutAt(progress) }} aria-hidden="true" />
-        <div className={`exp-ui ${(active >= 0 || progress < 0.02) && !open ? "has-text" : ""}`}>
+        {/* Black cuts: between space and the city, and at each tower's way in and out. */}
+        <div className="exp-fade" style={{ opacity: fadeAt(progress, n) }} aria-hidden="true" />
+        <div className={`exp-ui ${showText ? "has-text" : ""}`}>
           <a href="/" className="exp-back" data-ui>
             ← Classic portfolio
           </a>
@@ -455,66 +379,37 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
           </div>
 
           {stations.map((s, i) => (
-            <section key={s.path} className={`exp-station ${active === i && !open ? "is-on" : ""}`} aria-labelledby={`st-${i}`} data-ui={active === i ? "" : undefined}>
-              <p className="exp-eyebrow" style={{ color: s.color }}>
-                {String(i + 1).padStart(2, "0")} / {String(stations.length).padStart(2, "0")}
-              </p>
-              <h2 id={`st-${i}`} className="exp-h2">{s.title}</h2>
-              <p className="exp-lede">{s.line}</p>
-              <ol className="exp-floors">
-                {s.projects.map((p, k) => (
-                  <li key={p.id}>
-                    <button
-                      type="button"
-                      tabIndex={active === i ? 0 : -1}
-                      onMouseEnter={() => requestOpen({ s: i, k })}
-                      onMouseLeave={requestClose}
-                      onFocus={() => requestOpen({ s: i, k }, true)}
-                      onClick={() => requestOpen({ s: i, k }, true)}
-                    >
-                      <span style={{ color: s.color }}>{String(k + 1).padStart(2, "0")}</span> {p.short}
-                    </button>
-                  </li>
-                ))}
-              </ol>
-              <p className="exp-hint">Rest on a lit floor to open it</p>
+            <section key={s.path} aria-labelledby={`st-${i}`}>
+              <div className={`exp-station ${near === i ? "is-on" : ""}`}>
+                <p className="exp-eyebrow" style={{ color: s.color }}>
+                  {String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
+                </p>
+                <h2 id={`st-${i}`} className="exp-h2">{s.title}</h2>
+                <p className="exp-lede">{s.line}</p>
+              </div>
+              {s.projects.map((p, k) => {
+                const on = room?.s === i && room.k === k;
+                return (
+                  <article key={p.id} className={`exp-station exp-room ${on ? "is-on" : ""}`} data-ui={on ? "" : undefined} aria-label={p.name}>
+                    <p className="exp-eyebrow" style={{ color: s.color }}>
+                      {s.title} · {String(k + 1).padStart(2, "0")} / {String(s.projects.length).padStart(2, "0")}
+                    </p>
+                    <h3 className="exp-h2">{p.name}</h3>
+                    {p.period && <p className="exp-period">{p.period}</p>}
+                    <p className="exp-lede">{p.description}</p>
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      <a href={p.href} className="btn btn-primary" tabIndex={on ? 0 : -1}>Read the full case</a>
+                      {p.url && (
+                        <a href={p.url} className="btn btn-secondary" target="_blank" rel="noopener" tabIndex={on ? 0 : -1}>
+                          {p.urlLabel ?? "Visit the site"} ↗
+                        </a>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
             </section>
           ))}
-
-          {hp && hover && (
-            <p className="exp-tip" style={{ left: hover.x + 16, top: hover.y + 16 }}>
-              Floor {String(hover.k + 1).padStart(2, "0")} · <strong>{hp.short}</strong>
-            </p>
-          )}
-
-          {proj && open && (
-            <aside className="exp-panel" data-ui aria-label={proj.name} onPointerEnter={keep} onPointerLeave={requestClose}>
-              <button type="button" className="exp-close" onClick={() => setOpen(null)}>
-                Close ✕
-              </button>
-              {/* Keyed by project: moving to another floor fades the content across. */}
-              <div key={proj.id} className="exp-panel-body">
-                <p className="exp-eyebrow" style={{ color: stations[open.s].color }}>
-                  {stations[open.s].title} · Floor {String(open.k + 1).padStart(2, "0")}
-                </p>
-                <h2 className="exp-h2">{proj.name}</h2>
-                <p className="text-sm text-ink-500 mt-1">{proj.period}</p>
-                {proj.cover && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={proj.cover.src} alt={proj.cover.alt} className="mt-4 w-full aspect-video object-cover object-top" />
-                )}
-                <p className="mt-4 text-ink-700">{proj.description}</p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <a href={proj.href} className="btn btn-primary">Read the full case</a>
-                  {proj.url && (
-                    <a href={proj.url} className="btn btn-secondary" target="_blank" rel="noopener">
-                      {proj.urlLabel ?? "Visit the site"} ↗
-                    </a>
-                  )}
-                </div>
-              </div>
-            </aside>
-          )}
 
           <ExperienceEnd on={progress > 0.97} />
         </div>

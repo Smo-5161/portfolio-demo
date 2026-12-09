@@ -1,23 +1,23 @@
-// The section towers of the city walk: one tall tower per portfolio section, its name in neon
-// on the roof and one lit floor per project, with the project's name across the facade.
-// Floors are separate meshes so the walk can light one on hover and fly to it on click.
-import type { Mesh, MeshBasicMaterial, Scene } from "three";
+// The section towers of the city walk: one tall tower per portfolio section, standing across
+// the route, its name in neon on the roof. The walk goes straight through each one by an
+// opening at the camera's height (lit in the section's colour), where it enters the tower's
+// gallery of projects (city/gallery.ts).
+import type { Object3D, Scene } from "three";
 
 type Three = typeof import("three");
 
 const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
 export const TOWER_W = 16; // footprint, metres
-const FLOOR_H = 9; // one project floor
-const LOWER = 34; // plain storeys under the project floors
-const UPPER = 12; // plain storeys above them
+const HEIGHT = 72;
 
-/** `face`: unit vector (x, z) from the tower towards where it is seen from. `tunnel`: height of
- *  an opening straight through the tower along x, for a monorail (in its upper storeys). */
-export type LandmarkSpec = { x: number; z: number; face: [number, number]; label: string; color: string; floors: string[]; tunnel?: number };
+/** An opening straight through the tower: along its local z (the route) or x, at height y,
+ *  with half-width w and half-height h. */
+export type Opening = { axis: "x" | "z"; y: number; w: number; h: number; lit?: boolean };
+/** `angle`: turn of the tower about the vertical, so its local z runs along the route. */
+export type LandmarkSpec = { x: number; z: number; angle: number; label: string; color: string; openings: Opening[] };
 
-const TUNNEL_H = 3.6, TUNNEL_W = 2.6; // half-height and half-width of the opening
-/** Height of the middle of a tower's upper storeys, where a tunnel can pass. */
-export const tunnelHeight = (groundY: number, floors: number) => groundY + LOWER + floors * FLOOR_H + UPPER / 2;
+/** Height of a tower's upper storeys, where a monorail can pass. */
+export const railHeight = (groundY: number) => groundY + HEIGHT - 12;
 
 const canvas = (w: number, h: number) => {
   const c = document.createElement("canvas");
@@ -43,30 +43,6 @@ export function bodyTexture() {
   return c;
 }
 
-/** A project floor: glass, window mullions, neon edges and the project's name. */
-function floorTexture(name: string, color: string, level: number) {
-  const [c, g] = canvas(1024, 512);
-  const grad = g.createLinearGradient(0, 0, 0, 512);
-  grad.addColorStop(0, "#0d1a22");
-  grad.addColorStop(1, "#081016");
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 1024, 512);
-  for (let x = 0; x < 1024; x += 64) {
-    g.fillStyle = "rgba(255,214,160,0.16)";
-    g.fillRect(x + 6, 70, 52, 372);
-  }
-  g.shadowColor = color; g.shadowBlur = 24; g.fillStyle = color;
-  g.fillRect(0, 0, 1024, 14);
-  g.fillRect(0, 498, 1024, 14);
-  g.font = `700 ${Math.min(150, 1700 / Math.max(6, name.length))}px ${FONT}`;
-  g.textAlign = "center"; g.textBaseline = "middle";
-  g.shadowBlur = 36; g.fillText(name, 512, 270);
-  g.shadowBlur = 0; g.fillStyle = "#ffffff"; g.fillText(name, 512, 270);
-  g.font = `700 40px ${FONT}`; g.textAlign = "left"; g.fillStyle = color;
-  g.fillText(String(level).padStart(2, "0"), 30, 70);
-  return c;
-}
-
 /** The section name in neon, for the roof. */
 function signTexture(label: string, color: string) {
   const [c, g] = canvas(1024, 256);
@@ -82,18 +58,14 @@ function signTexture(label: string, color: string) {
   return c;
 }
 
-export type Landmark = {
-  floors: { mesh: Mesh; mats: MeshBasicMaterial[]; y: number }[];
-  /** Height of the middle of the project floors. */
-  mid: number;
-  /** Camera position and target in front of one floor, on the side the tower is seen from. */
-  floorView: (k: number) => { pos: [number, number, number]; look: [number, number, number] };
-};
-
-export function buildLandmark(THREE: Three, scene: Scene, spec: LandmarkSpec, groundY: number): Landmark {
-  const { x, z, color } = spec;
-  const W = TOWER_W, n = spec.floors.length;
-  const y0 = groundY + LOWER, height = LOWER + n * FLOOR_H + UPPER;
+export function buildLandmark(THREE: Three, scene: Scene, spec: LandmarkSpec, groundY: number) {
+  const { color } = spec;
+  const W = TOWER_W, top = groundY + HEIGHT;
+  const g = new THREE.Group();
+  g.position.set(spec.x, 0, spec.z);
+  g.rotation.y = spec.angle;
+  scene.add(g);
+  const add = (o: Object3D) => g.add(o);
 
   const tex = (c: HTMLCanvasElement) => {
     const t = new THREE.CanvasTexture(c);
@@ -101,83 +73,74 @@ export function buildLandmark(THREE: Three, scene: Scene, spec: LandmarkSpec, gr
     t.anisotropy = 4;
     return t;
   };
-  // A block of plain storeys, from height y0 to y1 and from z0 to z1 (relative to the centre).
-  const block = (y0: number, y1: number, z0 = -W / 2, z1 = W / 2) => {
-    const h = y1 - y0, d = z1 - z0;
-    if (h <= 0 || d <= 0) return;
+  // A block of storeys between heights y0 and y1, spanning [a0, a1] across the axis `cut`
+  // (the other horizontal axis is full width).
+  const block = (y0: number, y1: number, cut: "x" | "z" = "x", a0 = -W / 2, a1 = W / 2) => {
+    const h = y1 - y0, d = a1 - a0;
+    if (h <= 0.01 || d <= 0.01) return;
     const t = tex(bodyTexture());
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(W / 9, h / 13.6);
-    const m = new THREE.Mesh(new THREE.BoxGeometry(W, h, d), new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(0.9, 0.9, 0.95) }));
-    m.position.set(x, y0 + h / 2, z + (z0 + z1) / 2);
-    scene.add(m);
+    const m = new THREE.Mesh(
+      new THREE.BoxGeometry(cut === "x" ? d : W, h, cut === "z" ? d : W),
+      new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(0.9, 0.9, 0.95) }),
+    );
+    m.position.set(cut === "x" ? (a0 + a1) / 2 : 0, y0 + h / 2, cut === "z" ? (a0 + a1) / 2 : 0);
+    add(m);
   };
-  // Plain storeys; where the tunnel crosses them, built around the opening instead.
-  const storeys = (h: number, y: number) => {
-    const t = spec.tunnel;
-    if (t === undefined || t + TUNNEL_H <= y || t - TUNNEL_H >= y + h) return block(y, y + h);
-    block(y, t - TUNNEL_H);
-    block(t + TUNNEL_H, y + h);
-    block(t - TUNNEL_H, t + TUNNEL_H, -W / 2, -TUNNEL_W);
-    block(t - TUNNEL_H, t + TUNNEL_H, TUNNEL_W, W / 2);
-    // the inside of the opening: dark ceiling and floor
+  // The storeys, solid except around the openings (which never overlap in height).
+  const holes = [...spec.openings].sort((p, q) => p.y - q.y);
+  let y = groundY;
+  for (const o of holes) {
+    block(y, o.y - o.h);
+    // An opening along z keeps the storeys on both sides in x, and the reverse.
+    const cut = o.axis === "z" ? "x" : "z";
+    block(o.y - o.h, o.y + o.h, cut, -W / 2, -o.w);
+    block(o.y - o.h, o.y + o.h, cut, o.w, W / 2);
+    // Inside: dark ceiling and floor; a lit frame at both mouths for the route's opening.
     const inner = new THREE.MeshBasicMaterial({ color: 0x07090c, side: THREE.DoubleSide });
-    for (const yy of [t - TUNNEL_H, t + TUNNEL_H]) {
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(W, TUNNEL_W * 2), inner);
+    for (const yy of [o.y - o.h + 0.02, o.y + o.h - 0.02]) {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(o.axis === "z" ? o.w * 2 : W, o.axis === "z" ? W : o.w * 2), inner);
       p.rotation.x = Math.PI / 2;
-      p.position.set(x, yy + (yy < t ? 0.01 : -0.01), z);
-      scene.add(p);
+      p.position.y = yy;
+      add(p);
     }
-  };
-  storeys(LOWER, groundY);
-  storeys(UPPER, y0 + n * FLOOR_H);
-
-  const floors = spec.floors.map((name, k) => {
-    // The name on all four sides, dark slabs top and bottom.
-    const named = new THREE.MeshBasicMaterial({ map: tex(floorTexture(name, color, k + 1)), toneMapped: false });
-    const slab = new THREE.MeshBasicMaterial({ color: 0x05080c });
-    const mats = [named, named, slab, slab, named, named];
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(W + 0.8, FLOOR_H - 0.6, W + 0.8), mats);
-    const y = y0 + k * FLOOR_H + FLOOR_H / 2;
-    mesh.position.set(x, y, z);
-    mesh.userData.floor = k;
-    scene.add(mesh);
-    return { mesh, mats: [named], y };
-  });
+    if (o.lit) {
+      const glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(1.6), toneMapped: false });
+      for (const end of [-1, 1]) {
+        const at = end * (W / 2 + 0.06);
+        for (const [w, h, px, py] of [[o.w * 2 + 0.6, 0.3, 0, o.y + o.h], [o.w * 2 + 0.6, 0.3, 0, o.y - o.h], [0.3, o.h * 2, -o.w, o.y], [0.3, o.h * 2, o.w, o.y]]) {
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(o.axis === "z" ? w : 0.2, h, o.axis === "z" ? 0.2 : w), glow);
+          bar.position.set(o.axis === "z" ? px : at, py, o.axis === "z" ? at : px);
+          add(bar);
+        }
+      }
+    }
+    y = o.y + o.h;
+  }
+  block(y, top);
 
   // Neon edges up the four corners, in the section's colour.
   const edge = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(0.9), toneMapped: false });
   for (const [ex, ez] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.25, height, 0.25), edge);
-    bar.position.set(x + (ex * W) / 2, groundY + height / 2, z + (ez * W) / 2);
-    scene.add(bar);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.25, HEIGHT, 0.25), edge);
+    bar.position.set((ex * W) / 2, groundY + HEIGHT / 2, (ez * W) / 2);
+    add(bar);
   }
 
   // Roof: the section name on all four sides, and a thin mast.
   const sign = tex(signTexture(spec.label, color));
-  const top = groundY + height;
   for (let s = 0; s < 4; s++) {
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(W - 1, (W - 1) / 4), new THREE.MeshBasicMaterial({ map: sign, toneMapped: false, color: new THREE.Color(0.85, 0.85, 0.85) }));
     const a = (s * Math.PI) / 2;
-    plane.position.set(x + Math.sin(a) * (W / 2 + 0.05), top + W / 8 + 0.5, z - Math.cos(a) * (W / 2 + 0.05));
+    plane.position.set(Math.sin(a) * (W / 2 + 0.05), top + W / 8 + 0.5, -Math.cos(a) * (W / 2 + 0.05));
     plane.rotation.y = Math.PI - a;
-    scene.add(plane);
+    add(plane);
   }
   const roof = new THREE.Mesh(new THREE.BoxGeometry(W - 1, W / 4 + 1, W - 1), new THREE.MeshBasicMaterial({ color: 0x05080c }));
-  roof.position.set(x, top + W / 8 + 0.5, z);
-  scene.add(roof);
+  roof.position.y = top + W / 8 + 0.5;
+  add(roof);
   const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.35, 18, 6), new THREE.MeshBasicMaterial({ color: 0x2a3138 }));
-  mast.position.set(x, top + W / 4 + 10, z);
-  scene.add(mast);
-
-  return {
-    floors,
-    mid: y0 + (n * FLOOR_H) / 2,
-    floorView: (k) => {
-      // Looking back at the tower along -face, the right of the screen is (fz, -fx): shifting
-      // the view that way keeps the floor on the left, clear of the project panel.
-      const [fx, fz] = spec.face, rx = fz, rz = -fx, y = floors[k].y, d = W / 2 + 22;
-      return { pos: [x + fx * d + rx * 7, y + 1, z + fz * d + rz * 7], look: [x + rx * 7, y, z + rz * 7] };
-    },
-  };
+  mast.position.y = top + W / 4 + 10;
+  add(mast);
 }
