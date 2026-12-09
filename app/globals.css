@@ -336,7 +336,7 @@ html:has(.snap-page) footer {
 .band:nth-of-type(3) { --band: #0d1a18; }
 .band-from-left { --from: -105vw; }
 .band-from-right { --from: 105vw; }
-@media (min-width: 768px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 768px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) {
   .skills-bands { height: 340vh; }
   .skills-stage {
     position: sticky;
@@ -344,10 +344,10 @@ html:has(.snap-page) footer {
     height: calc(100vh - 4rem);
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: safe center;
   }
-  .skills-head { padding-top: 0; padding-bottom: clamp(1rem, 3vh, 2rem); }
-  .band-pad { padding-block: clamp(0.75rem, 2.6vh, 2.25rem); }
+  .skills-head { padding-top: 0; padding-bottom: clamp(0.75rem, 2vh, 1.5rem); }
+  .band-pad { padding-block: clamp(0.6rem, 1.4vh, 1.75rem); }
   .band {
     transform: translateX(calc(var(--from) * (1 - var(--p, 0))));
     will-change: transform;

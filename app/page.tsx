@@ -288,7 +288,7 @@ export default function Home() {
         {bands.map((b, i) => (
           <article key={b.skill.id} id={b.skill.id} className={`band ${i % 2 ? "band-from-right" : "band-from-left"}`} aria-labelledby={`${b.skill.id}-title`}>
             <div className={`band-pad max-w-6xl mx-auto px-6 py-12 flex flex-col gap-8 md:items-center ${i % 2 ? "md:flex-row-reverse md:text-right" : "md:flex-row"}`}>
-              <div className={`flex items-center gap-5 md:w-[34%] ${i % 2 ? "md:flex-row-reverse" : ""}`}>
+              <div className={`flex items-center gap-5 md:w-[28%] ${i % 2 ? "md:flex-row-reverse" : ""}`}>
                 <span className={`band-icon band-icon-${b.icon}`} aria-hidden="true">
                   <SkillIcon name={b.icon} />
                 </span>

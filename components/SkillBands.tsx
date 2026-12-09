@@ -4,7 +4,7 @@
 // to 1 (in place). Only where the CSS pins the section; elsewhere the bands are just shown.
 import { useEffect } from "react";
 
-const PIN = "(min-width: 768px) and (min-height: 720px) and (prefers-reduced-motion: no-preference)";
+const PIN = "(min-width: 768px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)";
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 
 export default function SkillBands() {
