@@ -41,10 +41,11 @@ const ROUTE: V3[] = [
   [-32, 38, 455], [-10, 36, 500], [-30, 34, 545], [-12, 36, 590], [-28, 32, 640], [-18, 24, 710],
 ];
 const LANE = 13; // half-width kept clear around the route
-/** What the route passes between the towers, and where (share of its length). */
+/** What the route passes between the towers, and where (share of its length). Each piece
+ *  sits just after a tower, so it is behind the camera while the next tower is in view, and
+ *  each kind appears once (the viaduct twice, at both ends, below the camera). */
 const PIECES: [SetPiece, number][] = [
-  ["viaduct", 0.06], ["footbridge", 0.13], ["office", 0.33], ["crane", 0.55],
-  ["footbridge", 0.63], ["office", 0.84], ["viaduct", 0.93],
+  ["viaduct", 0.06], ["footbridge", 0.235], ["office", 0.475], ["crane", 0.73], ["viaduct", 0.93],
 ];
 /** The opening shot, high above the city; the first scroll dives from it into the streets. */
 const OVERVIEW = { pos: [-10, 175, -150] as V3, look: [-15, 40, 160] as V3 };
