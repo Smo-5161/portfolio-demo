@@ -365,7 +365,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         if (document.hidden) { last = now; return; }
         const dt = Math.min(0.05, (now - last) / 1000);
         clock += dt; last = now;
-        u = lerp(u, target.u, 1 - Math.exp(-dt * 4));
+        u = lerp(u, target.u, 1 - Math.exp(-dt * 2.5)); // glides a little behind the scroll
         const o = ui.current.open, h = ui.current.hover;
         // The camera stays on the route (only the scroll is smoothed, so it can never cut
         // through a building); opening a floor blends towards that floor's view, and moving to
@@ -440,7 +440,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
   const hp = hover ? stations[hover.s].projects[hover.k] : null;
 
   return (
-    <div ref={wrapRef} className="exp" style={{ height: `${(stations.length * 2 + 4) * 100}svh` }}>
+    <div ref={wrapRef} className="exp" style={{ height: `${(stations.length * 3 + 6) * 100}svh` }}>
       <div className="exp-stage">
         <canvas ref={canvasRef} className="exp-canvas" aria-hidden="true" />
         {/* Black cuts between space and the city. */}
