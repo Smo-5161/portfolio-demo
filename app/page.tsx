@@ -279,14 +279,15 @@ export default function Home() {
       {/* Skills: three bands that slide in as the visitor scrolls down, from the left, the right,
           then the left again (globals.css .band; components/SkillBands.tsx as a fallback). */}
       <section id="skills" aria-labelledby="skills-title" className="skills-bands scroll-mt-16">
-        <div className="max-w-6xl mx-auto px-6 pt-20 pb-8">
+        <div className="skills-stage">
+        <div className="skills-head max-w-6xl mx-auto w-full px-6 pt-20 pb-8">
           <h2 id="skills-title" className="text-4xl sm:text-5xl">
             Skills
           </h2>
         </div>
         {bands.map((b, i) => (
           <article key={b.skill.id} id={b.skill.id} className={`band ${i % 2 ? "band-from-right" : "band-from-left"}`} aria-labelledby={`${b.skill.id}-title`}>
-            <div className={`max-w-6xl mx-auto px-6 py-12 flex flex-col gap-8 md:items-center ${i % 2 ? "md:flex-row-reverse md:text-right" : "md:flex-row"}`}>
+            <div className={`band-pad max-w-6xl mx-auto px-6 py-12 flex flex-col gap-8 md:items-center ${i % 2 ? "md:flex-row-reverse md:text-right" : "md:flex-row"}`}>
               <div className={`flex items-center gap-5 md:w-[34%] ${i % 2 ? "md:flex-row-reverse" : ""}`}>
                 <span className={`band-icon band-icon-${b.icon}`} aria-hidden="true">
                   <SkillIcon name={b.icon} />
@@ -313,6 +314,7 @@ export default function Home() {
             </div>
           </article>
         ))}
+        </div>
         <SkillBands />
       </section>
 

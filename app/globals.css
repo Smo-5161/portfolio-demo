@@ -315,13 +315,14 @@ html:has(.snap-page) footer {
   background: rgb(0 0 0 / 0.65);
 }
 
-/* Home skills: three bands that slide in as the visitor scrolls down, from the left, the
-   right, then the left again (scroll-driven; components/SkillBands.tsx does it where the
-   browser has no scroll-driven animations). Each band has a small animated symbol. */
+/* Home skills: three bands. On a large enough screen the section holds still while the
+   visitor scrolls, and the bands slide onto it one by one: from the left, the right, then the
+   left again, following the scroll (--p, 0 to 1, set by components/SkillBands.tsx). Elsewhere,
+   and with reduced motion, the bands are simply shown. Each band has a small animated symbol. */
 .skills-bands {
   background: #0b1416;
   color: #e9ecea;
-  overflow: hidden;
+  overflow: clip;
   --color-ink-900: #e9ecea;
   --color-ink-700: #c4ccca;
   --color-ink-500: #9aa7a5;
@@ -333,31 +334,24 @@ html:has(.snap-page) footer {
 }
 .band:nth-of-type(2) { --band: #11191f; }
 .band:nth-of-type(3) { --band: #0d1a18; }
-.band-from-left { --from: -45vw; }
-.band-from-right { --from: 45vw; }
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .band {
-      animation: band-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 40%;
-    }
+.band-from-left { --from: -105vw; }
+.band-from-right { --from: 105vw; }
+@media (min-width: 768px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
+  .skills-bands { height: 340vh; }
+  .skills-stage {
+    position: sticky;
+    top: 4rem; /* under the site header */
+    height: calc(100vh - 4rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
-  @supports not (animation-timeline: view()) {
-    .bands-armed .band {
-      transform: translateX(var(--from));
-      opacity: 0;
-      transition: transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 600ms ease;
-    }
-    .bands-armed .band.is-in {
-      transform: none;
-      opacity: 1;
-    }
+  .skills-head { padding-top: 0; padding-bottom: clamp(1rem, 3vh, 2rem); }
+  .band-pad { padding-block: clamp(0.75rem, 2.6vh, 2.25rem); }
+  .band {
+    transform: translateX(calc(var(--from) * (1 - var(--p, 0))));
+    will-change: transform;
   }
-}
-@keyframes band-in {
-  from { transform: translateX(var(--from)); opacity: 0.15; }
-  to { transform: none; opacity: 1; }
 }
 .band-icon {
   display: grid;
