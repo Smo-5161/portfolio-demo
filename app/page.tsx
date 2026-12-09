@@ -19,65 +19,16 @@ import BendCanvas from "@/components/BendCanvas";
 import WorkCarousel, { type WorkSlide } from "@/components/WorkCarousel";
 import PortfolioZoom from "@/components/PortfolioZoom";
 import { AB_TEST, ctaScript } from "@/lib/ab-test";
+import { HERO, selectedWork, skills } from "@/lib/home";
 
 export const metadata = pageMetadata("/");
 
-const WORK: WorkSlide[] = [
-  {
-    id: "helmo-renovation",
-    name: "Helmo Rénovation",
-    meta: "Website, June to August 2026",
-    text: "A two-month redesign of a renovation company’s WordPress site: SEO, UI and UX for its 64 pages, each with its own desktop and mobile layout, with an assistant I trained. The 83 blog articles weren’t my work.",
-    href: "/websites#helmo-renovation",
-    cta: "Read the Helmo case",
-    image: { src: thumbWebsites, alt: "Home page of the Helmo Rénovation website" },
-  },
-  {
-    id: "fobbs",
-    name: "FOBBS",
-    meta: "SaaS, since October 2026",
-    text: "AI onboarding platform, built as a working prototype with Claude Code.",
-    href: "/saas#fobbs",
-    cta: "Read the FOBBS case",
-    image: { src: thumbSaas, alt: "Landing page of the FOBBS MVP" },
-  },
-  {
-    id: "sirtom-factorial",
-    name: "SIRTOM",
-    meta: "Internal tools, May to August 2024",
-    text: "Internship at a public waste authority: I rolled out the Factorial HR software for all 73 staff, replacing paper and Excel, and got everyone on board, including field teams with little or no digital literacy.",
-    href: "/internal-tools#sirtom-factorial",
-    cta: "Read the SIRTOM case",
-    fact: { value: "73 staff", label: "moved from paper and Excel to Factorial, the HR software I rolled out" },
-  },
-];
-
-const skills = [
-  {
-    id: "skill-search",
-    label: "SEO and GEO",
-    title: "Visibility on Google and in AI answers",
-    text: "I structure a site so search engines and AI assistants find it, understand it and quote it.",
-    proof: "Site architecture and internal linking, technical SEO, content written to be quoted by ChatGPT, Gemini or Perplexity, crawler rules and llms.txt. Applied on a 64-page redesign.",
-    link: { href: "/websites", label: "See the website case" },
-  },
-  {
-    id: "skill-tracking",
-    label: "Tracking and CRO",
-    title: "Measuring what visitors do",
-    text: "I set up the measurement a team needs to decide: what visitors do, where they stop, what makes them act.",
-    proof: "Tracking plans, Google Tag Manager, GA4 and Microsoft Clarity set up hands-on, Consent Mode v2, A/B tests from hypothesis to analysis plan.",
-    link: { href: "/architecture-lab#tracking", label: "See it on this site" },
-  },
-  {
-    id: "skill-build",
-    label: "Build and transform",
-    title: "Tools and prototypes for a team",
-    text: "I turn a business need into a working tool quickly, and bring the people who use it along.",
-    proof: "Prototypes and MVPs with Claude Code, Factorial rolled out to 73 staff, a CRM/ERP prototype, self-taught on Odoo, n8n, Claude and Mistral.",
-    link: { href: "/internal-tools", label: "See the internal tools" },
-  },
-];
+/** Screenshots of the selected projects (texts in lib/home.ts). */
+const WORK_IMAGES: Record<string, WorkSlide["image"]> = {
+  "helmo-renovation": { src: thumbWebsites, alt: "Home page of the Helmo Rénovation website" },
+  fobbs: { src: thumbSaas, alt: "Landing page of the FOBBS MVP" },
+};
+const WORK: WorkSlide[] = selectedWork.map((w) => ({ ...w, image: WORK_IMAGES[w.id] }));
 
 type Thumb = { image: StaticImageData; alt: string };
 
@@ -178,10 +129,7 @@ export default function Home() {
             <h1 id="profile-title" className="text-5xl sm:text-7xl">
               {contact.name}
             </h1>
-            <p className="mt-6 max-w-2xl text-xl leading-relaxed text-ink-700">
-              I make sites visible on Google and in AI answers, measure what visitors do, and build
-              the tools a business runs on.
-            </p>
+            <p className="mt-6 max-w-2xl text-xl leading-relaxed text-ink-700">{HERO.line}</p>
             <div className="mt-9 flex flex-wrap items-center gap-6">
               <a href="#work" className="btn btn-primary">
                 See selected work
@@ -194,10 +142,8 @@ export default function Home() {
             </div>
           </div>
           <div className="border-l-2 border-brand-700 pl-6">
-            <p className="font-semibold text-ink-900">Next: Management Trainee at AK Company, January to July 2027.</p>
-            <p className="mt-2.5 text-[15px] text-ink-700">
-              Today: AI Division at Kryptosphere, and a Bachelor of Business Administration at NEOMA Business School.
-            </p>
+            <p className="font-semibold text-ink-900">{HERO.next}</p>
+            <p className="mt-2.5 text-[15px] text-ink-700">{HERO.today}</p>
           </div>
         </div>
       </section>
@@ -268,7 +214,12 @@ export default function Home() {
             })}
           </ul>
           <p className="mt-10 text-sm text-ink-500">
-            Last updated <time dateTime={pageUpdated("/")}>{formatDate(pageUpdated("/"))}</time>
+            Last updated <time dateTime={pageUpdated("/")}>{formatDate(pageUpdated("/"))}</time>. The whole site
+            is also one Markdown file, for AI assistants and quick reading:{" "}
+            <a href="/llms-full.txt" className="link">
+              llms-full.txt
+            </a>
+            .
           </p>
         </div>
         <PortfolioZoom />

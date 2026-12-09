@@ -56,6 +56,7 @@ const machineFiles = [
   { path: "/robots.txt", role: "Crawl rules, AI crawlers allowed, sitemap link" },
   { path: "/sitemap.xml", role: "Every page with its last update" },
   { path: "/llms.txt", role: "Markdown summary for LLMs (emerging convention, use by AI engines unproven)" },
+  { path: "/llms-full.txt", role: "The whole site in one Markdown file, built from the same data as the pages" },
 ];
 
 const stack = [
@@ -278,7 +279,7 @@ export default function ArchitectureLabPage() {
         {/* 1. Architecture */}
         <Section
           id="architecture"
-          code={["lib/site.ts", "app/sitemap.ts", "app/llms.txt/route.ts", "next.config.ts"]}
+          code={["lib/site.ts", "app/sitemap.ts", "app/llms.txt/route.ts", "lib/site-markdown.ts", "next.config.ts"]}
           plain="Every page is one click from the home page, so neither visitors nor search engines get lost. Robots also get a site map, house rules and a summary."
           eyebrow="01"
           title="Site architecture"

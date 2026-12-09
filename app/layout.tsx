@@ -35,6 +35,8 @@ export const metadata: Metadata = {
     description: home.description,
   },
   twitter: { card: "summary_large_image", title: home.title, description: home.description },
+  // The whole site as one Markdown document, for AI assistants (app/llms-full.txt).
+  alternates: { types: { "text/markdown": "/llms-full.txt" } },
   robots: {
     index: true,
     follow: true,

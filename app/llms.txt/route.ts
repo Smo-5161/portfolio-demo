@@ -10,6 +10,10 @@ export function GET() {
 
 > ${contact.tagline}. Portfolio and technical lab: SEO, GEO (Generative Engine Optimization), tracking setup, UI/UX and no-code app development. A skills showcase reached from his CV and LinkedIn, vibe-coded with Claude under his direction; not built to attract search traffic.
 
+## Full content
+
+- [The whole site in one Markdown file](${SITE_URL}/llms-full.txt): home page, CV, every project with its full case, the recommendation letters, the FAQ and the Lab's data
+
 ## Pages
 
 ${publishedRoutes.map((r) => `- [${r.label}](${SITE_URL}${r.path === "/" ? "" : r.path})`).join("\n")}

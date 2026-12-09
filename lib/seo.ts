@@ -19,7 +19,7 @@ export function pageMetadata(path: string, options: { noindex?: boolean } = {}):
   return {
     title: path === "/" ? { absolute: r.title } : r.title,
     description: r.description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, types: { "text/markdown": "/llms-full.txt" } },
     openGraph: {
       // Repeated on every page: a page-level openGraph replaces the root one entirely.
       type: "website",
