@@ -11,6 +11,9 @@ import type { Project } from "@/lib/types";
 import sites from "@/data/sites.json";
 import saas from "@/data/saas.json";
 import tools from "@/data/tools.json";
+import workshops from "@/data/workshops.json";
+import research from "@/data/research.json";
+import marketing from "@/data/traditional-marketing.json";
 
 export const metadata: Metadata = {
   title: "The portfolio as a 3D city walk",
@@ -19,11 +22,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-// One tower per section, met in this order along the route through the city.
+// One tower per section that has projects, met in this order along the route through the city.
+// Hackathons joins once it has a project.
 const SECTIONS = [
   { path: "/websites", title: "Websites", label: "WEBSITES", color: "#3fe0ff", items: sites },
   { path: "/saas", title: "SaaS", label: "SAAS", color: "#ff3fb4", items: saas },
   { path: "/internal-tools", title: "Internal Tools", label: "TOOLS", color: "#ffc23f", items: tools },
+  { path: "/workshops", title: "Workshops & Talks", label: "WORKSHOPS", color: "#5cf2a0", items: workshops },
+  { path: "/research", title: "Research & School Projects", label: "RESEARCH", color: "#a98bff", items: research },
+  { path: "/traditional-marketing", title: "Traditional Marketing", label: "MARKETING", color: "#ff5c7a", items: marketing },
 ];
 
 const stations: WalkStation[] = SECTIONS.map(({ items, ...s }) => ({
