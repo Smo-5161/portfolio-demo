@@ -145,9 +145,8 @@ export function buildGallery(THREE: Three, color: string, projects: { name: stri
       art.map = tex(nameScreen(p.name, color));
       art.color.set(0xffffff);
     }
-    // a soft pool of light on the floor below the screen
-    plane(SCREEN_W, 3, new THREE.MeshBasicMaterial({ color: tone, transparent: true, opacity: 0.12, depthWrite: false }), [x, 0.03, z], -Math.PI / 2);
-    return { pos: [-1.6, EYE, z - 9] as V3, look: [x + 0.4, y - 0.1, z] as V3 };
+    // Seen from the left of the hall, the screen on the right of the frame, clear of the text.
+    return { pos: [-2, EYE, z - 10] as V3, look: [-0.5, y - 0.3, z] as V3 };
   });
 
   return {
