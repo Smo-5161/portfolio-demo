@@ -6,9 +6,10 @@
 import { useEffect } from "react";
 
 const WIDE = "(min-width: 1024px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)";
-const BAND = 0.6; // screen heights of scroll per band
-const DWELL = 0.4; // screen heights during which the skills stay in place at the end
-const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+const SLIDE = 1.4; // screen heights of scroll for the slide from the CV to the skills
+const BAND = 1.2; // screen heights of scroll per band
+const DWELL = 0.6; // screen heights during which the skills stay in place at the end
+const ease = (t: number) => t * t * (3 - 2 * t);
 const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
 
 export default function CvSkills() {
@@ -20,24 +21,31 @@ export default function CvSkills() {
     const root = box, row = track, sheet = cv;
     const bands = [...root.querySelectorAll<HTMLElement>(".band")];
     const wide = window.matchMedia(WIDE);
-    let raf = 0, cvRun = 0;
+    let raf = 0, cvRun = 0, shown = -1, last = 0;
 
-    const place = () => {
-      raf = 0;
-      const vh = window.innerHeight;
-      const y = Math.max(0, -root.getBoundingClientRect().top);
+    // The frame follows the scroll with a little lag (damped), so a flick of the wheel glides
+    // instead of jumping.
+    const place = (now: number) => {
+      const target = Math.max(0, -root.getBoundingClientRect().top);
+      const k = shown < 0 ? 1 : 1 - Math.exp(-Math.min(0.05, (now - last) / 1000) * 7);
+      last = now;
+      shown += (target - shown) * k;
+      if (Math.abs(target - shown) < 0.5) shown = target;
+      const vh = window.innerHeight, y = shown;
       sheet.style.transform = `translate3d(0, ${-Math.min(y, cvRun)}px, 0)`;
-      const slide = clamp01((y - cvRun) / vh);
+      const slide = ease(clamp01((y - cvRun) / (vh * SLIDE)));
       row.style.transform = `translate3d(${-slide * 100}vw, 0, 0)`;
-      const after = (y - cvRun - vh) / (vh * BAND);
+      const after = (y - cvRun - vh * SLIDE) / (vh * BAND);
       bands.forEach((b, i) => b.style.setProperty("--p", ease(clamp01(after - i)).toFixed(4)));
+      raf = shown === target ? 0 : requestAnimationFrame(place);
     };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(place); };
+    const onScroll = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(place); } };
     const measure = () => {
       const vh = window.innerHeight;
       cvRun = Math.max(0, sheet.offsetHeight - vh);
-      root.style.height = `${vh + cvRun + vh * (1 + bands.length * BAND + DWELL)}px`;
-      place();
+      root.style.height = `${vh + cvRun + vh * (SLIDE + bands.length * BAND + DWELL)}px`;
+      shown = -1;
+      place(performance.now());
     };
     const ro = new ResizeObserver(() => measure());
 

@@ -292,27 +292,29 @@ export default function Home() {
         </div>
         {bands.map((b, i) => (
           <article key={b.skill.id} id={b.skill.id} className={`band ${i % 2 ? "band-from-right" : "band-from-left"}`} aria-labelledby={`${b.skill.id}-title`}>
-            <div className={`band-pad max-w-6xl mx-auto px-6 py-12 flex flex-col gap-8 md:items-center ${i % 2 ? "md:flex-row-reverse md:text-right" : "md:flex-row"}`}>
-              <div className={`flex items-center gap-5 md:w-[28%] ${i % 2 ? "md:flex-row-reverse" : ""}`}>
+            {/* Name and symbol on one side (alternating), the details on the other; the text
+                always reads from the left. */}
+            <div className={`band-pad max-w-6xl mx-auto px-6 py-10 grid gap-6 md:items-center md:gap-12 ${i % 2 ? "md:grid-cols-[1fr_15rem]" : "md:grid-cols-[15rem_1fr]"}`}>
+              <div className={`flex items-center gap-4 ${i % 2 ? "md:order-2 md:flex-row-reverse md:text-right" : ""}`}>
                 <span className={`band-icon band-icon-${b.icon}`} aria-hidden="true">
                   <SkillIcon name={b.icon} />
                 </span>
-                <div>
-                  <h3 id={`${b.skill.id}-title`} className="text-4xl sm:text-5xl">
+                <div className="min-w-0">
+                  <h3 id={`${b.skill.id}-title`} className="text-4xl">
                     {b.verb}
                   </h3>
                   <p className="mt-1 text-sm font-bold text-brand-700">{b.skill.label}</p>
                 </div>
               </div>
-              <div className="md:flex-1">
-                <p className="text-xl font-bold">{b.skill.title}</p>
+              <div className="min-w-0">
+                <p className="text-lg font-bold">{b.skill.title}</p>
                 <p className="mt-1 text-ink-700">{b.skill.text}</p>
-                <ul className={`band-proofs mt-4 text-sm text-ink-700 ${i % 2 ? "md:justify-end" : ""}`}>
+                <ul className="band-proofs mt-3 text-sm text-ink-700">
                   {b.skill.proof.map((x) => (
                     <li key={x}>{x}</li>
                   ))}
                 </ul>
-                <a href={b.skill.link.href} className="link mt-4 inline-block text-sm font-bold">
+                <a href={b.skill.link.href} className="link mt-3 inline-block text-sm font-bold">
                   {b.skill.link.label}
                 </a>
               </div>
