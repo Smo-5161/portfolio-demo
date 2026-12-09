@@ -14,7 +14,7 @@ import thumbLab from "@/public/lab/clarity-click-heatmap.webp";
 import { pageMetadata } from "@/lib/seo";
 import { JsonLd, profilePageJsonLd } from "@/lib/jsonld";
 import { contact, formatDate, pageUpdated } from "@/lib/site";
-import SkillBands from "@/components/SkillBands";
+import CvSkills from "@/components/CvSkills";
 import PortfolioZoom from "@/components/PortfolioZoom";
 import { AB_TEST, ctaScript } from "@/lib/ab-test";
 
@@ -210,8 +210,14 @@ export default function Home() {
 
       {/* CV, short: what a recruiter reads in ten seconds (one line per job). The full CV is the
           PDF, one click away. */}
-      <section id="documents" aria-labelledby="documents-title" className="scroll-mt-16 theme-light">
-        <div className="max-w-6xl mx-auto px-6 py-16">
+      {/* On a large screen the CV and the skills share one frame that holds still: the CV first,
+          then the frame slides sideways to the skills, whose bands slide in one by one
+          (components/CvSkills.tsx). Elsewhere the skills simply follow the CV. */}
+      <div className="hz">
+      <div className="hz-pin">
+      <div className="hz-track">
+      <section id="documents" aria-labelledby="documents-title" className="hz-panel scroll-mt-16 theme-light">
+        <div className="hz-cv-inner max-w-6xl mx-auto px-6 py-16">
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 border-b border-stroke pb-4">
             <div>
               <h2 id="documents-title" className="text-4xl">
@@ -276,9 +282,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Skills: three bands that slide in as the visitor scrolls down, from the left, the right,
-          then the left again (globals.css .band; components/SkillBands.tsx as a fallback). */}
-      <section id="skills" aria-labelledby="skills-title" className="skills-bands scroll-mt-16">
+      {/* Skills: three bands, from the left, the right, then the left again. */}
+      <section id="skills" aria-labelledby="skills-title" className="hz-panel skills-bands scroll-mt-16">
         <div className="skills-stage">
         <div className="skills-head max-w-6xl mx-auto w-full px-6 pt-20 pb-8">
           <h2 id="skills-title" className="text-4xl sm:text-5xl">
@@ -315,8 +320,11 @@ export default function Home() {
           </article>
         ))}
         </div>
-        <SkillBands />
       </section>
+      </div>
+      </div>
+      <CvSkills />
+      </div>
 
       {/* Portfolio on white. */}
       <section id="portfolio" aria-labelledby="portfolio-title" className="scroll-mt-16 theme-light">

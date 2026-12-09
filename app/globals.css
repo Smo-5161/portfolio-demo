@@ -315,17 +315,18 @@ html:has(.snap-page) footer {
   background: rgb(0 0 0 / 0.65);
 }
 
-/* Home skills: three bands. On a large enough screen the section holds still while the
-   visitor scrolls, and the bands slide onto it one by one: from the left, the right, then the
-   left again, following the scroll (--p, 0 to 1, set by components/SkillBands.tsx). Elsewhere,
-   and with reduced motion, the bands are simply shown. Each band has a small animated symbol. */
+/* Home CV and skills (components/CvSkills.tsx). Default: the CV, then the skills, one under
+   the other, the bands simply shown. Large screen with JS (.hz-ready): one frame holds still;
+   the CV scrolls inside it, the frame slides sideways to the skills, then the three bands slide
+   in one by one with the scroll (--p, 0 to 1): from the left, the right, then the left again.
+   Each band has a small animated symbol. */
 .skills-bands {
   background: #0b1416;
   color: #e9ecea;
-  overflow: clip;
   --color-ink-900: #e9ecea;
   --color-ink-700: #c4ccca;
   --color-ink-500: #9aa7a5;
+  --color-brand-700: #5fb8b0;
   --color-stroke: #24343a;
 }
 .band {
@@ -336,22 +337,36 @@ html:has(.snap-page) footer {
 .band:nth-of-type(3) { --band: #0d1a18; }
 .band-from-left { --from: -105vw; }
 .band-from-right { --from: 105vw; }
-@media (min-width: 768px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) {
-  .skills-bands { height: 340vh; }
-  .skills-stage {
-    position: sticky;
-    top: 4rem; /* under the site header */
-    height: calc(100vh - 4rem);
-    display: flex;
-    flex-direction: column;
-    justify-content: safe center;
-  }
-  .skills-head { padding-top: 0; padding-bottom: clamp(0.75rem, 2vh, 1.5rem); }
-  .band-pad { padding-block: clamp(0.6rem, 1.4vh, 1.75rem); }
-  .band {
-    transform: translateX(calc(var(--from) * (1 - var(--p, 0))));
-    will-change: transform;
-  }
+.hz-ready .hz-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+.hz-ready .hz-track {
+  display: flex;
+  height: 100%;
+  will-change: transform;
+}
+.hz-ready .hz-panel {
+  flex: none;
+  width: 100vw;
+  height: 100%;
+  overflow: hidden;
+}
+.hz-ready .hz-cv-inner { will-change: transform; }
+.hz-ready .skills-stage {
+  height: 100%;
+  padding-top: 4rem; /* under the site header */
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+}
+.hz-ready .skills-head { padding-top: 0; padding-bottom: clamp(0.75rem, 2vh, 1.5rem); }
+.hz-ready .band-pad { padding-block: clamp(0.6rem, 1.4vh, 1.75rem); }
+.hz-ready .band {
+  transform: translateX(calc(var(--from) * (1 - var(--p, 0))));
+  will-change: transform;
 }
 .band-icon {
   display: grid;
