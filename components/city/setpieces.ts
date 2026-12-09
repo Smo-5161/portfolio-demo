@@ -1,6 +1,6 @@
 // Things the city walk passes on its way from tower to tower, so the city feels lived in: an
 // elevated road with traffic and street lamps, a glass footbridge between two buildings, an
-// office floor the camera flies straight through, a tower crane on a building site, and a
+// glass office block the camera flies straight through, a tower crane on a building site, and a
 // monorail crossing with a moving train.
 // Each piece is built in its own frame: z along the route, x across it, y up from the camera's
 // height there; `place` turns that frame into the city's.
@@ -99,45 +99,58 @@ export function buildSetPieces(THREE: Three, scene: Scene, pieces: { kind: SetPi
     place(g, s);
   };
 
-  // An office floor inside a block that straddles the route: the camera crosses it through
-  // the glass, past desks, screens and ceiling lights.
+  // A glass office block that straddles the route: the camera crosses one of its open-plan
+  // floors, past desks, screens and ceiling lights; the storeys above and below are the same.
   const office = (s: Spot) => {
     const g = new THREE.Group();
     const W = 26, D = 24, H = 7.2;
-    const body = (h: number, y: number) => {
-      const t = new THREE.CanvasTexture(bodyTexture());
-      t.colorSpace = THREE.SRGBColorSpace;
-      t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      t.repeat.set(W / 9, h / 13.6);
-      box(W, h, D, new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(0.85, 0.85, 0.9) }), 0, y, 0, g);
+    // Every storey is an open-plan floor behind glass, from the ground to four storeys above the
+    // one the camera crosses (local y = 0). Repeated parts are instanced: one draw per material.
+    const low = Math.floor((s.ground - s.y + H / 2) / H), high = 4; // storeys k = low..high
+    const kinds = new Map<Material, [number, number, number, number, number, number][]>();
+    const add = (mat: Material, w: number, h: number, d: number, x: number, y: number, z: number) => {
+      if (!kinds.has(mat)) kinds.set(mat, []);
+      kinds.get(mat)!.push([w, h, d, x, y, z]);
     };
-    const below = s.y - H / 2 - s.ground;
-    if (below > 1) body(below, -H / 2 - below / 2);
-    body(26, H / 2 + 13);
-    box(W, 0.4, D, new THREE.MeshBasicMaterial({ color: 0x1a1d22 }), 0, -H / 2, 0, g); // floor
-    box(W, 0.4, D, new THREE.MeshBasicMaterial({ color: 0x0c0e12 }), 0, H / 2, 0, g); // ceiling
+    const slab = new THREE.MeshBasicMaterial({ color: 0x1a1d22 });
+    const ceiling = new THREE.MeshBasicMaterial({ color: 0x0c0e12 });
     const light = neon("#fff4e0", 1.6);
-    for (const x of [-8, 0, 8]) for (const z of [-8, -2.7, 2.7, 8]) box(4, 0.08, 1.2, light, x, H / 2 - 0.3, z, g);
-    for (const x of [-11, 11]) for (const z of [-7, 0, 7]) box(0.6, H, 0.6, new THREE.MeshBasicMaterial({ color: 0x2a2f36 }), x, 0, z, g);
+    const column = new THREE.MeshBasicMaterial({ color: 0x2a2f36 });
     const desk = new THREE.MeshBasicMaterial({ color: 0x3a3f47 });
     const screens = ["#3fe0ff", "#3fffc8", "#b07bff"].map((c) => neon(c, 0.75));
-    let n = 0;
-    for (const x of [-8, -5, 5, 8]) for (let z = -9; z <= 9; z += 3) {
-      box(2, 0.1, 1.1, desk, x, -H / 2 + 1, z, g);
-      box(0.9, 0.55, 0.05, screens[n++ % screens.length], x, -H / 2 + 1.45, z - 0.3, g);
+    for (let k = low; k <= high; k++) {
+      const y = k * H;
+      add(slab, W, 0.4, D, 0, y - H / 2, 0);
+      add(ceiling, W, 0.4, D, 0, y + H / 2, 0);
+      for (const x of [-8, 0, 8]) for (const z of [-8, -2.7, 2.7, 8]) add(light, 4, 0.08, 1.2, x, y + H / 2 - 0.3, z);
+      for (const x of [-11, 11]) for (const z of [-7, 0, 7]) add(column, 0.6, H, 0.6, x, y, z);
+      let n = (k * 7) % 3;
+      for (const x of [-8, -5, 5, 8]) for (let z = -9; z <= 9; z += 3) {
+        add(desk, 2, 0.1, 1.1, x, y - H / 2 + 1, z);
+        add(screens[n++ % screens.length], 0.9, 0.55, 0.05, x, y - H / 2 + 1.45, z - 0.3);
+      }
     }
-    // Glass on all four sides, with mullions.
+    const bottom = low * H - H / 2, top = high * H + H / 2, tall = top - bottom, mid = (top + bottom) / 2;
+    add(ceiling, W + 0.6, 1.2, D + 0.6, 0, top + 0.6, 0); // roof
+    // Glass on all four sides, the full height, with mullions.
+    for (const z of [-D / 2, D / 2]) for (let x = -W / 2; x <= W / 2; x += 2.6) add(steel, 0.12, tall, 0.12, x, mid, z);
+    for (const x of [-W / 2, W / 2]) for (let z = -D / 2; z <= D / 2; z += 2.6) add(steel, 0.12, tall, 0.12, x, mid, z);
+    const unit = new THREE.BoxGeometry(1, 1, 1), m = new THREE.Matrix4();
+    for (const [mat, list] of kinds) {
+      const mesh = new THREE.InstancedMesh(unit, mat, list.length);
+      list.forEach(([w, h, d, x, y, z], q) => mesh.setMatrixAt(q, m.makeScale(w, h, d).setPosition(x, y, z)));
+      g.add(mesh);
+    }
     const glass = new THREE.MeshBasicMaterial({ color: 0x6fb8c8, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide });
     for (const z of [-D / 2, D / 2]) {
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(W, H), glass);
-      p.position.set(0, 0, z);
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(W, tall), glass);
+      p.position.set(0, mid, z);
       g.add(p);
-      for (let x = -W / 2; x <= W / 2; x += 2.6) box(0.12, H, 0.12, steel, x, 0, z, g);
     }
     for (const x of [-W / 2, W / 2]) {
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(D, H), glass);
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(D, tall), glass);
       p.rotation.y = Math.PI / 2;
-      p.position.set(x, 0, 0);
+      p.position.set(x, mid, 0);
       g.add(p);
     }
     place(g, s);
