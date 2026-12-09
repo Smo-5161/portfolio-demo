@@ -24,7 +24,7 @@ export const metadata = pageMetadata("/");
 
 /** Tools I use, and the products I built, drifting behind the hero (names only, no logos):
  *  [name, left %, top %]. Long names in the bands above and below the text, short ones in the
- *  side margins (shown on large screens only), so none sits under the text. */
+ *  side margins, so none sits under the text. Desktop widths only (globals.css). */
 const TOOLS: [string, number, number][] = [
   ["Google Analytics 4", 9, 7], ["Google Tag Manager", 31, 11], ["Microsoft Clarity", 52, 6], ["Search Console", 70, 10], ["ChatGPT", 86, 6],
   ["Claude Code", 7, 88], ["NEOMA Business School", 24, 92], ["WordPress", 47, 86], ["Factorial", 62, 91], ["Lovable", 78, 87],
@@ -144,7 +144,7 @@ export default function Home() {
           {TOOLS.map(([t, x, y], k) => (
             <span
               key={t}
-              className={`tool-name ${x < 5 || x > 88 ? "tool-side" : ""}`}
+              className="tool-name"
               style={{ left: `${x}%`, top: `${y}%`, fontSize: `${13 + (k % 4) * 2}px`, animationDelay: `-${(k * 1.7).toFixed(1)}s` }}
             >
               {t}
