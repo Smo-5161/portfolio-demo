@@ -23,13 +23,13 @@ import { AB_TEST, ctaScript } from "@/lib/ab-test";
 export const metadata = pageMetadata("/");
 
 /** Tools I use, and the products I built, drifting behind the hero (names only, no logos):
- *  [name, left %, top %]. Long names in the bands above and below the text, short ones in the
- *  side margins, so none sits under the text. Desktop widths only (globals.css). */
+ *  [name, left %, top %], in two rows above the text and two below it, so none sits under the
+ *  text. Desktop widths only (globals.css). */
 const TOOLS: [string, number, number][] = [
-  ["Google Analytics 4", 9, 7], ["Google Tag Manager", 31, 11], ["Microsoft Clarity", 52, 6], ["Search Console", 70, 10], ["ChatGPT", 86, 6],
-  ["Claude Code", 7, 88], ["NEOMA Business School", 24, 92], ["WordPress", 47, 86], ["Factorial", 62, 91], ["Lovable", 78, 87],
-  ["Claude", 2, 32], ["n8n", 3, 52], ["Odoo", 2, 70],
-  ["Mistral", 91, 30], ["Vercel", 92, 46], ["FOBBS", 91, 62], ["Kompute", 91, 78],
+  ["Google Analytics 4", 6, 4], ["Microsoft Clarity", 36, 4], ["ChatGPT", 66, 4], ["Mistral", 86, 4],
+  ["Claude", 18, 13], ["Google Tag Manager", 47, 13], ["Vercel", 78, 13],
+  ["Claude Code", 5, 84], ["WordPress", 34, 84], ["Lovable", 62, 84], ["Odoo", 86, 84],
+  ["NEOMA Business School", 5, 93], ["Search Console", 24, 93], ["n8n", 44, 93], ["Factorial", 56, 93], ["FOBBS", 70, 93], ["Kompute", 84, 93],
 ];
 
 const WORK: WorkSlide[] = [
