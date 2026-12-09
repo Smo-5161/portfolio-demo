@@ -57,7 +57,9 @@ export default function WorkCarousel({ slides }: { slides: WorkSlide[] }) {
                   <Image
                     src={s.image.src}
                     alt={s.image.alt}
-                    sizes="(min-width: 1024px) 720px, 100vw"
+                    // Already compressed WebP at 800 px: served as is, at full size (the image
+                    // service was returning 300 px versions here).
+                    unoptimized
                     className="h-auto w-full max-w-[45rem] border border-stroke bg-surface shadow-[var(--shadow-elev-2)]"
                   />
                 ) : (
