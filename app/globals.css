@@ -338,6 +338,9 @@ section:target:not([data-ready]) > .lab-panel {
     animation: drift 18s ease-in-out infinite alternate;
   }
 }
+@media (max-width: 1023px) {
+  .tool-side { display: none; }
+}
 @keyframes drift {
   to { transform: translate(18px, -26px); }
 }
@@ -351,7 +354,7 @@ section:target:not([data-ready]) > .lab-panel {
   font-size: clamp(5rem, 15vw, 14rem);
   line-height: 1;
   white-space: nowrap;
-  color: #1c2d47;
+  color: #223759;
 }
 
 /* Selected work (components/WorkCarousel.tsx): each project fills the section. */

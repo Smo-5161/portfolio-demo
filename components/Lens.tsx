@@ -52,7 +52,7 @@ export function LensFilter() {
     <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
       <filter id="lens-warp">
         <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="4" />
-        <feDisplacementMap in="SourceGraphic" scale="38" xChannelSelector="R" yChannelSelector="G" />
+        <feDisplacementMap in="SourceGraphic" scale="56" xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </svg>
   );

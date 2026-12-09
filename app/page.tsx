@@ -22,11 +22,14 @@ import { AB_TEST, ctaScript } from "@/lib/ab-test";
 
 export const metadata = pageMetadata("/");
 
-/** Tools I use, and the products I built, drifting behind the hero (names only, no logos). */
-const TOOLS = [
-  "Google Analytics 4", "Google Tag Manager", "Microsoft Clarity", "Search Console", "ChatGPT", "Claude",
-  "Claude Code", "Mistral", "n8n", "Odoo", "Factorial", "WordPress", "Lovable", "Vercel", "FOBBS", "Kompute",
-  "NEOMA Business School",
+/** Tools I use, and the products I built, drifting behind the hero (names only, no logos):
+ *  [name, left %, top %]. Long names in the bands above and below the text, short ones in the
+ *  side margins (shown on large screens only), so none sits under the text. */
+const TOOLS: [string, number, number][] = [
+  ["Google Analytics 4", 9, 7], ["Google Tag Manager", 31, 11], ["Microsoft Clarity", 52, 6], ["Search Console", 70, 10], ["ChatGPT", 86, 6],
+  ["Claude Code", 7, 88], ["NEOMA Business School", 24, 92], ["WordPress", 47, 86], ["Factorial", 62, 91], ["Lovable", 78, 87],
+  ["Claude", 2, 32], ["n8n", 3, 52], ["Odoo", 2, 70],
+  ["Mistral", 91, 30], ["Vercel", 92, 46], ["FOBBS", 91, 62], ["Kompute", 91, 78],
 ];
 
 const WORK: WorkSlide[] = [
@@ -138,16 +141,11 @@ export default function Home() {
       {/* Hero: positioning, name, one sentence, the two calls to action; what comes next on the right. */}
       <section id="profile" aria-labelledby="profile-title" className="relative overflow-hidden scroll-mt-16">
         <Lens>
-          {TOOLS.map((t, k) => (
+          {TOOLS.map(([t, x, y], k) => (
             <span
               key={t}
-              className="tool-name"
-              style={{
-                left: `${(k * 37 + 7) % 92}%`,
-                top: `${(k * 53 + 11) % 86}%`,
-                fontSize: `${13 + (k % 4) * 2}px`,
-                animationDelay: `-${(k * 1.7).toFixed(1)}s`,
-              }}
+              className={`tool-name ${x < 5 || x > 88 ? "tool-side" : ""}`}
+              style={{ left: `${x}%`, top: `${y}%`, fontSize: `${13 + (k % 4) * 2}px`, animationDelay: `-${(k * 1.7).toFixed(1)}s` }}
             >
               {t}
             </span>
