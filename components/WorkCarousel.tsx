@@ -1,6 +1,6 @@
 "use client";
-// Home, selected work: one project at a time, filling the section (screenshot on the left,
-// details on the right), with previous/next buttons, the arrow keys and a swipe on touch
+// Home, selected work: one project at a time, filling the section (the screenshot, whole and
+// framed, or the key fact on the left; details on the right), with previous/next buttons, the arrow keys and a swipe on touch
 // screens. Every slide is in the server HTML; the hidden ones are inert, so the keyboard and
 // screen readers only meet the project on screen.
 import Image, { type StaticImageData } from "next/image";
@@ -13,8 +13,10 @@ export type WorkSlide = {
   text: string;
   href: string;
   cta: string;
-  image: StaticImageData;
-  alt: string;
+  /** A screenshot of the project, shown whole at its own proportions. */
+  image?: { src: StaticImageData; alt: string };
+  /** Without a screenshot: the project's key fact, set large. */
+  fact?: { value: string; label: string };
 };
 
 export default function WorkCarousel({ slides }: { slides: WorkSlide[] }) {
@@ -50,14 +52,22 @@ export default function WorkCarousel({ slides }: { slides: WorkSlide[] }) {
               inert={k !== i}
               className="grid w-full shrink-0 lg:grid-cols-[7fr_5fr] lg:min-h-[40rem]"
             >
-              <div className="relative aspect-[16/10] lg:aspect-auto">
-                <Image
-                  src={s.image}
-                  alt={s.alt}
-                  fill
-                  sizes="(min-width: 1024px) 58vw, 100vw"
-                  className="object-cover object-top"
-                />
+              <div className="flex items-center justify-center px-6 pt-10 sm:px-12 lg:py-16 lg:pl-16 lg:pr-0">
+                {s.image ? (
+                  <Image
+                    src={s.image.src}
+                    alt={s.image.alt}
+                    sizes="(min-width: 1024px) 720px, 100vw"
+                    className="h-auto w-full max-w-[45rem] border border-stroke bg-surface shadow-[var(--shadow-elev-2)]"
+                  />
+                ) : (
+                  s.fact && (
+                    <div className="theme-dark flex aspect-[16/10] w-full max-w-[45rem] flex-col justify-end p-8 sm:p-12">
+                      <p className="font-display text-7xl sm:text-8xl">{s.fact.value}</p>
+                      <p className="mt-3 max-w-sm text-lg text-ink-700">{s.fact.label}</p>
+                    </div>
+                  )
+                )}
               </div>
               <div className="flex flex-col justify-center px-6 pt-10 pb-28 sm:px-12 lg:px-16">
                 <p className="eyebrow">Selected work</p>

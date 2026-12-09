@@ -1,9 +1,9 @@
 // Site footer, on navy: the contact details (phone, email, LinkedIn), then the utility links.
-// Behind them, the name very large and faint, bending around the pointer (components/Lens.tsx).
+// Behind them, the name very large and faint, bending under the pointer (components/BendCanvas.tsx).
 // #contact is the target of every "Get in touch" link.
 import { REPO_URL, contact } from "@/lib/site";
 import CookieSettingsButton from "./CookieSettingsButton";
-import Lens from "./Lens";
+import BendCanvas from "./BendCanvas";
 
 const items = [
   { label: "Phone", value: contact.phoneDisplay, href: `tel:${contact.phoneIntl}` },
@@ -16,13 +16,7 @@ const utility = "underline underline-offset-2 hover:text-ink-900";
 export default function SiteFooter() {
   return (
     <footer className="theme-dark relative overflow-hidden">
-      <Lens>
-        <svg className="footer-mark" viewBox="0 0 1000 150" aria-hidden="true" focusable="false">
-          <text x="0" y="150" fontSize="190" textLength="1000" lengthAdjust="spacingAndGlyphs">
-            {contact.name}
-          </text>
-        </svg>
-      </Lens>
+      <BendCanvas kind="mark" text={contact.name} />
       <div className="relative max-w-6xl mx-auto px-6">
         <section id="contact" aria-labelledby="contact-title" className="scroll-mt-16 pt-16 pb-12">
           <h2 id="contact-title" className="text-4xl sm:text-5xl mb-8">

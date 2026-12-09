@@ -7,7 +7,7 @@ const anchors = [
   { href: "/#work", label: "Work" },
   { href: "/#expertise", label: "Expertise" },
   { href: "/#portfolio", label: "Portfolio" },
-  { href: "/#experience", label: "Experience" },
+  { href: "/#experience", label: "CV" },
 ];
 
 export default function SiteHeader() {

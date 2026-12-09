@@ -7,7 +7,6 @@ import Analytics, { consentDefaults } from "@/components/Analytics";
 import ConsentBanner from "@/components/ConsentBanner";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import { LensFilter } from "@/components/Lens";
 import { abScript } from "@/lib/ab-test";
 import { JsonLd, websiteJsonLd } from "@/lib/jsonld";
 import { GTM_ID } from "@/lib/tracking";
@@ -77,7 +76,6 @@ export default function RootLayout({
         <SiteHeader />
         <div id="content">{children}</div>
         <SiteFooter />
-        <LensFilter />
         <TrackingEvents portfolioPaths={routes.filter((r) => r.portfolio).map((r) => r.path)} />
         <ConsentBanner />
       </body>

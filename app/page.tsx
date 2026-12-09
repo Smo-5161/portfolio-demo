@@ -1,7 +1,8 @@
-// Home page: hero, selected work (carousel), expertise, the portfolio grid, a short CV and a
+// Home page: hero, selected work (carousel), expertise, the portfolio grid, the CV and a
 // recommendation. The footer (components/SiteFooter.tsx) carries the contact details.
 import Link from "next/link";
 import Image, { type StaticImageData } from "next/image";
+import type { ReactNode } from "react";
 import { CV_PDF, letters, resume } from "@/lib/documents";
 import { SECTION_LINES, isEmptySection } from "@/lib/portfolio-data";
 import thumbWebsites from "@/public/projects/helmo-renovation/home.webp";
@@ -11,26 +12,15 @@ import thumbWorkshops from "@/public/projects/vibe-coding-workshop/lovable-works
 import thumbResearch from "@/public/projects/airbus-botswana/slide-1.webp";
 import thumbMarketing from "@/public/projects/rehau-recycle-for-good/slide-1.webp";
 import thumbLab from "@/public/lab/clarity-click-heatmap.webp";
-import posterSirtom from "@/public/projects/sirtom-shared-composters/poster-main.webp";
 import { pageMetadata } from "@/lib/seo";
 import { JsonLd, profilePageJsonLd } from "@/lib/jsonld";
 import { contact, formatDate, pageUpdated } from "@/lib/site";
-import Lens from "@/components/Lens";
+import BendCanvas from "@/components/BendCanvas";
 import WorkCarousel, { type WorkSlide } from "@/components/WorkCarousel";
 import PortfolioZoom from "@/components/PortfolioZoom";
 import { AB_TEST, ctaScript } from "@/lib/ab-test";
 
 export const metadata = pageMetadata("/");
-
-/** Tools I use, and the products I built, drifting behind the hero (names only, no logos):
- *  [name, left %, top %], in two rows above the text and two below it, so none sits under the
- *  text. Desktop widths only (globals.css). */
-const TOOLS: [string, number, number][] = [
-  ["Google Analytics 4", 6, 4], ["Microsoft Clarity", 36, 4], ["ChatGPT", 66, 4], ["Mistral", 86, 4],
-  ["Claude", 18, 13], ["Google Tag Manager", 47, 13], ["Vercel", 78, 13],
-  ["Claude Code", 5, 84], ["WordPress", 34, 84], ["Lovable", 62, 84], ["Odoo", 86, 84],
-  ["NEOMA Business School", 5, 93], ["Search Console", 24, 93], ["n8n", 44, 93], ["Factorial", 56, 93], ["FOBBS", 70, 93], ["Kompute", 84, 93],
-];
 
 const WORK: WorkSlide[] = [
   {
@@ -40,8 +30,7 @@ const WORK: WorkSlide[] = [
     text: "A two-month redesign of a renovation company’s WordPress site: SEO, UI and UX for its 64 pages, each with its own desktop and mobile layout, with an assistant I trained. The 83 blog articles weren’t my work.",
     href: "/websites#helmo-renovation",
     cta: "Read the Helmo case",
-    image: thumbWebsites,
-    alt: "Home page of the Helmo Rénovation website",
+    image: { src: thumbWebsites, alt: "Home page of the Helmo Rénovation website" },
   },
   {
     id: "fobbs",
@@ -50,18 +39,16 @@ const WORK: WorkSlide[] = [
     text: "AI onboarding platform, built as a working prototype with Claude Code.",
     href: "/saas#fobbs",
     cta: "Read the FOBBS case",
-    image: thumbSaas,
-    alt: "Landing page of the FOBBS MVP",
+    image: { src: thumbSaas, alt: "Landing page of the FOBBS MVP" },
   },
   {
     id: "sirtom-factorial",
     name: "SIRTOM",
     meta: "Internal tools, May to August 2024",
-    text: "Factorial HR software rolled out at the head office, with training for 73 staff.",
+    text: "Internship at a public waste authority: I rolled out the Factorial HR software for all 73 staff, replacing paper and Excel, and got everyone on board, including field teams with little or no digital literacy.",
     href: "/internal-tools#sirtom-factorial",
     cta: "Read the SIRTOM case",
-    image: posterSirtom,
-    alt: "Poster from the SIRTOM shared composters campaign",
+    fact: { value: "73 staff", label: "moved from paper and Excel to Factorial, the HR software I rolled out" },
   },
 ];
 
@@ -110,7 +97,50 @@ const helmo = letters.find((l) => l.id === "helmo")!;
 const QUOTE = "I recommend him without hesitation for any internship position he pursues.";
 if (!helmo.paragraphs.some((p) => p.includes(QUOTE))) throw new Error("The home quote is not in the HELMO letter");
 
-const languages = resume.languages.map(([k, v]) => `${k} (${v.split(",")[0]})`).join(", ");
+type Entry = (typeof resume.experience)[number];
+
+/** A part of the CV: a title over a thin rule. */
+function CvBlock({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section aria-label={title} className="reveal mt-12">
+      <h3 className="mb-5 text-2xl">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+/** A dated CV entry: period and place, title and organisation, then every bullet. */
+function CvEntry({ entry: e }: { entry: Entry }) {
+  return (
+    <article className="border-t border-stroke pt-4">
+      <p className="text-sm text-ink-500">
+        {e.period}
+        {e.place && `, ${e.place}`}
+      </p>
+      <h4 className="mt-1 font-sans text-lg font-semibold text-ink-900">{e.title}</h4>
+      <p className="text-[15px] font-medium text-brand-700">{e.org}</p>
+      <ul className="plain-list mt-3 text-[15px] leading-relaxed text-ink-700">
+        {e.bullets.map((b) => (
+          <li key={b}>{b}</li>
+        ))}
+      </ul>
+    </article>
+  );
+}
+
+/** Label and value pairs (languages, skills, interests). */
+function CvPairs({ items }: { items: [string, string][] }) {
+  return (
+    <dl className="grid gap-3 text-[15px]">
+      {items.map(([k, v]) => (
+        <div key={k} className="grid gap-1 border-t border-stroke pt-3 sm:grid-cols-[9rem_1fr] sm:gap-4">
+          <dt className="font-semibold text-ink-900">{k}</dt>
+          <dd className="text-ink-700">{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 /** Card thumbnail: a real image from the section; a striped panel while the section has no project. */
 function Thumbnail({ thumb }: { thumb?: Thumb }) {
@@ -138,19 +168,10 @@ export default function Home() {
     <main>
       <JsonLd data={profilePageJsonLd} />
 
-      {/* Hero: positioning, name, one sentence, the two calls to action; what comes next on the right. */}
+      {/* Hero: positioning, name, one sentence, the two calls to action; what comes next on the right.
+          Behind it, a fine grid that bends under the pointer. */}
       <section id="profile" aria-labelledby="profile-title" className="relative overflow-hidden scroll-mt-16">
-        <Lens>
-          {TOOLS.map(([t, x, y], k) => (
-            <span
-              key={t}
-              className="tool-name"
-              style={{ left: `${x}%`, top: `${y}%`, fontSize: `${13 + (k % 4) * 2}px`, animationDelay: `-${(k * 1.7).toFixed(1)}s` }}
-            >
-              {t}
-            </span>
-          ))}
-        </Lens>
+        <BendCanvas kind="grid" />
         <div className="relative max-w-6xl mx-auto px-6 py-24 sm:py-28 grid gap-12 lg:grid-cols-[7fr_4fr] lg:items-end lg:gap-20">
           <div>
             <p className="mb-4 text-ink-500">{contact.tagline}</p>
@@ -253,39 +274,67 @@ export default function Home() {
         <PortfolioZoom />
       </section>
 
-      {/* CV, short: education and languages on the left, one line per job on the right. The full CV is the PDF. */}
+      {/* CV, in full (same content as the PDF, from lib/documents.ts), in two even columns:
+          work experience, then education beside certifications and languages, then skills
+          beside interests. */}
       <section id="experience" aria-labelledby="experience-title" className="scroll-mt-16">
-        <div className="max-w-6xl mx-auto px-6 py-20 sm:py-24 grid gap-12 lg:grid-cols-[4fr_7fr] lg:gap-16">
-          <div className="reveal">
-            <h2 id="experience-title" className="text-4xl sm:text-5xl">
-              Experience
-            </h2>
-            <p className="mt-5 text-ink-700">
-              {resume.education.map((e) => `${e.title}, ${e.org}, ${e.period}`).join(". ")}.
-            </p>
-            <p className="mt-3 text-ink-700">{languages}.</p>
-            <p className="mt-6 flex flex-wrap gap-3">
-              <a href={CV_PDF} target="_blank" rel="noopener" className="btn btn-secondary">
-                Full CV (PDF)
+        <div className="max-w-6xl mx-auto px-6 py-20 sm:py-24">
+          <div className="reveal flex flex-wrap items-end justify-between gap-6 border-b border-stroke pb-6">
+            <div>
+              <h2 id="experience-title" className="text-4xl sm:text-5xl">
+                CV
+              </h2>
+              <p className="mt-3 text-lg text-ink-900">{resume.headline}</p>
+              <p className="mt-1 text-ink-500">{resume.subline}</p>
+            </div>
+            <p className="flex flex-wrap gap-3">
+              <a href={CV_PDF} target="_blank" rel="noopener" className="btn btn-primary">
+                Download the CV (PDF)
               </a>
               <Link href="/recommendation-letters" className="btn btn-secondary">
                 Recommendation letters
               </Link>
             </p>
           </div>
-          <ol>
-            {resume.experience.map((e) => (
-              <li key={e.org} className="reveal grid gap-1 border-t border-stroke py-5 sm:grid-cols-[10rem_1fr] sm:gap-7">
-                <span className="text-sm text-ink-500">{e.period}</span>
-                <div>
-                  <h3 className="font-sans text-base font-semibold text-ink-900">
-                    {e.title}, {e.org}
-                  </h3>
-                  <p className="mt-1.5 text-[15px] text-ink-700">{e.bullets[e.lead ?? 0]}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+
+          <CvBlock title="Work experience">
+            <div className="grid gap-x-12 gap-y-8 md:grid-cols-2">
+              {resume.experience.map((e) => (
+                <CvEntry key={e.org} entry={e} />
+              ))}
+            </div>
+          </CvBlock>
+
+          <div className="grid gap-x-12 md:grid-cols-2">
+            <CvBlock title="Education">
+              <div className="grid gap-8">
+                {resume.education.map((e) => (
+                  <CvEntry key={e.org} entry={e} />
+                ))}
+              </div>
+            </CvBlock>
+            <div>
+              <CvBlock title="Certifications">
+                <ul className="plain-list text-[15px] text-ink-700">
+                  {resume.certifications.map((c) => (
+                    <li key={c}>{c}</li>
+                  ))}
+                </ul>
+              </CvBlock>
+              <CvBlock title="Languages">
+                <CvPairs items={resume.languages} />
+              </CvBlock>
+            </div>
+          </div>
+
+          <div className="grid gap-x-12 md:grid-cols-2">
+            <CvBlock title="Skills">
+              <CvPairs items={resume.skills} />
+            </CvBlock>
+            <CvBlock title="Interests and personal projects">
+              <CvPairs items={resume.interests} />
+            </CvBlock>
+          </div>
         </div>
       </section>
 

@@ -300,63 +300,6 @@ section:target:not([data-ready]) > .lab-panel {
   from { opacity: 0; transform: translateY(18px); }
 }
 
-/* Lens (components/Lens.tsx): a decorative layer bends in a soft circle around the pointer.
-   The warped copy only exists once the pointer is over the section (fine pointers, motion
-   allowed); everywhere else the layer is just shown. */
-.lens {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  --lens: radial-gradient(circle 150px at var(--mx, -999px) var(--my, -999px), #000 35%, transparent 100%);
-  --lens-out: radial-gradient(circle 150px at var(--mx, -999px) var(--my, -999px), transparent 35%, #000 100%);
-}
-.lens-layer {
-  position: absolute;
-  inset: 0;
-}
-.lens.is-on .lens-sharp {
-  -webkit-mask-image: var(--lens-out);
-  mask-image: var(--lens-out);
-}
-.lens-warp {
-  filter: url(#lens-warp);
-  -webkit-mask-image: var(--lens);
-  mask-image: var(--lens);
-}
-
-/* Home hero: the names of the tools I use or built, drifting slowly around the text. */
-.tool-name {
-  position: absolute;
-  white-space: nowrap;
-  font-weight: 500;
-  color: #6b788c; /* 4.6:1 on white: readable, quieter than the text */
-}
-@media (prefers-reduced-motion: no-preference) {
-  .tool-name {
-    animation: drift 18s ease-in-out infinite alternate;
-  }
-}
-/* Below desktop widths the text fills the hero: no room left for the names. */
-@media (max-width: 1023px) {
-  .tool-name { display: none; }
-}
-@keyframes drift {
-  to { transform: translate(18px, -26px); }
-}
-
-/* Footer: the name, very large and faint, behind the contact details. Pure decoration (it
-   is drawn as an SVG, the name is in the footer as text already). */
-.footer-mark {
-  position: absolute;
-  left: 3%;
-  bottom: 0;
-  width: min(94%, 70rem);
-  height: auto;
-  fill: #223759;
-  font-family: var(--font-display);
-}
-
 /* Selected work (components/WorkCarousel.tsx): each project fills the section. */
 .work-track {
   display: flex;

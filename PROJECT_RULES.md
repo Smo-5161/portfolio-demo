@@ -45,8 +45,8 @@ This site is a portfolio and a live demonstration of web architecture, SEO, GEO 
 ## 7. Design and accessibility
 
 - White pages, deep navy ink (`#0f1b2d`) and one navy accent (`#1f3a5f`); navy sections for the home portfolio and the footer. Source Serif 4 for headings, Inter for text, both self-hosted with next/font. Square corners, thin rules. No orange, no neon on the interface itself (neon stays in the 3D city walk).
-- Motion stays light: text rising into place on scroll, a carousel for selected work, tool names drifting behind the hero, and a lens that bends the hero and footer decoration around the pointer. Everything is static with reduced motion, and the content never depends on it.
-- Third-party logos are not used as decoration: brand guidelines (Google, Anthropic, OpenAI) require permission and forbid effects. Tool names appear as plain text.
+- Motion stays light: text rising into place on scroll, a carousel for selected work, and the city walk's pointer distortion (WebGL) on the hero's fine grid and the footer's large name. Everything is static with reduced motion or without WebGL, and the content never depends on it.
+- Third-party logos are not used as decoration: brand guidelines (Google, Anthropic, OpenAI) require permission and forbid effects. Tool names, when needed, appear as plain text.
 - Every text/background pair meets WCAG AA contrast (≥ 4.5:1).
 - Keyboard and screen-reader support for every interactive element.
 
