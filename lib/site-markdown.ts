@@ -1,4 +1,4 @@
-// The whole site as one Markdown document (/llms-full.txt): the home page, the CV, every
+// The whole site as one Markdown document (/llms-full.txt, and the end of the home page): the home page, the CV, every
 // project with its full case, the recommendation letters, the FAQ and the Lab's data. Built
 // from the same data files as the pages, so it never drifts from them. For AI assistants and
 // readers that do not run JavaScript or do not crawl every page.

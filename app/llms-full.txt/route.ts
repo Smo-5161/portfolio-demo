@@ -1,7 +1,7 @@
 import { siteMarkdown } from "@/lib/site-markdown";
 
 // /llms-full.txt: the whole site in one Markdown document (llmstxt.org convention), linked from
-// the home page, /llms.txt and the <head> of every page.
+// the home page (which also carries the same text in its HTML), /llms.txt and every page's <head>.
 export const dynamic = "force-static";
 
 export function GET() {

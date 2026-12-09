@@ -56,7 +56,7 @@ const machineFiles = [
   { path: "/robots.txt", role: "Crawl rules, AI crawlers allowed, sitemap link" },
   { path: "/sitemap.xml", role: "Every page with its last update" },
   { path: "/llms.txt", role: "Markdown summary for LLMs (emerging convention, use by AI engines unproven)" },
-  { path: "/llms-full.txt", role: "The whole site in one Markdown file, built from the same data as the pages" },
+  { path: "/llms-full.txt", role: "The whole site in one Markdown file, built from the same data as the pages; the same text sits at the end of the home page, openable by visitors" },
 ];
 
 const stack = [
