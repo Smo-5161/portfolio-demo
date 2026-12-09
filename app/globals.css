@@ -363,7 +363,7 @@ html:has(.snap-page) footer {
   justify-content: safe center;
 }
 .hz-ready .skills-head { padding-top: 0; padding-bottom: clamp(0.75rem, 2vh, 1.5rem); }
-.hz-ready .band-pad { padding-block: clamp(0.6rem, 1.4vh, 1.75rem); }
+.hz-ready .band-pad { padding-block: clamp(0.5rem, 1.2vh, 1.75rem); }
 .hz-ready .band {
   transform: translateX(calc(var(--from) * (1 - var(--p, 0))));
   opacity: calc(0.15 + 0.85 * var(--p, 0));

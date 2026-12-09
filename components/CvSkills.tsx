@@ -5,7 +5,7 @@
 // on. Elsewhere the two sections are stacked and the bands simply shown.
 import { useEffect } from "react";
 
-const WIDE = "(min-width: 1024px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)";
+const WIDE = "(min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)";
 const SLIDE = 1.4; // screen heights of scroll for the slide from the CV to the skills
 const BAND = 1.2; // screen heights of scroll per band
 const DWELL = 0.6; // screen heights during which the skills stay in place at the end
@@ -20,6 +20,7 @@ export default function CvSkills() {
     if (!box || !track || !cv) return;
     const root = box, row = track, sheet = cv;
     const bands = [...root.querySelectorAll<HTMLElement>(".band")];
+    const stage = root.querySelector<HTMLElement>(".skills-stage");
     const wide = window.matchMedia(WIDE);
     let raf = 0, cvRun = 0, shown = -1, last = 0;
 
@@ -49,18 +50,18 @@ export default function CvSkills() {
     };
     const ro = new ResizeObserver(() => measure());
 
+    // Only where the skills fit the screen once pinned; otherwise stacked.
     const apply = () => {
-      const on = wide.matches;
+      root.classList.toggle("hz-ready", wide.matches);
+      const on = wide.matches && (!stage || stage.scrollHeight <= stage.clientHeight + 2);
       root.classList.toggle("hz-ready", on);
       if (on) {
         measure();
         ro.observe(sheet); // the CV can change height (fonts, window width)
         window.addEventListener("scroll", onScroll, { passive: true });
-        window.addEventListener("resize", measure);
       } else {
         ro.disconnect();
         window.removeEventListener("scroll", onScroll);
-        window.removeEventListener("resize", measure);
         root.style.height = "";
         row.style.transform = "";
         sheet.style.transform = "";
@@ -69,10 +70,11 @@ export default function CvSkills() {
     };
     apply();
     wide.addEventListener("change", apply);
+    window.addEventListener("resize", apply);
     return () => {
       wide.removeEventListener("change", apply);
+      window.removeEventListener("resize", apply);
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", measure);
       ro.disconnect();
       cancelAnimationFrame(raf);
     };
