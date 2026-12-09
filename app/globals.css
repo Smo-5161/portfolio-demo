@@ -233,45 +233,6 @@
 
 }
 
-/* Home CV and skills (components/CvSkills.tsx). Default: the CV, then the skills, one
-   under the other. Desktop with JS (.hz-ready): pinned frame; the CV scrolls inside it, then
-   the frame slides sideways to the skills. */
-.hz-skills {
-  background: #0b1416;
-  color: #e9ecea;
-  /* back to the night tokens inside the light section */
-  --color-ink-900: #e9ecea;
-  --color-ink-700: #c4ccca;
-  --color-ink-500: #9aa7a5;
-  --color-brand-700: #5fb8b0;
-  --color-brand-100: #1d3a3a;
-  --color-stroke: #23302f;
-}
-.hz-ready .hz-pin {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow: hidden;
-}
-.hz-ready .hz-track {
-  display: flex;
-  height: 100%;
-  will-change: transform;
-}
-.hz-ready .hz-panel {
-  flex: none;
-  width: 100vw;
-  height: 100%;
-  overflow: hidden;
-}
-.hz-ready .hz-cv-inner {
-  will-change: transform;
-}
-.hz-ready .hz-skills {
-  display: flex;
-  align-items: center;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -361,61 +322,90 @@ html:has(.snap-page) footer {
   background: rgb(0 0 0 / 0.65);
 }
 
-/* Skills road (home, skills panel): a line from "Be found" to "Measure" to "Build". Drawn in
-   full by default; once components/CvSkills.tsx arms it (.road-armed), the line draws itself
-   and the steps appear one after the other when the panel comes into view (.road-on). */
-.skills-road {
-  position: relative;
+/* Home skills: three bands that slide in as the visitor scrolls down, from the left, the
+   right, then the left again (scroll-driven; components/SkillBands.tsx does it where the
+   browser has no scroll-driven animations). Each band has a small animated symbol. */
+.skills-bands {
+  background: #0b1416;
+  color: #e9ecea;
+  overflow: hidden;
+  --color-ink-900: #e9ecea;
+  --color-ink-700: #c4ccca;
+  --color-ink-500: #9aa7a5;
+  --color-stroke: #24343a;
 }
-.road-line {
-  display: none;
+.band {
+  border-top: 1px solid var(--color-stroke);
+  background: var(--band, #0f1c1f);
 }
-.road-steps {
-  display: grid;
-  gap: 2rem;
-  border-left: 2px solid var(--color-brand-700);
-  padding-left: 1.5rem;
+.band:nth-of-type(2) { --band: #11191f; }
+.band:nth-of-type(3) { --band: #0d1a18; }
+.band-from-left { --from: -45vw; }
+.band-from-right { --from: 45vw; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .band {
+      animation: band-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+  }
+  @supports not (animation-timeline: view()) {
+    .bands-armed .band {
+      transform: translateX(var(--from));
+      opacity: 0;
+      transition: transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 600ms ease;
+    }
+    .bands-armed .band.is-in {
+      transform: none;
+      opacity: 1;
+    }
+  }
 }
-.road-dot {
+@keyframes band-in {
+  from { transform: translateX(var(--from)); opacity: 0.15; }
+  to { transform: none; opacity: 1; }
+}
+.band-icon {
   display: grid;
   place-items: center;
   width: 4.5rem;
   height: 4.5rem;
-  margin-bottom: 0.75rem;
-  border: 2px solid var(--color-brand-700);
-  border-radius: 50%; /* the only round shape of the site: the stops of the road */
-  background: #0b1416;
+  border: 1.5px solid #5fb8b0;
+  border-radius: 50%;
+  flex: none;
 }
-.road-dot svg {
-  overflow: visible;
+.band-icon svg {
   fill: none;
-  stroke: var(--color-brand-700);
-  stroke-width: 3;
-  stroke-linecap: round;
+  stroke: #5fb8b0;
+  stroke-width: 2.5;
 }
-.road-dot .ri-bar,
-.road-dot .ri-block {
-  fill: var(--color-brand-700);
+.band-icon .ri-bar,
+.band-icon .ri-block {
+  fill: #5fb8b0;
   stroke: none;
+}
+/* Proofs in a row, separated by thin rules (no bullets). */
+.band-proofs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0;
+}
+.band-proofs li {
+  padding: 0 1rem;
+  border-left: 1px solid var(--color-stroke);
+}
+.band-proofs li:first-child {
+  padding-left: 0;
+  border-left: 0;
 }
 .ri-bar { transform-box: fill-box; transform-origin: bottom; }
 .ri-block { transform-box: fill-box; transform-origin: center; }
 .ri-wave { transform-box: fill-box; transform-origin: center; opacity: 0; }
-/* Each symbol loops gently once its stop has appeared: a search wave, bars that rise, blocks
-   that stack. Still with reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
-  .road-on .road-dot-search .ri-wave {
-    animation: ri-wave 2.4s ease-out infinite;
-    animation-delay: calc(var(--i) * 1.32s + 0.4s);
-  }
-  .road-on .road-dot-chart .ri-bar {
-    animation: ri-grow 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
-    animation-delay: calc(var(--i) * 1.32s + var(--d, 0s));
-  }
-  .road-on .road-dot-blocks .ri-block {
-    animation: ri-drop 3s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
-    animation-delay: calc(var(--i) * 1.32s + var(--d, 0s));
-  }
+  .band-icon-search .ri-wave { animation: ri-wave 2.4s ease-out infinite; }
+  .band-icon-chart .ri-bar { animation: ri-grow 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) infinite; animation-delay: var(--d, 0s); }
+  .band-icon-blocks .ri-block { animation: ri-drop 3s cubic-bezier(0.2, 0.7, 0.2, 1) infinite; animation-delay: var(--d, 0s); }
   .ri-bar:nth-of-type(2), .ri-block:nth-of-type(2) { --d: 0.15s; }
   .ri-bar:nth-of-type(3), .ri-block:nth-of-type(3) { --d: 0.3s; }
 }
@@ -431,135 +421,6 @@ html:has(.snap-page) footer {
   0% { transform: translateY(-14px); opacity: 0; }
   25%, 85% { transform: none; opacity: 1; }
   100% { transform: none; opacity: 0; }
-}
-@media (min-width: 1024px) {
-  .skills-road {
-    height: 30rem;
-  }
-  .road-line {
-    display: block;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 75%;
-    overflow: visible;
-  }
-  .road-line path {
-    fill: none;
-    stroke: var(--color-brand-700);
-    stroke-width: 3;
-    vector-effect: non-scaling-stroke;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
-  }
-  .road-steps {
-    position: absolute;
-    inset: 0;
-    display: block;
-    border: 0;
-    padding: 0;
-  }
-  /* Each step sits on its point of the line (100,270), (600,90), (1100,270) of 1200 x 360. */
-  .road-step {
-    position: absolute;
-    width: 17rem;
-    transform: translate(-2.25rem, -2.25rem);
-  }
-  .road-step:nth-child(1) { left: 8.33%; top: 56.25%; }
-  .road-step:nth-child(2) { left: 50%; top: 18.75%; }
-  .road-step:nth-child(3) { left: 91.67%; top: 56.25%; transform: translate(calc(-100% + 2.25rem), -2.25rem); text-align: right; }
-  .road-step:nth-child(3) .road-dot { margin-left: auto; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  /* Linear, so each step appears exactly when the line reaches it (start, middle, end). */
-  .road-armed .road-line path {
-    stroke-dashoffset: 1;
-    transition: stroke-dashoffset 2.64s linear;
-  }
-  .road-armed .road-step {
-    opacity: 0;
-    translate: 0 12px;
-    transition: opacity 0.5s ease, translate 0.5s ease;
-    transition-delay: calc(var(--i) * 1.32s);
-  }
-  .road-armed.road-on .road-line path {
-    stroke-dashoffset: 0;
-  }
-  .road-armed.road-on .road-step {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
-
-/* Skills road: each step shows its square and title; the rest appears on hover or focus. */
-.road-step {
-  outline-offset: 6px;
-  cursor: default;
-}
-.road-more {
-  margin-top: 0.75rem;
-  opacity: 0;
-  transform: translateY(-4px);
-  transition: opacity 200ms ease, transform 200ms ease;
-}
-@media (min-width: 1024px) {
-  /* On the road, the details unfold from the stop's circle, over it and over the other stops. */
-  .road-more {
-    position: absolute;
-    z-index: 2;
-    top: 0;
-    left: 0;
-    width: 22rem;
-    margin: 0;
-    padding: 1.25rem;
-    background: #121e21;
-    border: 1px solid var(--color-stroke);
-    pointer-events: none;
-    transform: scale(0.15);
-    transform-origin: 2.25rem 2.25rem;
-    transition: opacity 180ms ease, transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .road-step:hover,
-  .road-step:focus-within {
-    z-index: 5;
-  }
-  .road-step:hover .road-more,
-  .road-step:focus-within .road-more {
-    pointer-events: auto;
-  }
-  /* The two low stops: the card is centred on the circle, so it stays clear of the header. */
-  .road-step:nth-child(1) .road-more,
-  .road-step:nth-child(3) .road-more {
-    translate: 0 calc(-50% + 2.25rem);
-    transform-origin: 2.25rem 50%;
-  }
-  .road-step:nth-child(3) .road-more {
-    left: auto;
-    right: 0;
-    text-align: left;
-    transform-origin: calc(100% - 2.25rem) 50%;
-  }
-}
-.road-step:hover .road-more,
-.road-step:focus-within .road-more {
-  opacity: 1;
-  transform: none;
-}
-@media (hover: none) {
-  .road-more { opacity: 1; transform: none; }
-}
-/* Large touch screens: no hover, so the cards sit open under their stop instead of piling up. */
-@media (hover: none) and (min-width: 1024px) {
-  .road-more,
-  .road-step:nth-child(n) .road-more {
-    position: static;
-    width: auto;
-    margin-top: 0.75rem;
-    padding: 0;
-    background: none;
-    border: 0;
-    translate: none;
-  }
 }
 
 /* Home portfolio on white. */
@@ -604,7 +465,7 @@ html:has(.snap-page) footer {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgb(5 4 10 / 0.75) 0%, rgb(5 4 10 / 0.35) 35%, transparent 60%);
+  background: linear-gradient(90deg, rgb(4 3 9 / 0.92) 0%, rgb(4 3 9 / 0.78) 32%, rgb(4 3 9 / 0.35) 55%, transparent 72%);
   opacity: 0;
   transition: opacity 600ms ease;
 }

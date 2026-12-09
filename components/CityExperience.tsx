@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Mesh, WebGLRenderer } from "three";
 import { buildCityScene } from "./city/scene";
-import { buildLandmark, TOWER_W, type Landmark } from "./city/landmark";
+import { buildLandmark, tunnelHeight, TOWER_W, type Landmark } from "./city/landmark";
 import { buildSetPieces, occupies, type SetPiece, type Spot } from "./city/setpieces";
 import { buildSpace } from "./city/space";
 import ExperienceEnd from "./ExperienceEnd";
@@ -42,7 +42,7 @@ const LANE = 13; // half-width kept clear around the route
 /** What the route passes between the towers, and where (share of its length). */
 const PIECES: [SetPiece, number][] = [
   ["viaduct", 0.06], ["footbridge", 0.13], ["office", 0.33], ["crane", 0.55],
-  ["monorail", 0.6], ["footbridge", 0.63], ["office", 0.84], ["viaduct", 0.93],
+  ["footbridge", 0.63], ["office", 0.84], ["viaduct", 0.93],
 ];
 /** The opening shot, high above the city; the first scroll dives from it into the streets. */
 const OVERVIEW = { pos: [-10, 175, -150] as V3, look: [-15, 40, 160] as V3 };
@@ -216,6 +216,12 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         return { x: p.x, y: p.y, z: p.z, angle: Math.atan2(d.x, d.z), ground: Math.max(0, flatLand(p.x, p.z)) };
       };
       const pieces = PIECES.map(([kind, t]) => ({ kind, spot: spotAt(t) }));
+      // The monorail runs along x straight through the second tower, by an opening in its
+      // upper storeys (the track sits just below the middle of the opening).
+      const railTower = Math.min(1, n - 1);
+      const railGround = Math.max(1, flatLand(placed[railTower].at.x, placed[railTower].at.z));
+      const tunnel = tunnelHeight(railGround, stations[railTower].projects.length);
+      pieces.push({ kind: "monorail", spot: { x: placed[railTower].at.x, y: tunnel - 10, z: placed[railTower].at.z, angle: 0, ground: railGround } });
 
       // Keep clear: a narrow lane along the route, the tower plots, each tower's sightline and
       // the ground the set pieces stand on.
@@ -241,7 +247,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       const towers: Landmark[] = stations.map((s, i) =>
         buildLandmark(
           THREE, scene,
-          { x: placed[i].at.x, z: placed[i].at.z, face: placed[i].face, label: s.label, color: s.color, floors: s.projects.map((p) => p.short) },
+          { x: placed[i].at.x, z: placed[i].at.z, face: placed[i].face, label: s.label, color: s.color, floors: s.projects.map((p) => p.short), ...(i === railTower && { tunnel }) },
           Math.max(1, flatLand(placed[i].at.x, placed[i].at.z)),
         ),
       );

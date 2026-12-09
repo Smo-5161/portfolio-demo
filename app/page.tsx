@@ -1,4 +1,4 @@
-// Home page: hero, CV, the three skills on a road, and the portfolio grid.
+// Home page: hero, short CV, the three skills as bands, and the portfolio grid.
 import Link from "next/link";
 import { CV_PDF, resume } from "@/lib/documents";
 import type { CSSProperties } from "react";
@@ -14,56 +14,11 @@ import thumbLab from "@/public/lab/clarity-click-heatmap.webp";
 import { pageMetadata } from "@/lib/seo";
 import { JsonLd, profilePageJsonLd } from "@/lib/jsonld";
 import { contact, formatDate, pageUpdated } from "@/lib/site";
-import CvSkills from "@/components/CvSkills";
+import SkillBands from "@/components/SkillBands";
 import PortfolioZoom from "@/components/PortfolioZoom";
 import { AB_TEST, ctaScript } from "@/lib/ab-test";
 
 export const metadata = pageMetadata("/");
-
-type CvEntry = (typeof resume.experience)[number];
-
-/** A CV block (education, work experience): dated entries with their bullets. */
-function CvSection({ title, items, wide = false }: { title: string; items: CvEntry[]; wide?: boolean }) {
-  return (
-    <section aria-label={title}>
-      <h3 className="text-xl mb-2">{title}</h3>
-      <ol className={`grid gap-x-8 gap-y-4 ${wide ? "md:grid-cols-2" : ""}`}>
-        {items.map((e) => (
-          <li key={e.org + e.title} className="border-t border-stroke pt-2">
-            <p className="text-sm font-bold text-ink-500">
-              {e.period}
-              {e.place && <span className="font-normal"> · {e.place}</span>}
-            </p>
-            <p className="mt-1 font-bold leading-snug">
-              {e.title} · <span className="font-normal">{e.org}</span>
-            </p>
-            <ul className="plain-list cv-tight mt-1.5 text-sm text-ink-700">
-              {e.bullets.map((b) => (
-                <li key={b}>{b}</li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-/** A CV list of "name: detail" lines (skills, languages, interests). */
-function CvPairs({ title, items }: { title: string; items: [string, string][] }) {
-  return (
-    <section aria-label={title}>
-      <h3 className="text-lg mb-1.5">{title}</h3>
-      <ul className="plain-list cv-tight text-sm text-ink-700">
-        {items.map(([k, v]) => (
-          <li key={k}>
-            <strong className="text-ink-900">{k}</strong>: {v}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
 
 // One muted outline colour per portfolio section, so the eight cards read as different parts.
 const EDGES = ["#5f8f8a", "#9a8a6a", "#6b7ea3", "#9a7480", "#7f8f62", "#8a7a9e", "#a08560", "#5f8fa3"];
@@ -115,15 +70,15 @@ const skills = [
 
 type Thumb = { image: StaticImageData; alt: string };
 
-// The skills as a road: one verb and one small animated symbol each (search, chart, blocks).
-const road = [
+// The skills as three bands: one verb and one small animated symbol each (search, chart, blocks).
+const bands = [
   { skill: skills[0], verb: "Be found", icon: "search" },
   { skill: skills[1], verb: "Measure", icon: "chart" },
   { skill: skills[2], verb: "Build", icon: "blocks" },
 ] as const;
 
-/** Symbol of a skill on the road; its small animation is in globals.css (.road-dot-*). */
-function RoadIcon({ name }: { name: "search" | "chart" | "blocks" }) {
+/** Symbol of a skill band; its small animation is in globals.css (.band-icon-*). */
+function SkillIcon({ name }: { name: "search" | "chart" | "blocks" }) {
   if (name === "search")
     return (
       <svg viewBox="0 0 48 48" width="40" height="40">
@@ -253,95 +208,112 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CV (same content as the PDF, from lib/documents.ts, laid out for the web), then the
-          three skills: on
-          desktop the CV scrolls inside a pinned frame and, at its end, the frame slides sideways
-          to the skills (components/CvSkills.tsx). Without JS, on narrow screens or with reduced
-          motion, the skills simply follow the CV. */}
-      <section id="documents" aria-labelledby="documents-title" className="scroll-mt-16 theme-light hz">
-        <div className="hz-pin">
-          <div className="hz-track">
-            <div className="hz-panel hz-cv">
-              <div className="hz-cv-inner max-w-6xl mx-auto px-6 pt-16 pb-10">
-                <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 border-b border-stroke pb-4">
-                  <div>
-                    <h2 id="documents-title" className="text-4xl">
-                      CV
-                    </h2>
-                    <p className="mt-1 text-lg font-bold">
-                      {resume.headline} <span className="font-normal text-ink-700">· {resume.subline}</span>
+      {/* CV, short: what a recruiter reads in ten seconds (one line per job). The full CV is the
+          PDF, one click away. */}
+      <section id="documents" aria-labelledby="documents-title" className="scroll-mt-16 theme-light">
+        <div className="max-w-6xl mx-auto px-6 py-16">
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 border-b border-stroke pb-4">
+            <div>
+              <h2 id="documents-title" className="text-4xl">
+                CV
+              </h2>
+              <p className="mt-1 text-lg font-bold">
+                {resume.headline} <span className="font-normal text-ink-700">· {resume.subline}</span>
+              </p>
+            </div>
+            <p className="flex flex-wrap gap-3">
+              <a href={CV_PDF} target="_blank" rel="noopener" className="btn btn-primary">
+                Full CV (PDF)
+              </a>
+              <Link href="/recommendation-letters" className="btn btn-secondary">
+                See my recommendations
+              </Link>
+            </p>
+          </div>
+          <div className="mt-6 grid gap-x-10 gap-y-8 lg:grid-cols-[1fr_2fr]">
+            <div className="grid content-start gap-y-6">
+              <section aria-label="Education">
+                <h3 className="text-xl mb-2">Education</h3>
+                <ol className="grid gap-y-3">
+                  {resume.education.map((e) => (
+                    <li key={e.org} className="border-t border-stroke pt-2">
+                      <p className="text-sm font-bold text-ink-500">{e.period}</p>
+                      <p className="mt-0.5 font-bold leading-snug">
+                        {e.title} · <span className="font-normal">{e.org}</span>
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+              <section aria-label="Languages">
+                <h3 className="text-xl mb-2">Languages</h3>
+                <p className="border-t border-stroke pt-2 text-sm text-ink-700">
+                  {resume.languages.map(([k, v]) => `${k} ${v.split(",")[0]}`).join(" · ")}
+                </p>
+              </section>
+              <section aria-label="Certifications">
+                <h3 className="text-xl mb-2">Certifications</h3>
+                <p className="border-t border-stroke pt-2 text-sm text-ink-700">
+                  {resume.certifications.map((c) => c.split(" (")[0]).join(" · ")}
+                </p>
+              </section>
+            </div>
+            <section aria-label="Work experience">
+              <h3 className="text-xl mb-2">Work experience</h3>
+              <ol className="grid gap-x-8 gap-y-5 md:grid-cols-2">
+                {resume.experience.map((e) => (
+                  <li key={e.org + e.title} className="border-t border-stroke pt-2">
+                    <p className="text-sm font-bold text-ink-500">{e.period}</p>
+                    <p className="mt-0.5 font-bold leading-snug">
+                      {e.title} · <span className="font-normal">{e.org}</span>
                     </p>
-                  </div>
-                  <p className="flex flex-wrap gap-3">
-                    <a href={CV_PDF} target="_blank" rel="noopener" className="btn btn-primary">
-                      View or download the PDF
-                    </a>
-                    <Link href="/recommendation-letters" className="btn btn-secondary">
-                      See my recommendations
-                    </Link>
-                  </p>
-                </div>
-                {/* Left: education, certifications and languages; right: work experience. Then
-                    skills and interests side by side. Laid out wide to keep the CV short. */}
-                <div className="mt-5 grid gap-x-10 gap-y-6 lg:grid-cols-[1.2fr_2fr]">
-                  <div className="grid content-start gap-y-5">
-                    <CvSection title="Education" items={resume.education} />
-                    <section aria-label="Certifications">
-                      <h3 className="text-lg mb-1.5">Certifications</h3>
-                      <ul className="plain-list cv-tight text-sm text-ink-700">
-                        {resume.certifications.map((c) => (
-                          <li key={c}>{c}</li>
-                        ))}
-                      </ul>
-                    </section>
-                    <CvPairs title="Languages" items={resume.languages} />
-                  </div>
-                  <CvSection title="Work experience" items={resume.experience} wide />
-                </div>
-                <div className="mt-5 grid gap-x-10 gap-y-5 border-t border-stroke pt-4 md:grid-cols-2">
-                  <CvPairs title="Skills" items={resume.skills} />
-                  <CvPairs title="Interests & personal projects" items={resume.interests} />
-                </div>
-              </div>
-            </div>
-            <div className="hz-panel hz-skills">
-              <div className="max-w-6xl mx-auto px-6 pt-24 pb-16 w-full">
-                <h2 className="text-4xl sm:text-5xl mb-6">Skills</h2>
-                {/* A road from one skill to the next, drawn when the panel arrives (CvSkills). */}
-                <div className="skills-road">
-                  <svg className="road-line" viewBox="0 0 1200 360" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M 100 270 C 330 270 330 90 600 90 S 870 270 1100 270" pathLength="1" />
-                  </svg>
-                  <ol className="road-steps">
-                    {road.map((r, i) => (
-                      <li key={r.skill.id} id={r.skill.id} className="road-step" style={{ "--i": i } as CSSProperties} tabIndex={0}>
-                        <span className={`road-dot road-dot-${r.icon}`} aria-hidden="true">
-                          <RoadIcon name={r.icon} />
-                        </span>
-                        <h3 className="text-3xl">{r.verb}</h3>
-                        {/* Details on hover, keyboard focus or tap. */}
-                        <div className="road-more">
-                          <p className="text-sm font-bold text-brand-700">{r.skill.label}</p>
-                          <p className="mt-1 font-bold">{r.skill.title}</p>
-                          <p className="mt-1 text-sm text-ink-700">{r.skill.text}</p>
-                          <ul className="plain-list mt-3 text-sm text-ink-700">
-                            {r.skill.proof.map((x) => (
-                              <li key={x}>{x}</li>
-                            ))}
-                          </ul>
-                          <a href={r.skill.link.href} className="link mt-3 inline-block text-sm font-bold">
-                            {r.skill.link.label}
-                          </a>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              </div>
-            </div>
+                    <p className="mt-1.5 text-sm text-ink-700">{e.bullets[e.lead ?? 0]}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
           </div>
         </div>
-        <CvSkills />
+      </section>
+
+      {/* Skills: three bands that slide in as the visitor scrolls down, from the left, the right,
+          then the left again (globals.css .band; components/SkillBands.tsx as a fallback). */}
+      <section id="skills" aria-labelledby="skills-title" className="skills-bands scroll-mt-16">
+        <div className="max-w-6xl mx-auto px-6 pt-20 pb-8">
+          <h2 id="skills-title" className="text-4xl sm:text-5xl">
+            Skills
+          </h2>
+        </div>
+        {bands.map((b, i) => (
+          <article key={b.skill.id} id={b.skill.id} className={`band ${i % 2 ? "band-from-right" : "band-from-left"}`} aria-labelledby={`${b.skill.id}-title`}>
+            <div className={`max-w-6xl mx-auto px-6 py-12 flex flex-col gap-8 md:items-center ${i % 2 ? "md:flex-row-reverse md:text-right" : "md:flex-row"}`}>
+              <div className={`flex items-center gap-5 md:w-[34%] ${i % 2 ? "md:flex-row-reverse" : ""}`}>
+                <span className={`band-icon band-icon-${b.icon}`} aria-hidden="true">
+                  <SkillIcon name={b.icon} />
+                </span>
+                <div>
+                  <h3 id={`${b.skill.id}-title`} className="text-4xl sm:text-5xl">
+                    {b.verb}
+                  </h3>
+                  <p className="mt-1 text-sm font-bold text-brand-700">{b.skill.label}</p>
+                </div>
+              </div>
+              <div className="md:flex-1">
+                <p className="text-xl font-bold">{b.skill.title}</p>
+                <p className="mt-1 text-ink-700">{b.skill.text}</p>
+                <ul className={`band-proofs mt-4 text-sm text-ink-700 ${i % 2 ? "md:justify-end" : ""}`}>
+                  {b.skill.proof.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+                <a href={b.skill.link.href} className="link mt-4 inline-block text-sm font-bold">
+                  {b.skill.link.label}
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+        <SkillBands />
       </section>
 
       {/* Portfolio on white. */}

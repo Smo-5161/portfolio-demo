@@ -6,7 +6,8 @@
 export const CV_PDF = "/cv/Antoine-Smolar-CV.pdf";
 export const LETTERS_PDF = "/cv/Antoine-Smolar-Recommendation-Letters.pdf";
 
-type Entry = { title: string; org: string; period: string; place?: string; bullets: string[] };
+/** `lead`: the bullet the short CV on the home page shows (index into `bullets`). */
+type Entry = { title: string; org: string; period: string; place?: string; bullets: string[]; lead?: number };
 
 export const resume = {
   headline: "Digital Project Manager",
@@ -36,6 +37,7 @@ export const resume = {
       org: "AK Company",
       period: "Jan – Jul 2027",
       place: "Matsumoto, Japan",
+      lead: 2,
       bullets: [
         "Social media and content creation.",
         "Internal project coordination.",
@@ -48,6 +50,7 @@ export const resume = {
       org: "Kryptosphere",
       period: "Sep 2026 – ongoing",
       place: "NEOMA Business School, Reims",
+      lead: 1,
       bullets: [
         "Exploring concrete AI applications for crypto and Web3.",
         "Contributing to the deployment of internal AI tools for the investment and teaching divisions.",
