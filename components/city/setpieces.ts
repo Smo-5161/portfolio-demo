@@ -13,7 +13,7 @@ export type Spot = { x: number; y: number; z: number; angle: number; ground: num
 export type SetPiece = "viaduct" | "footbridge" | "office" | "crane" | "monorail";
 /** Ground each piece takes, in its own frame (x across, z along): city towers stay off it. */
 const SPAN: Record<SetPiece, [number, number]> = {
-  viaduct: [361, 7], footbridge: [24, 6], office: [16, 15], crane: [32, 6], monorail: [61, 4],
+  viaduct: [361, 7], footbridge: [24, 6], office: [16, 15], crane: [32, 6], monorail: [301, 4],
 };
 export function occupies(kind: SetPiece, s: Spot, x: number, z: number) {
   const dx = x - s.x, dz = z - s.z, c = Math.cos(s.angle), n = Math.sin(s.angle);
@@ -146,10 +146,11 @@ export function buildSetPieces(THREE: Three, scene: Scene, pieces: { kind: SetPi
   // An elevated monorail across the route, with a train going back and forth above the camera.
   const monorail = (s: Spot) => {
     const g = new THREE.Group();
-    const L = 120, y = 9;
+    // Long enough to run out of sight at both ends; a pillar every 40 m, none inside the tower.
+    const L = 600, y = 9;
     box(L, 1.2, 2.2, steel, 0, y, 0, g);
     box(L, 0.12, 0.12, neon("#3fe0ff", 0.8), 0, y - 0.7, 1.15, g);
-    for (const x of [-30, 30, -56, 56]) box(1.6, y + s.y - s.ground, 1.6, steel, x, (y - (s.y - s.ground)) / 2, 0, g);
+    for (let x = -L / 2 + 20; x < L / 2; x += 40) if (Math.abs(x) > 16) box(1.6, y + s.y - s.ground, 1.6, steel, x, (y - (s.y - s.ground)) / 2, 0, g);
     const train = new THREE.Group();
     const shell = new THREE.MeshBasicMaterial({ color: 0x1c2128 });
     const windows = neon("#ffd9a0", 1.1);
@@ -159,7 +160,7 @@ export function buildSetPieces(THREE: Three, scene: Scene, pieces: { kind: SetPi
     }
     train.position.y = y + 2.2;
     g.add(train);
-    updates.push((t) => { train.position.x = Math.sin(t * 0.15) * 45 - 17; });
+    updates.push((t) => { train.position.x = Math.sin(t * 0.05) * (L / 2 - 60) - 17; });
     place(g, s);
   };
 

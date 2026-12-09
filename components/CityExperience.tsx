@@ -49,13 +49,17 @@ const PIECES: [SetPiece, number][] = [
 ];
 /** The opening shot, high above the city; the first scroll dives from it into the streets. */
 const OVERVIEW = { pos: [-10, 175, -150] as V3, look: [-15, 40, 160] as V3 };
+/** The closing shot: high above the far end of the city, looking back over it. */
+const FAREWELL = { pos: [-10, 240, 860] as V3, look: [-15, 30, 360] as V3 };
 // Scroll phases: the Earth from space, a fast zoom down to the city (a cut through black at
-// SPACE_IN), the dive into the streets, the walk, then a cut at SPACE_OUT back into space,
-// pulling away from the Earth, now dark, while the contact details appear.
+// SPACE_IN), the dive into the streets, the walk, a climb out of the streets up to the sky
+// above the far side of the city, then a cut at SPACE_OUT back into space, pulling away from
+// the Earth, now dark, while the contact details appear.
 const SPACE_IN = 0.07;
 const DIVE: [number, number] = [0.075, 0.13];
-const ROUTE_END = 0.9;
-const SPACE_OUT = 0.92;
+const ROUTE_END = 0.85;
+const RISE_END = 0.915;
+const SPACE_OUT = 0.93;
 const CUT = 0.012; // half-width of each cut through black
 // Pieces that need their ground empty; the others leave room for low buildings beneath them.
 const SOLID: SetPiece[] = ["office", "footbridge", "crane"];
@@ -221,7 +225,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       };
       // Under the camera's path only low buildings, so the streets stay full but never block it.
       const clear = (x: number, z: number): "empty" | "low" | false => {
-        if (placed.some((pl) => Math.hypot(x - pl.at.x, z - pl.at.z) < TOWER_W / 2 + 5)) return "empty";
+        if (placed.some((pl) => Math.hypot(x - pl.at.x, z - pl.at.z) < TOWER_W / 2 + 9)) return "empty";
         if (pieces.some((pc) => SOLID.includes(pc.kind) && occupies(pc.kind, pc.spot, x, z))) return "empty";
         if (lane.some((q) => Math.abs(q.x - x) < LANE && Math.abs(q.z - z) < LANE && Math.hypot(q.x - x, q.z - z) < LANE)) return "low";
         if (placed.some((pl) => Math.hypot(x - pl.hold.x, z - pl.hold.z) < 24 || nearSegment(x, z, pl.hold, pl.at, 10))) return "low";
@@ -261,7 +265,17 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         return smooth(clamp01((u - (a - 0.05)) / 0.05)) * (1 - smooth(clamp01((u - b) / 0.05)));
       };
       const overPos = v3(OVERVIEW.pos), overLook = v3(OVERVIEW.look);
+      const endPos = route.getPointAt(1), endLook = endPos.clone().addScaledVector(route.getTangentAt(1), 30).add(new THREE.Vector3(0, -2, 0));
+      const farPos = v3(FAREWELL.pos), farLook = v3(FAREWELL.look);
       const pathView = (u: number) => {
+        // Closing: out of the streets (straight up first, clear of the roofs), then back over
+        // the far side of the city, turning to look back across it.
+        if (u > ROUTE_END) {
+          const e = smooth(clamp01((u - ROUTE_END) / (RISE_END - ROUTE_END)));
+          const pos = endPos.clone().lerp(farPos, smooth(clamp01(e * 1.4 - 0.4)));
+          pos.y = lerp(endPos.y, farPos.y, smooth(clamp01(e * 1.6)));
+          return { pos, look: endLook.clone().lerp(farLook, e) };
+        }
         const t = clamp01(along(u));
         const pos = route.getPointAt(t);
         const look = route.getPointAt(Math.min(1, t + 0.03)).add(new THREE.Vector3(0, -2, 0));

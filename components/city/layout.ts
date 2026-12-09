@@ -82,7 +82,8 @@ export function buildCity({ signs = true, flat = false, extent, clear, infill = 
   for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
     const n = signs ? CITY_SIGNS[`${i},${j}`] : undefined;
     const r = (k: number) => hash(i, j, k);
-    const x = i * C + (n ? 0 : (r(1) - 0.5) * 2.5), z = j * C + 6 + (n ? 0 : (r(2) - 0.5) * 2.5);
+    // A little jitter, and at most 7.5 m wide: at least a metre of street between neighbours.
+    const x = i * C + (n ? 0 : (r(1) - 0.5) * 1.5), z = j * C + 6 + (n ? 0 : (r(2) - 0.5) * 1.5);
     if (!n && riverDist(x, z) < 3) continue;
     const plot = n ? false : clear?.(x, z) ?? false;
     if (plot === "empty") continue;
@@ -97,7 +98,7 @@ export function buildCity({ signs = true, flat = false, extent, clear, infill = 
     const fore = z < -28 && Math.abs(x) < 80; // low houses on the near bank
     const tl = r(4);
     const h = n ? n[1] : low ? 4 + tl * 8 : fore ? 4 + tl * 9 : (core ? 14 + Math.pow(tl, 1.4) * 120 : 5 + Math.pow(tl, 2.4) * 60) * (0.35 + 0.65 * bank);
-    const w = n ? 9 : 3.5 + r(5) * 4.5;
+    const w = n ? 9 : 3.5 + r(5) * 4;
     const seed = i * 97 + j;
     const body = BODY[Math.floor(r(14) * BODY.length)];
     const led = h > 25 && r(11) < 0.85 ? LED[Math.floor(r(12) * LED.length)] : NONE;
@@ -105,7 +106,7 @@ export function buildCity({ signs = true, flat = false, extent, clear, infill = 
     // Shape: most towers are boxes; some tall ones are round, hexagonal or octagonal.
     const sr = r(16);
     const sides = n || h < 35 ? 4 : sr < 0.12 ? 24 : sr < 0.2 ? 6 : sr < 0.28 ? 8 : 4;
-    const d = sides === 4 ? (n ? 9 : 3.5 + r(6) * 4.5) : w;
+    const d = sides === 4 ? (n ? 9 : 3.5 + r(6) * 4) : w;
     if (base > 1.5) parts.push({ x, z, y: -2, w: w + 2, d: d + 2, h: base + 2, seed, body, led: NONE, style: 4, sides: 4 });
     let y = base, ww = w, dd = d, left = h, yb = base;
     const nt = n || sides !== 4 ? 1 : h > 40 ? 1 + Math.floor(r(7) * 3) : 1;
