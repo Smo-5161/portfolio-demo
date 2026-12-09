@@ -270,6 +270,7 @@ html:has(.snap-page) {
   scroll-snap-type: y mandatory;
 }
 .snap-page > section,
+.snap-page > .hz,
 html:has(.snap-page) footer {
   scroll-snap-align: start;
 }
