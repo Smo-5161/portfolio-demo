@@ -31,7 +31,7 @@ export const trackingEvents: TrackingEvent[] = [
   },
   {
     name: "experience_impression",
-    trigger: "Every page load: which A/B test variant the visitor gets (wording of the hero's second button)",
+    trigger: "Every page load: which A/B test variant the visitor gets (wording of the hero's second call to action)",
     params: ["exp_variant_string"],
     type: "event",
     tool: "GA4 (via GTM)",
@@ -39,7 +39,7 @@ export const trackingEvents: TrackingEvent[] = [
   },
   {
     name: "cta_click",
-    trigger: "Click on the hero's second button (the A/B tested one)",
+    trigger: "Click on the hero's second call to action (the A/B tested one)",
     params: ["ab_variant"],
     type: "event",
     tool: "dataLayer and Clarity",

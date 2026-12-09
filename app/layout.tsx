@@ -1,11 +1,13 @@
-// Root layout: metadata defaults, consent defaults, A/B test script, tracking (production only), header, footer (with the contact details) and consent banner.
+// Root layout: fonts, metadata defaults, consent defaults, A/B test script, tracking (production only), header, footer (with the contact details) and consent banner.
 import TrackingEvents from "@/components/TrackingEvents";
 import type { Metadata, Viewport } from "next";
+import { Inter, Source_Serif_4 } from "next/font/google";
 import Script from "next/script";
 import Analytics, { consentDefaults } from "@/components/Analytics";
 import ConsentBanner from "@/components/ConsentBanner";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import { LensFilter } from "@/components/Lens";
 import { abScript } from "@/lib/ab-test";
 import { JsonLd, websiteJsonLd } from "@/lib/jsonld";
 import { GTM_ID } from "@/lib/tracking";
@@ -13,6 +15,10 @@ import { SITE_URL, contact, routeInfo, routes } from "@/lib/site";
 import "./globals.css";
 
 const home = routeInfo("/");
+
+// Self-hosted at build time by next/font: no request to Google from the visitor's browser.
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const serif = Source_Serif_4({ subsets: ["latin"], variable: "--font-serif", display: "swap" });
 
 // Site-wide defaults. Each page overrides title, description and canonical via lib/seo.ts.
 export const metadata: Metadata = {
@@ -38,7 +44,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b1416",
+  themeColor: "#ffffff",
 };
 
 // Tracking only on the production deployment: preview URLs and local dev stay out of GA4 and Clarity.
@@ -48,7 +54,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
+    <html lang="en" className={`scroll-smooth ${inter.variable} ${serif.variable}`} suppressHydrationWarning>
       <Script id="consent-defaults" strategy="beforeInteractive">
         {consentDefaults}
       </Script>
@@ -71,6 +77,7 @@ export default function RootLayout({
         <SiteHeader />
         <div id="content">{children}</div>
         <SiteFooter />
+        <LensFilter />
         <TrackingEvents portfolioPaths={routes.filter((r) => r.portfolio).map((r) => r.path)} />
         <ConsentBanner />
       </body>

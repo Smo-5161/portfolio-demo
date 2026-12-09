@@ -19,6 +19,8 @@ export default function PortfolioZoom() {
       ghost.removeAttribute("href");
       ghost.setAttribute("aria-hidden", "true");
       ghost.classList.add("zoom-ghost");
+      // The copy leaves its section: it keeps the section's colours (the home portfolio is navy).
+      if (link.closest(".theme-dark")) ghost.classList.add("theme-dark");
       Object.assign(ghost.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
       const veil = document.createElement("div");
       veil.className = "zoom-veil";

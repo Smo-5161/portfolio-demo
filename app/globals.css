@@ -1,66 +1,80 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
-   Design system, "continuous night": a near-black night base, as in the city walk (/experience).
-   Near-black tinted teal, one light teal for actions and rules, Helvetica, square corners.
-   A few sections are light (.theme-light) to give the eye a rest; they redefine the same
-   tokens, so every component works on both. No gradients, no glow outside the city walk.
-   Every text/background pair meets WCAG AA (>= 4.5:1).
+   Design system, "Conseil": white pages, deep navy ink and one navy accent, a serif for
+   headings (Source Serif 4) over a sans for text (Inter), square corners, thin rules.
+   Dark navy sections (.theme-dark: the home portfolio, the footer) redefine the same tokens,
+   so every component works on both. .theme-light forces the day values inside a dark scope.
+   No gradients, no glow outside the city walk. Every text/background pair meets WCAG AA.
 ------------------------------------------------------------------- */
 @theme {
-  /* System fonts: nothing to download, no layout shift. */
-  --font-sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  /* Fonts from next/font (app/layout.tsx): self-hosted, preloaded, no layout shift. */
+  --font-sans: var(--font-inter), "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-display: var(--font-serif), Georgia, "Times New Roman", serif;
   --font-mono: ui-monospace, Menlo, Consolas, monospace;
 
-  /* Ink: text on the night background */
-  --color-ink-900: #e9ecea; /* main text, 16:1 */
-  --color-ink-700: #c4ccca;
-  --color-ink-500: #9aa7a5; /* secondary text, 7:1 */
-  --color-ink-300: #4a5856; /* decor */
-  --color-ink-100: #1a2629;
+  /* Ink: text on white */
+  --color-ink-900: #0f1b2d; /* main text, 17:1 */
+  --color-ink-700: #34435a; /* 10:1 */
+  --color-ink-500: #566579; /* secondary text, 5.9:1 */
+  --color-ink-300: #a5b0c0; /* decor */
+  --color-ink-100: #e3e8ef;
 
-  /* Brand teal: actions, links, rules */
-  --color-brand-900: #8fd3cc; /* hover */
-  --color-brand-700: #5fb8b0; /* buttons, links, 8.6:1 */
-  --color-brand-100: #1d3a3a; /* tinted surfaces */
-  --color-brand-50: #122426;
-  --color-on-brand: #0b1416; /* text on a brand-700 fill */
+  /* Navy accent: actions, links, rules */
+  --color-brand-900: #0f1b2d; /* hover */
+  --color-brand-700: #1f3a5f; /* buttons, links, 11:1 */
+  --color-brand-100: #d3deeb; /* tinted surfaces, link underlines */
+  --color-brand-50: #eef2f7;
+  --color-on-brand: #fff; /* text on a brand-700 fill */
 
-  /* Former accent tints, now neutral night tints (no orange on the site) */
-  --color-accent-500: #5fb8b0;
-  --color-accent-100: #1b2a2c;
-  --color-accent-50: #142124;
+  --color-accent-500: #1f3a5f;
+  --color-accent-100: #e3e8ef;
+  --color-accent-50: #f3f5f8;
 
   /* Surfaces */
-  --color-surface: #0b1416; /* page background */
-  --color-panel: #121e21; /* cards, panels, page headers */
-  --color-stroke: #23302f;
+  --color-surface: #fff; /* page background */
+  --color-panel: #f3f5f8; /* panels, page headers, alternate sections */
+  --color-stroke: #dde2ea;
   --color-paper: #fff; /* CV and letter pages */
 
-  --shadow-elev-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.6);
-  --shadow-elev-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 24px 56px -20px rgb(0 0 0 / 0.7);
+  --shadow-elev-1: 0 1px 2px rgb(15 27 45 / 0.08), 0 8px 24px -12px rgb(15 27 45 / 0.25);
+  --shadow-elev-2: 0 1px 2px rgb(15 27 45 / 0.08), 0 24px 56px -20px rgb(15 27 45 / 0.3);
   --ease-out-soft: cubic-bezier(0.2, 0.65, 0.25, 1);
 }
 
-/* Light sections: same token names, day values. */
-.theme-light {
-  --color-ink-900: #14191a;
-  --color-ink-700: #2d3536;
-  --color-ink-500: #4c5655;
-  --color-ink-300: #a39d93;
-  --color-ink-100: #e2ddd5;
-  --color-brand-900: #0d3a40;
-  --color-brand-700: #145c63; /* 7:1 on the light background */
-  --color-brand-100: #d3e8e6;
-  --color-brand-50: #e4efed;
-  --color-on-brand: #fff;
-  --color-accent-500: #145c63;
-  --color-accent-100: #e7e1d8;
-  --color-accent-50: #f1ede6;
-  --color-surface: #eeeae4;
-  --color-panel: #fff;
-  --color-stroke: #c9c3b8;
+/* Dark navy sections: same token names, night values. */
+.theme-dark {
+  --color-ink-900: #fff;
+  --color-ink-700: #c3cfdf; /* 11:1 on the navy */
+  --color-ink-500: #93a6bf; /* 6.4:1 */
+  --color-ink-300: #4a5f7c;
+  --color-ink-100: #1d2e47;
+  --color-brand-900: #c6d7ec;
+  --color-brand-700: #9cbbe0; /* links and buttons on navy, 8:1 */
+  --color-brand-100: #2b4466;
+  --color-brand-50: #17263d;
+  --color-on-brand: #0f1b2d;
+  --color-surface: #0f1b2d;
+  --color-panel: #17263d;
+  --color-stroke: #2b3d57;
   background: var(--color-surface);
+  color: var(--color-ink-900);
+}
+/* Day values inside a dark scope (cards and letters that stay white). */
+.theme-light {
+  --color-ink-900: #0f1b2d;
+  --color-ink-700: #34435a;
+  --color-ink-500: #566579;
+  --color-ink-300: #a5b0c0;
+  --color-ink-100: #e3e8ef;
+  --color-brand-900: #0f1b2d;
+  --color-brand-700: #1f3a5f;
+  --color-brand-100: #d3deeb;
+  --color-brand-50: #eef2f7;
+  --color-on-brand: #fff;
+  --color-surface: #fff;
+  --color-panel: #fff;
+  --color-stroke: #dde2ea;
   color: var(--color-ink-900);
 }
 
@@ -71,16 +85,17 @@
     -webkit-font-smoothing: antialiased;
   }
   h1, h2, h3, h4 {
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    line-height: 1.2;
+  }
+  h1, h2 {
+    font-weight: 500;
+    letter-spacing: -0.015em;
   }
   h1 {
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    line-height: 1.02;
-  }
-  h2 {
-    letter-spacing: -0.03em;
+    line-height: 1.04;
   }
   a {
     color: inherit;
@@ -88,10 +103,6 @@
   :focus-visible {
     outline: 3px solid var(--color-brand-700);
     outline-offset: 2px;
-  }
-  /* On the deep teal header, a white focus ring stays visible. */
-  header :focus-visible {
-    outline-color: #fff;
   }
 }
 
@@ -163,13 +174,6 @@
     padding-top: 0.5rem;
     border-top: 1px solid var(--color-stroke);
   }
-  /* The CV: the same list, closer together. */
-  .cv-tight { line-height: 1.4; }
-  .cv-tight > li + li {
-    margin-top: 0.3rem;
-    padding-top: 0.3rem;
-  }
-
   /* Inside a Lab section: one frame only (the section card). Blocks are separated by thin rules
      and spacing instead of nested cards. */
   .lab-block {
@@ -197,10 +201,8 @@
 
   /* Section eyebrow */
   .eyebrow {
-    font-size: 0.8125rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: 0.875rem;
+    font-weight: 600;
     color: var(--color-brand-700);
   }
 
@@ -209,67 +211,7 @@
     background: var(--color-panel);
     border-bottom: 1px solid var(--color-stroke);
   }
-  /* Section change: a light teal rule drawn across the full width as it enters the screen.
-     Static (fully drawn) without support for scroll-driven animations or with reduced motion. */
-  .rule-draw {
-    height: 3px;
-    background: var(--color-brand-700);
-    transform-origin: left;
-  }
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .rule-draw {
-        animation: rule-draw linear both;
-        animation-timeline: view();
-        animation-range: entry 10% cover 35%;
-      }
-    }
-  }
 
-  /* Home hero: plain night background. */
-  .hero {
-    background: #0b1416;
-  }
-
-}
-
-/* Home CV and skills (components/CvSkills.tsx). Default: the CV, then the skills, one
-   under the other. Desktop with JS (.hz-ready): pinned frame; the CV scrolls inside it, then
-   the frame slides sideways to the skills. */
-.hz-skills {
-  background: #0b1416;
-  color: #e9ecea;
-  /* back to the night tokens inside the light section */
-  --color-ink-900: #e9ecea;
-  --color-ink-700: #c4ccca;
-  --color-ink-500: #9aa7a5;
-  --color-brand-700: #5fb8b0;
-  --color-brand-100: #1d3a3a;
-  --color-stroke: #23302f;
-}
-.hz-ready .hz-pin {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow: hidden;
-}
-.hz-ready .hz-track {
-  display: flex;
-  height: 100%;
-  will-change: transform;
-}
-.hz-ready .hz-panel {
-  flex: none;
-  width: 100vw;
-  height: 100%;
-  overflow: hidden;
-}
-.hz-ready .hz-cv-inner {
-  will-change: transform;
-}
-.hz-ready .hz-skills {
-  display: flex;
-  align-items: center;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -281,9 +223,6 @@
   }
 }
 
-@keyframes rule-draw {
-  from { transform: scaleX(0); }
-}
 /* Page change (app/template.tsx): the new page slides up and fades in. */
 .page-enter {
   animation: page-enter 280ms var(--ease-out-soft) backwards;
@@ -303,21 +242,6 @@ section:target:not([data-ready]) > .lab-panel {
 /* No header over the city walk (html.header-clear is set by components/CityExperience.tsx). */
 .header-clear header:not(:focus-within) {
   transform: translateY(-100%);
-}
-
-/* Portfolio cards: a muted outline colour per section. */
-.card.edge {
-  border: 2px solid var(--edge);
-}
-
-/* Home: the page moves a whole section at a time; tall sections (the city, the skills) still
-   scroll inside. */
-html:has(.snap-page) {
-  scroll-snap-type: y mandatory;
-}
-.snap-page > section,
-html:has(.snap-page) footer {
-  scroll-snap-align: start;
 }
 
 /* Portfolio card zoom (components/PortfolioZoom.tsx): the card grows to fill the screen, then
@@ -361,210 +285,82 @@ html:has(.snap-page) footer {
   background: rgb(0 0 0 / 0.65);
 }
 
-/* Skills road (home, skills panel): a line from "Be found" to "Measure" to "Build". Drawn in
-   full by default; once components/CvSkills.tsx arms it (.road-armed), the line draws itself
-   and the steps appear one after the other when the panel comes into view (.road-on). */
-.skills-road {
-  position: relative;
+/* Text that rises into place as it enters the screen (headings, skills, cards, the CV).
+   Static without support for scroll-driven animations or with reduced motion. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
 }
-.road-line {
-  display: none;
-}
-.road-steps {
-  display: grid;
-  gap: 2rem;
-  border-left: 2px solid var(--color-brand-700);
-  padding-left: 1.5rem;
-}
-.road-dot {
-  display: grid;
-  place-items: center;
-  width: 4.5rem;
-  height: 4.5rem;
-  margin-bottom: 0.75rem;
-  border: 2px solid var(--color-brand-700);
-  border-radius: 50%; /* the only round shape of the site: the stops of the road */
-  background: #0b1416;
-}
-.road-dot svg {
-  overflow: visible;
-  fill: none;
-  stroke: var(--color-brand-700);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-.road-dot .ri-bar,
-.road-dot .ri-block {
-  fill: var(--color-brand-700);
-  stroke: none;
-}
-.ri-bar { transform-box: fill-box; transform-origin: bottom; }
-.ri-block { transform-box: fill-box; transform-origin: center; }
-.ri-wave { transform-box: fill-box; transform-origin: center; opacity: 0; }
-/* Each symbol loops gently once its stop has appeared: a search wave, bars that rise, blocks
-   that stack. Still with reduced motion. */
-@media (prefers-reduced-motion: no-preference) {
-  .road-on .road-dot-search .ri-wave {
-    animation: ri-wave 2.4s ease-out infinite;
-    animation-delay: calc(var(--i) * 1.32s + 0.4s);
-  }
-  .road-on .road-dot-chart .ri-bar {
-    animation: ri-grow 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
-    animation-delay: calc(var(--i) * 1.32s + var(--d, 0s));
-  }
-  .road-on .road-dot-blocks .ri-block {
-    animation: ri-drop 3s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
-    animation-delay: calc(var(--i) * 1.32s + var(--d, 0s));
-  }
-  .ri-bar:nth-of-type(2), .ri-block:nth-of-type(2) { --d: 0.15s; }
-  .ri-bar:nth-of-type(3), .ri-block:nth-of-type(3) { --d: 0.3s; }
-}
-@keyframes ri-wave {
-  0% { opacity: 0.9; transform: scale(1); }
-  70%, 100% { opacity: 0; transform: scale(1.9); }
-}
-@keyframes ri-grow {
-  0% { transform: scaleY(0.15); }
-  40%, 100% { transform: scaleY(1); }
-}
-@keyframes ri-drop {
-  0% { transform: translateY(-14px); opacity: 0; }
-  25%, 85% { transform: none; opacity: 1; }
-  100% { transform: none; opacity: 0; }
-}
-@media (min-width: 1024px) {
-  .skills-road {
-    height: 30rem;
-  }
-  .road-line {
-    display: block;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 75%;
-    overflow: visible;
-  }
-  .road-line path {
-    fill: none;
-    stroke: var(--color-brand-700);
-    stroke-width: 3;
-    vector-effect: non-scaling-stroke;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
-  }
-  .road-steps {
-    position: absolute;
-    inset: 0;
-    display: block;
-    border: 0;
-    padding: 0;
-  }
-  /* Each step sits on its point of the line (100,270), (600,90), (1100,270) of 1200 x 360. */
-  .road-step {
-    position: absolute;
-    width: 17rem;
-    transform: translate(-2.25rem, -2.25rem);
-  }
-  .road-step:nth-child(1) { left: 8.33%; top: 56.25%; }
-  .road-step:nth-child(2) { left: 50%; top: 18.75%; }
-  .road-step:nth-child(3) { left: 91.67%; top: 56.25%; transform: translate(calc(-100% + 2.25rem), -2.25rem); text-align: right; }
-  .road-step:nth-child(3) .road-dot { margin-left: auto; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  /* Linear, so each step appears exactly when the line reaches it (start, middle, end). */
-  .road-armed .road-line path {
-    stroke-dashoffset: 1;
-    transition: stroke-dashoffset 2.64s linear;
-  }
-  .road-armed .road-step {
-    opacity: 0;
-    translate: 0 12px;
-    transition: opacity 0.5s ease, translate 0.5s ease;
-    transition-delay: calc(var(--i) * 1.32s);
-  }
-  .road-armed.road-on .road-line path {
-    stroke-dashoffset: 0;
-  }
-  .road-armed.road-on .road-step {
-    opacity: 1;
-    translate: 0 0;
-  }
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(18px); }
 }
 
-/* Skills road: each step shows its square and title; the rest appears on hover or focus. */
-.road-step {
-  outline-offset: 6px;
-  cursor: default;
+/* Lens (components/Lens.tsx): a decorative layer bends in a soft circle around the pointer.
+   The warped copy only exists once the pointer is over the section (fine pointers, motion
+   allowed); everywhere else the layer is just shown. */
+.lens {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  --lens: radial-gradient(circle 150px at var(--mx, -999px) var(--my, -999px), #000 35%, transparent 100%);
+  --lens-out: radial-gradient(circle 150px at var(--mx, -999px) var(--my, -999px), transparent 35%, #000 100%);
 }
-.road-more {
-  margin-top: 0.75rem;
-  opacity: 0;
-  transform: translateY(-4px);
-  transition: opacity 200ms ease, transform 200ms ease;
+.lens-layer {
+  position: absolute;
+  inset: 0;
 }
-@media (min-width: 1024px) {
-  /* On the road, the details unfold from the stop's circle, over it and over the other stops. */
-  .road-more {
-    position: absolute;
-    z-index: 2;
-    top: 0;
-    left: 0;
-    width: 22rem;
-    margin: 0;
-    padding: 1.25rem;
-    background: #121e21;
-    border: 1px solid var(--color-stroke);
-    pointer-events: none;
-    transform: scale(0.15);
-    transform-origin: 2.25rem 2.25rem;
-    transition: opacity 180ms ease, transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .road-step:hover,
-  .road-step:focus-within {
-    z-index: 5;
-  }
-  .road-step:hover .road-more,
-  .road-step:focus-within .road-more {
-    pointer-events: auto;
-  }
-  /* The two low stops: the card is centred on the circle, so it stays clear of the header. */
-  .road-step:nth-child(1) .road-more,
-  .road-step:nth-child(3) .road-more {
-    translate: 0 calc(-50% + 2.25rem);
-    transform-origin: 2.25rem 50%;
-  }
-  .road-step:nth-child(3) .road-more {
-    left: auto;
-    right: 0;
-    text-align: left;
-    transform-origin: calc(100% - 2.25rem) 50%;
-  }
+.lens.is-on .lens-sharp {
+  -webkit-mask-image: var(--lens-out);
+  mask-image: var(--lens-out);
 }
-.road-step:hover .road-more,
-.road-step:focus-within .road-more {
-  opacity: 1;
-  transform: none;
-}
-@media (hover: none) {
-  .road-more { opacity: 1; transform: none; }
-}
-/* Large touch screens: no hover, so the cards sit open under their stop instead of piling up. */
-@media (hover: none) and (min-width: 1024px) {
-  .road-more,
-  .road-step:nth-child(n) .road-more {
-    position: static;
-    width: auto;
-    margin-top: 0.75rem;
-    padding: 0;
-    background: none;
-    border: 0;
-    translate: none;
-  }
+.lens-warp {
+  filter: url(#lens-warp);
+  -webkit-mask-image: var(--lens);
+  mask-image: var(--lens);
 }
 
-/* Home portfolio on white. */
-#portfolio.theme-light {
-  background: #fff;
+/* Home hero: the names of the tools I use or built, drifting slowly behind the text. */
+.tool-name {
+  position: absolute;
+  white-space: nowrap;
+  font-weight: 500;
+  color: #8592a6;
+  opacity: 0.45;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tool-name {
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+}
+@keyframes drift {
+  to { transform: translate(18px, -26px); }
+}
+
+/* Footer: the name, very large and faint, behind the contact details. */
+.footer-mark {
+  position: absolute;
+  left: 3%;
+  bottom: -0.18em;
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 15vw, 14rem);
+  line-height: 1;
+  white-space: nowrap;
+  color: #1c2d47;
+}
+
+/* Selected work (components/WorkCarousel.tsx): each project fills the section. */
+.work-track {
+  display: flex;
+  transition: transform 550ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-track { transition: none; }
 }
 
 /* City walk (/experience): a fixed canvas, the page scroll drives the camera, the text sits
@@ -713,10 +509,16 @@ html:has(.snap-page) footer {
   border-left: 1px solid rgb(255 255 255 / 0.12);
   backdrop-filter: blur(8px);
   animation: exp-panel-in 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  /* night tokens for the shared text utilities */
+  /* night tokens for the shared text and button utilities */
   --color-ink-900: #f1f3f2;
   --color-ink-700: #c4ccca;
   --color-ink-500: #9aa7a5;
+  --color-brand-700: #9cbbe0;
+  --color-brand-900: #c6d7ec;
+  --color-brand-100: #2b4466;
+  --color-brand-50: #17263d;
+  --color-on-brand: #0f1b2d;
+  --color-stroke: rgb(255 255 255 / 0.15);
 }
 .exp-panel-body {
   animation: exp-panel-body-in 450ms ease both;
@@ -757,7 +559,7 @@ html:has(.snap-page) footer {
   pointer-events: none;
 }
 /* The walk ends on its own closing screen instead of the site footer. */
-html:has(.exp-page) footer.theme-light {
+html:has(.exp-page) body > footer {
   display: none;
 }
 .exp-end {

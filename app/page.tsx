@@ -1,8 +1,8 @@
-// Home page: hero, CV, the three skills on a road, and the portfolio grid.
+// Home page: hero, selected work (carousel), expertise, the portfolio grid, a short CV and a
+// recommendation. The footer (components/SiteFooter.tsx) carries the contact details.
 import Link from "next/link";
-import { CV_PDF, resume } from "@/lib/documents";
-import type { CSSProperties } from "react";
 import Image, { type StaticImageData } from "next/image";
+import { CV_PDF, letters, resume } from "@/lib/documents";
 import { SECTION_LINES, isEmptySection } from "@/lib/portfolio-data";
 import thumbWebsites from "@/public/projects/helmo-renovation/home.webp";
 import thumbSaas from "@/public/projects/fobbs/home.webp";
@@ -11,206 +11,115 @@ import thumbWorkshops from "@/public/projects/vibe-coding-workshop/lovable-works
 import thumbResearch from "@/public/projects/airbus-botswana/slide-1.webp";
 import thumbMarketing from "@/public/projects/rehau-recycle-for-good/slide-1.webp";
 import thumbLab from "@/public/lab/clarity-click-heatmap.webp";
+import posterSirtom from "@/public/projects/sirtom-shared-composters/poster-main.webp";
 import { pageMetadata } from "@/lib/seo";
 import { JsonLd, profilePageJsonLd } from "@/lib/jsonld";
 import { contact, formatDate, pageUpdated } from "@/lib/site";
-import CvSkills from "@/components/CvSkills";
+import Lens from "@/components/Lens";
+import WorkCarousel, { type WorkSlide } from "@/components/WorkCarousel";
 import PortfolioZoom from "@/components/PortfolioZoom";
 import { AB_TEST, ctaScript } from "@/lib/ab-test";
 
 export const metadata = pageMetadata("/");
 
-type CvEntry = (typeof resume.experience)[number];
+/** Tools I use, and the products I built, drifting behind the hero (names only, no logos). */
+const TOOLS = [
+  "Google Analytics 4", "Google Tag Manager", "Microsoft Clarity", "Search Console", "ChatGPT", "Claude",
+  "Claude Code", "Mistral", "n8n", "Odoo", "Factorial", "WordPress", "Lovable", "Vercel", "FOBBS", "Kompute",
+  "NEOMA Business School",
+];
 
-/** A CV block (education, work experience): dated entries with their bullets. */
-function CvSection({ title, items, wide = false }: { title: string; items: CvEntry[]; wide?: boolean }) {
-  return (
-    <section aria-label={title}>
-      <h3 className="text-xl mb-2">{title}</h3>
-      <ol className={`grid gap-x-8 gap-y-4 ${wide ? "md:grid-cols-2" : ""}`}>
-        {items.map((e) => (
-          <li key={e.org + e.title} className="border-t border-stroke pt-2">
-            <p className="text-sm font-bold text-ink-500">
-              {e.period}
-              {e.place && <span className="font-normal"> · {e.place}</span>}
-            </p>
-            <p className="mt-1 font-bold leading-snug">
-              {e.title} · <span className="font-normal">{e.org}</span>
-            </p>
-            <ul className="plain-list cv-tight mt-1.5 text-sm text-ink-700">
-              {e.bullets.map((b) => (
-                <li key={b}>{b}</li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
+const WORK: WorkSlide[] = [
+  {
+    id: "helmo-renovation",
+    name: "Helmo Rénovation",
+    meta: "Website, June to August 2026",
+    text: "A two-month redesign of a renovation company’s WordPress site: SEO, UI and UX for its 64 pages, each with its own desktop and mobile layout, with an assistant I trained. The 83 blog articles weren’t my work.",
+    href: "/websites#helmo-renovation",
+    cta: "Read the Helmo case",
+    image: thumbWebsites,
+    alt: "Home page of the Helmo Rénovation website",
+  },
+  {
+    id: "fobbs",
+    name: "FOBBS",
+    meta: "SaaS, since October 2026",
+    text: "AI onboarding platform, built as a working prototype with Claude Code.",
+    href: "/saas#fobbs",
+    cta: "Read the FOBBS case",
+    image: thumbSaas,
+    alt: "Landing page of the FOBBS MVP",
+  },
+  {
+    id: "sirtom-factorial",
+    name: "SIRTOM",
+    meta: "Internal tools, May to August 2024",
+    text: "Factorial HR software rolled out at the head office, with training for 73 staff.",
+    href: "/internal-tools#sirtom-factorial",
+    cta: "Read the SIRTOM case",
+    image: posterSirtom,
+    alt: "Poster from the SIRTOM shared composters campaign",
+  },
+];
 
-/** A CV list of "name: detail" lines (skills, languages, interests). */
-function CvPairs({ title, items }: { title: string; items: [string, string][] }) {
-  return (
-    <section aria-label={title}>
-      <h3 className="text-lg mb-1.5">{title}</h3>
-      <ul className="plain-list cv-tight text-sm text-ink-700">
-        {items.map(([k, v]) => (
-          <li key={k}>
-            <strong className="text-ink-900">{k}</strong>: {v}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-// One muted outline colour per portfolio section, so the eight cards read as different parts.
-const EDGES = ["#5f8f8a", "#9a8a6a", "#6b7ea3", "#9a7480", "#7f8f62", "#8a7a9e", "#a08560", "#5f8fa3"];
-
-// Wording rule: describe what Antoine has actually done or trained on, never more.
 const skills = [
   {
     id: "skill-search",
-    label: "SEO & GEO",
+    label: "SEO and GEO",
     title: "Visibility on Google and in AI answers",
     text: "I structure a site so search engines and AI assistants find it, understand it and quote it.",
-    proof: [
-      "Site architecture and internal linking that crawlers follow",
-      "Technical SEO: titles, headings, structured data, page speed",
-      "GEO: content and FAQs written to be quoted by ChatGPT, Gemini or Perplexity",
-      "Crawler rules for AI robots, and llms.txt",
-      "Applied on a 64-page website redesign",
-    ],
+    proof: "Site architecture and internal linking, technical SEO, content written to be quoted by ChatGPT, Gemini or Perplexity, crawler rules and llms.txt. Applied on a 64-page redesign.",
     link: { href: "/websites", label: "See the website case" },
   },
   {
     id: "skill-tracking",
-    label: "Tracking & CRO",
+    label: "Tracking and CRO",
     title: "Measuring what visitors do",
     text: "I set up the measurement a team needs to decide: what visitors do, where they stop, what makes them act.",
-    proof: [
-      "Tracking plans: conversions, key events and their parameters",
-      "Google Tag Manager, GA4 and Microsoft Clarity, set up hands-on",
-      "Consent handled properly, with Consent Mode v2",
-      "A/B tests designed end to end, from hypothesis to analysis plan",
-    ],
+    proof: "Tracking plans, Google Tag Manager, GA4 and Microsoft Clarity set up hands-on, Consent Mode v2, A/B tests from hypothesis to analysis plan.",
     link: { href: "/architecture-lab#tracking", label: "See it on this site" },
   },
   {
     id: "skill-build",
-    label: "Build & transform",
+    label: "Build and transform",
     title: "Tools and prototypes for a team",
     text: "I turn a business need into a working tool quickly, and bring the people who use it along.",
-    proof: [
-      "Working prototypes and MVPs with Claude Code, like FOBBS",
-      "Software rollouts with training: Factorial for 73 staff",
-      "Business needs turned into features, like a team CRM/ERP prototype",
-      "Self-taught on Odoo, n8n, Claude and Mistral",
-      "A bridge between business teams and developers",
-    ],
+    proof: "Prototypes and MVPs with Claude Code, Factorial rolled out to 73 staff, a CRM/ERP prototype, self-taught on Odoo, n8n, Claude and Mistral.",
     link: { href: "/internal-tools", label: "See the internal tools" },
   },
 ];
 
 type Thumb = { image: StaticImageData; alt: string };
 
-// The skills as a road: one verb and one small animated symbol each (search, chart, blocks).
-const road = [
-  { skill: skills[0], verb: "Be found", icon: "search" },
-  { skill: skills[1], verb: "Measure", icon: "chart" },
-  { skill: skills[2], verb: "Build", icon: "blocks" },
-] as const;
-
-/** Symbol of a skill on the road; its small animation is in globals.css (.road-dot-*). */
-function RoadIcon({ name }: { name: "search" | "chart" | "blocks" }) {
-  if (name === "search")
-    return (
-      <svg viewBox="0 0 48 48" width="40" height="40">
-        <circle className="ri-wave" cx="20" cy="20" r="12" />
-        <circle cx="20" cy="20" r="10" />
-        <path d="M 28 28 L 38 38" />
-      </svg>
-    );
-  if (name === "chart")
-    return (
-      <svg viewBox="0 0 48 48" width="40" height="40">
-        <path d="M 8 40 H 40" />
-        <rect className="ri-bar" x="11" y="26" width="6" height="14" />
-        <rect className="ri-bar" x="21" y="18" width="6" height="22" />
-        <rect className="ri-bar" x="31" y="10" width="6" height="30" />
-      </svg>
-    );
-  return (
-    <svg viewBox="0 0 48 48" width="40" height="40">
-      <rect className="ri-block" x="10" y="28" width="12" height="12" />
-      <rect className="ri-block" x="26" y="28" width="12" height="12" />
-      <rect className="ri-block" x="18" y="12" width="12" height="12" />
-    </svg>
-  );
-}
-
-const projects: { href: string; label: string; text: string; thumb?: Thumb }[] = [
-  {
-    href: "/websites",
-    label: "Websites",
-    text: SECTION_LINES["/websites"],
-    thumb: { image: thumbWebsites, alt: "Home page of the HELMO Rénovation website" },
-  },
-  {
-    href: "/saas",
-    label: "SaaS",
-    text: SECTION_LINES["/saas"],
-    thumb: { image: thumbSaas, alt: "Landing page of the FOBBS MVP" },
-  },
-  {
-    href: "/internal-tools",
-    label: "Internal Tools & Digital Transformation",
-    text: SECTION_LINES["/internal-tools"],
-    thumb: { image: thumbInternal, alt: "Module overview of the DABI exam-prep course" },
-  },
-  {
-    href: "/workshops",
-    label: "Workshops & Talks",
-    text: SECTION_LINES["/workshops"],
-    thumb: { image: thumbWorkshops, alt: "Lovable workshop at NEOMA" },
-  },
-  {
-    href: "/research",
-    label: "Research & School Projects",
-    text: SECTION_LINES["/research"],
-    thumb: { image: thumbResearch, alt: "Title slide of the Airbus Botswana presentation" },
-  },
-  {
-    href: "/hackathons",
-    label: "Hackathons",
-    text: SECTION_LINES["/hackathons"],
-  },
-  {
-    href: "/traditional-marketing",
-    label: "Traditional Marketing",
-    text: SECTION_LINES["/traditional-marketing"],
-    thumb: { image: thumbMarketing, alt: "Title slide of the REHAU Recycle for Good presentation" },
-  },
-  {
-    href: "/architecture-lab",
-    label: "Architecture & SEO/GEO/CRO Lab",
-    text: SECTION_LINES["/architecture-lab"],
-    thumb: { image: thumbLab, alt: "Clarity click heatmap of this site" },
-  },
+const projects: { href: string; label: string; text: string; count: string; thumb?: Thumb }[] = [
+  { href: "/websites", label: "Websites", text: SECTION_LINES["/websites"], count: "2 projects", thumb: { image: thumbWebsites, alt: "Home page of the HELMO Rénovation website" } },
+  { href: "/saas", label: "SaaS", text: SECTION_LINES["/saas"], count: "2 projects", thumb: { image: thumbSaas, alt: "Landing page of the FOBBS MVP" } },
+  { href: "/internal-tools", label: "Internal Tools & Digital Transformation", text: SECTION_LINES["/internal-tools"], count: "3 projects", thumb: { image: thumbInternal, alt: "Module overview of the DABI exam-prep course" } },
+  { href: "/workshops", label: "Workshops & Talks", text: SECTION_LINES["/workshops"], count: "1 project", thumb: { image: thumbWorkshops, alt: "Lovable workshop at NEOMA" } },
+  { href: "/research", label: "Research & School Projects", text: SECTION_LINES["/research"], count: "2 projects", thumb: { image: thumbResearch, alt: "Title slide of the Airbus Botswana presentation" } },
+  { href: "/hackathons", label: "Hackathons", text: SECTION_LINES["/hackathons"], count: "Coming soon" },
+  { href: "/traditional-marketing", label: "Traditional Marketing", text: SECTION_LINES["/traditional-marketing"], count: "2 projects", thumb: { image: thumbMarketing, alt: "Title slide of the REHAU Recycle for Good presentation" } },
+  { href: "/architecture-lab", label: "Architecture & SEO/GEO/CRO Lab", text: SECTION_LINES["/architecture-lab"], count: "How this site works", thumb: { image: thumbLab, alt: "Clarity click heatmap of this site" } },
 ];
 
-/** Card thumbnail: a real image from the section; an empty striped panel while the section has no project. */
-function Thumbnail({ thumb, tone }: { thumb?: Thumb; tone: string }) {
+/** The recommendation quoted on the home page, taken from the letter itself. */
+const helmo = letters.find((l) => l.id === "helmo")!;
+const QUOTE = "I recommend him without hesitation for any internship position he pursues.";
+if (!helmo.paragraphs.some((p) => p.includes(QUOTE))) throw new Error("The home quote is not in the HELMO letter");
+
+const languages = resume.languages.map(([k, v]) => `${k} (${v.split(",")[0]})`).join(", ");
+
+/** Card thumbnail: a real image from the section; a striped panel while the section has no project. */
+function Thumbnail({ thumb }: { thumb?: Thumb }) {
   if (!thumb)
     return (
       <span
         aria-hidden="true"
-        className="block h-36 bg-[repeating-linear-gradient(135deg,var(--color-ink-100)_0_12px,var(--color-surface)_12px_24px)]"
+        className="block h-36 border-b border-stroke bg-[repeating-linear-gradient(135deg,var(--color-ink-100)_0_12px,var(--color-panel)_12px_24px)]"
       />
     );
   return (
-    <span className={`block h-36 overflow-hidden ${tone}`}>
+    <span className="block h-36 overflow-hidden border-b border-stroke">
       <Image
         src={thumb.image}
         alt={thumb.alt}
@@ -223,170 +132,178 @@ function Thumbnail({ thumb, tone }: { thumb?: Thumb; tone: string }) {
 
 export default function Home() {
   return (
-    <main className="snap-page">
+    <main>
       <JsonLd data={profilePageJsonLd} />
 
-      {/* Hero: name, positioning, the two calls to action. */}
-      <section id="profile" aria-labelledby="profile-title" className="hero scroll-mt-16">
-        <div className="max-w-6xl mx-auto px-6 flex min-h-[calc(100svh-4rem)] flex-col justify-center py-20">
-          <h1 id="profile-title" className="text-6xl sm:text-8xl mb-5">
-            {contact.name}
-          </h1>
-          <p className="text-xl sm:text-2xl text-ink-700 mb-5 max-w-2xl tracking-tight">
-            {contact.tagline}
-          </p>
-          <p className="text-lg text-ink-900 mb-8 max-w-2xl leading-relaxed">
-            I make sites visible on Google and in AI answers, measure what visitors do, and build
-            the tools a business runs on. Below: internships, school projects and side builds,
-            with what worked and what is unfinished.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <a href="#portfolio" className="btn btn-primary">
-              View portfolio
-            </a>
-            {/* A/B test (lib/ab-test.ts): variant B swaps the wording before the first paint. */}
-            <a id={AB_TEST.buttonId} href="#contact" className="btn btn-secondary" suppressHydrationWarning>
-              Get in touch
-            </a>
-            <script dangerouslySetInnerHTML={{ __html: ctaScript }} />
+      {/* Hero: positioning, name, one sentence, the two calls to action; what comes next on the right. */}
+      <section id="profile" aria-labelledby="profile-title" className="relative overflow-hidden scroll-mt-16">
+        <Lens>
+          {TOOLS.map((t, k) => (
+            <span
+              key={t}
+              className="tool-name"
+              style={{
+                left: `${(k * 37 + 7) % 92}%`,
+                top: `${(k * 53 + 11) % 86}%`,
+                fontSize: `${13 + (k % 4) * 2}px`,
+                animationDelay: `-${(k * 1.7).toFixed(1)}s`,
+              }}
+            >
+              {t}
+            </span>
+          ))}
+        </Lens>
+        <div className="relative max-w-6xl mx-auto px-6 py-24 sm:py-28 grid gap-12 lg:grid-cols-[7fr_4fr] lg:items-end lg:gap-20">
+          <div>
+            <p className="mb-4 text-ink-500">{contact.tagline}</p>
+            <h1 id="profile-title" className="text-5xl sm:text-7xl">
+              {contact.name}
+            </h1>
+            <p className="mt-6 max-w-2xl text-xl leading-relaxed text-ink-700">
+              I make sites visible on Google and in AI answers, measure what visitors do, and build
+              the tools a business runs on.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-6">
+              <a href="#work" className="btn btn-primary">
+                See selected work
+              </a>
+              {/* A/B test (lib/ab-test.ts): variant B swaps the wording before the first paint. */}
+              <a id={AB_TEST.buttonId} href="#contact" className="link font-semibold" suppressHydrationWarning>
+                Get in touch
+              </a>
+              <script dangerouslySetInnerHTML={{ __html: ctaScript }} />
+            </div>
+          </div>
+          <div className="border-l-2 border-brand-700 pl-6">
+            <p className="font-semibold text-ink-900">Next: Management Trainee at AK Company, January to July 2027.</p>
+            <p className="mt-2.5 text-[15px] text-ink-700">
+              Today: AI Division at Kryptosphere, and a Bachelor of Business Administration at NEOMA Business School.
+            </p>
           </div>
         </div>
       </section>
 
-      {/* CV (same content as the PDF, from lib/documents.ts, laid out for the web), then the
-          three skills: on
-          desktop the CV scrolls inside a pinned frame and, at its end, the frame slides sideways
-          to the skills (components/CvSkills.tsx). Without JS, on narrow screens or with reduced
-          motion, the skills simply follow the CV. */}
-      <section id="documents" aria-labelledby="documents-title" className="scroll-mt-16 theme-light hz">
-        <div className="hz-pin">
-          <div className="hz-track">
-            <div className="hz-panel hz-cv">
-              <div className="hz-cv-inner max-w-6xl mx-auto px-6 pt-16 pb-10">
-                <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 border-b border-stroke pb-4">
-                  <div>
-                    <h2 id="documents-title" className="text-4xl">
-                      CV
-                    </h2>
-                    <p className="mt-1 text-lg font-bold">
-                      {resume.headline} <span className="font-normal text-ink-700">· {resume.subline}</span>
-                    </p>
-                  </div>
-                  <p className="flex flex-wrap gap-3">
-                    <a href={CV_PDF} target="_blank" rel="noopener" className="btn btn-primary">
-                      View or download the PDF
-                    </a>
-                    <Link href="/recommendation-letters" className="btn btn-secondary">
-                      See my recommendations
-                    </Link>
-                  </p>
-                </div>
-                {/* Left: education, certifications and languages; right: work experience. Then
-                    skills and interests side by side. Laid out wide to keep the CV short. */}
-                <div className="mt-5 grid gap-x-10 gap-y-6 lg:grid-cols-[1.2fr_2fr]">
-                  <div className="grid content-start gap-y-5">
-                    <CvSection title="Education" items={resume.education} />
-                    <section aria-label="Certifications">
-                      <h3 className="text-lg mb-1.5">Certifications</h3>
-                      <ul className="plain-list cv-tight text-sm text-ink-700">
-                        {resume.certifications.map((c) => (
-                          <li key={c}>{c}</li>
-                        ))}
-                      </ul>
-                    </section>
-                    <CvPairs title="Languages" items={resume.languages} />
-                  </div>
-                  <CvSection title="Work experience" items={resume.experience} wide />
-                </div>
-                <div className="mt-5 grid gap-x-10 gap-y-5 border-t border-stroke pt-4 md:grid-cols-2">
-                  <CvPairs title="Skills" items={resume.skills} />
-                  <CvPairs title="Interests & personal projects" items={resume.interests} />
-                </div>
-              </div>
-            </div>
-            <div className="hz-panel hz-skills">
-              <div className="max-w-6xl mx-auto px-6 pt-24 pb-16 w-full">
-                <h2 className="text-4xl sm:text-5xl mb-6">Skills</h2>
-                {/* A road from one skill to the next, drawn when the panel arrives (CvSkills). */}
-                <div className="skills-road">
-                  <svg className="road-line" viewBox="0 0 1200 360" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M 100 270 C 330 270 330 90 600 90 S 870 270 1100 270" pathLength="1" />
-                  </svg>
-                  <ol className="road-steps">
-                    {road.map((r, i) => (
-                      <li key={r.skill.id} id={r.skill.id} className="road-step" style={{ "--i": i } as CSSProperties} tabIndex={0}>
-                        <span className={`road-dot road-dot-${r.icon}`} aria-hidden="true">
-                          <RoadIcon name={r.icon} />
-                        </span>
-                        <h3 className="text-3xl">{r.verb}</h3>
-                        {/* Details on hover, keyboard focus or tap. */}
-                        <div className="road-more">
-                          <p className="text-sm font-bold text-brand-700">{r.skill.label}</p>
-                          <p className="mt-1 font-bold">{r.skill.title}</p>
-                          <p className="mt-1 text-sm text-ink-700">{r.skill.text}</p>
-                          <ul className="plain-list mt-3 text-sm text-ink-700">
-                            {r.skill.proof.map((x) => (
-                              <li key={x}>{x}</li>
-                            ))}
-                          </ul>
-                          <a href={r.skill.link.href} className="link mt-3 inline-block text-sm font-bold">
-                            {r.skill.link.label}
-                          </a>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <CvSkills />
+      {/* Selected work: one project at a time, filling the section. */}
+      <section id="work" aria-labelledby="work-title" aria-roledescription="carousel" className="scroll-mt-16 border-t border-stroke bg-panel">
+        <h2 id="work-title" className="sr-only">
+          Selected work
+        </h2>
+        <WorkCarousel slides={WORK} />
       </section>
 
-      {/* Portfolio on white. */}
-      <section id="portfolio" aria-labelledby="portfolio-title" className="scroll-mt-16 theme-light">
-        <div className="max-w-6xl mx-auto px-6 py-20">
-          <h2 id="portfolio-title" className="text-4xl sm:text-5xl mb-10">
+      <section id="expertise" aria-labelledby="expertise-title" className="scroll-mt-16">
+        <div className="max-w-6xl mx-auto px-6 py-20 sm:py-24">
+          <h2 id="expertise-title" className="reveal text-4xl sm:text-5xl">
+            Expertise
+          </h2>
+          <div className="mt-8">
+            {skills.map((s) => (
+              <article key={s.id} id={s.id} className="grid gap-5 border-t border-stroke py-7 lg:grid-cols-[4fr_7fr] lg:gap-12">
+                <div className="reveal">
+                  <p className="eyebrow">{s.label}</p>
+                  <h3 className="mt-1.5 text-2xl">{s.title}</h3>
+                </div>
+                <div className="reveal">
+                  <p className="text-lg text-ink-900">{s.text}</p>
+                  <p className="mt-2.5 text-[15px] text-ink-700">{s.proof}</p>
+                  <a href={s.link.href} className="link mt-3 inline-block text-sm font-semibold">
+                    {s.link.label}
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Portfolio: the eight sections, on navy. */}
+      <section id="portfolio" aria-labelledby="portfolio-title" className="theme-dark scroll-mt-16">
+        <div className="max-w-6xl mx-auto px-6 py-20 sm:py-24">
+          <h2 id="portfolio-title" className="reveal text-4xl sm:text-5xl">
             Portfolio
           </h2>
-          <ul className="grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {projects.map((p, i) => {
-              const tone = i % 2 ? "bg-accent-50" : "bg-brand-50";
-              const edge = { "--edge": EDGES[i % EDGES.length] } as CSSProperties;
-              return isEmptySection(p.href) ? (
-                // No content yet: shown as upcoming, not linked to an empty page.
-                <li key={p.href}>
-                  <div className="card edge block h-full overflow-hidden border-dashed!" style={edge}>
-                    <Thumbnail thumb={p.thumb} tone={tone} />
-                    <div className="p-5">
-                      {/* Badge kept outside the heading so the h3 text is just the section name. */}
-                      <div className="mb-1 flex items-start justify-between gap-3">
-                        <h3 className="text-lg">{p.label}</h3>
-                        <span className="chip shrink-0 whitespace-nowrap mt-0.5">Coming soon</span>
-                      </div>
-                      <p className="text-sm text-ink-500">{p.text}</p>
-                    </div>
-                  </div>
-                </li>
-              ) : (
-                <li key={p.href}>
-                  <Link href={p.href} data-zoom className="card edge card-interactive block h-full overflow-hidden" style={edge}>
-                    <Thumbnail thumb={p.thumb} tone={tone} />
-                    <div className="p-5">
-                      <h3 className="mb-1 text-lg">{p.label}</h3>
-                      <p className="text-sm text-ink-700">{p.text}</p>
-                    </div>
-                  </Link>
+          <ul className="mt-9 grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {projects.map((p) => {
+              const body = (
+                <>
+                  <Thumbnail thumb={p.thumb} />
+                  <span className="flex flex-1 flex-col gap-1.5 p-5">
+                    <h3 className="text-lg">{p.label}</h3>
+                    <span className="text-sm text-ink-700">{p.text}</span>
+                    <span className="mt-auto pt-2 text-[13px] text-ink-500">{p.count}</span>
+                  </span>
+                </>
+              );
+              return (
+                <li key={p.href} className="reveal">
+                  {isEmptySection(p.href) ? (
+                    // No content yet: shown as upcoming, not linked to an empty page.
+                    <div className="card flex h-full flex-col overflow-hidden border-dashed!">{body}</div>
+                  ) : (
+                    <Link href={p.href} data-zoom className="card flex h-full flex-col overflow-hidden transition-colors hover:border-brand-700">
+                      {body}
+                    </Link>
+                  )}
                 </li>
               );
             })}
           </ul>
-          <p className="text-sm text-ink-500 mt-10">
+          <p className="mt-10 text-sm text-ink-500">
             Last updated <time dateTime={pageUpdated("/")}>{formatDate(pageUpdated("/"))}</time>
           </p>
         </div>
         <PortfolioZoom />
+      </section>
+
+      {/* CV, short: education and languages on the left, one line per job on the right. The full CV is the PDF. */}
+      <section id="experience" aria-labelledby="experience-title" className="scroll-mt-16">
+        <div className="max-w-6xl mx-auto px-6 py-20 sm:py-24 grid gap-12 lg:grid-cols-[4fr_7fr] lg:gap-16">
+          <div className="reveal">
+            <h2 id="experience-title" className="text-4xl sm:text-5xl">
+              Experience
+            </h2>
+            <p className="mt-5 text-ink-700">
+              {resume.education.map((e) => `${e.title}, ${e.org}, ${e.period}`).join(". ")}.
+            </p>
+            <p className="mt-3 text-ink-700">{languages}.</p>
+            <p className="mt-6 flex flex-wrap gap-3">
+              <a href={CV_PDF} target="_blank" rel="noopener" className="btn btn-secondary">
+                Full CV (PDF)
+              </a>
+              <Link href="/recommendation-letters" className="btn btn-secondary">
+                Recommendation letters
+              </Link>
+            </p>
+          </div>
+          <ol>
+            {resume.experience.map((e) => (
+              <li key={e.org} className="reveal grid gap-1 border-t border-stroke py-5 sm:grid-cols-[10rem_1fr] sm:gap-7">
+                <span className="text-sm text-ink-500">{e.period}</span>
+                <div>
+                  <h3 className="font-sans text-base font-semibold text-ink-900">
+                    {e.title}, {e.org}
+                  </h3>
+                  <p className="mt-1.5 text-[15px] text-ink-700">{e.bullets[e.lead ?? 0]}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* One recommendation, quoted from the letter. */}
+      <section aria-label="Recommendation" className="border-t border-stroke bg-panel">
+        <figure className="reveal max-w-6xl mx-auto px-6 py-16 sm:py-20">
+          <blockquote className="max-w-3xl font-display text-2xl leading-snug text-ink-900 sm:text-3xl">
+            “{QUOTE}”
+          </blockquote>
+          <figcaption className="mt-4 text-ink-500">
+            {helmo.org}, in one of {letters.length} recommendation letters.{" "}
+            <Link href="/recommendation-letters" className="link">
+              Read the letters
+            </Link>
+          </figcaption>
+        </figure>
       </section>
     </main>
   );

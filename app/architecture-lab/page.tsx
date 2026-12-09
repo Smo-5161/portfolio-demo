@@ -38,7 +38,7 @@ const toc = [
 ];
 
 const pageDetails: Record<string, { rendering: string; content: string }> = {
-  "/": { rendering: "Static (SSG)", content: "Hero, CV, skills road, portfolio" },
+  "/": { rendering: "Static (SSG)", content: "Hero, selected work, expertise, portfolio, short CV, a recommendation" },
   "/websites": { rendering: "Static (SSG)", content: "Projects from data/sites.json" },
   "/saas": { rendering: "Static (SSG)", content: "Projects from data/saas.json" },
   "/internal-tools": { rendering: "Static (SSG)", content: "Projects from data/tools.json" },
@@ -701,7 +701,7 @@ Sitemap: /sitemap.xml`}
               <caption className="sr-only">Design of the A/B test</caption>
               <tbody>
                 {[
-                  ["Variant A (control)", "“Get in touch”, the hero’s second button."],
+                  ["Variant A (control)", "“Get in touch”, the hero’s second call to action."],
                   ["Variant B", "“Work with me”, same button."],
                   ["Split", "50/50 at random; stored only after cookie consent."],
                   ["Primary metric", "generate_lead: a click on my phone, email or LinkedIn."],
