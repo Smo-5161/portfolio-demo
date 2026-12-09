@@ -17,7 +17,11 @@ export default function SiteFooter() {
   return (
     <footer className="theme-dark relative overflow-hidden">
       <Lens>
-        <span className="footer-mark">{contact.name}</span>
+        <svg className="footer-mark" viewBox="0 0 1000 150" aria-hidden="true" focusable="false">
+          <text x="0" y="150" fontSize="190" textLength="1000" lengthAdjust="spacingAndGlyphs">
+            {contact.name}
+          </text>
+        </svg>
       </Lens>
       <div className="relative max-w-6xl mx-auto px-6">
         <section id="contact" aria-labelledby="contact-title" className="scroll-mt-16 pt-16 pb-12">
