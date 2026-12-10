@@ -25,6 +25,7 @@ export default function ProjectCard({
   const host = p.url && !internal ? new URL(p.url).host.replace(/^www\./, "") : null;
   const cover = projectCover(p);
   const [type, ...topics] = p.scope ?? [];
+  const hasCase = !!(p.context || p.work || p.design || p.seoScores || p.gallery || p.slides || p.note);
 
   return (
     <article id={p.id} data-project-id={p.id} className="card theme-light p-3 sm:p-4 scroll-mt-20">
@@ -87,6 +88,8 @@ export default function ProjectCard({
         </div>
       </div>
 
+      {/* Nothing to unfold for a project that is not public yet. */}
+      {hasCase && (
       <details className="group/details mx-2 mt-5 border-t border-stroke sm:mx-3" data-track="project-details">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-4 font-bold text-brand-700 [&::-webkit-details-marker]:hidden">
           <span>
@@ -235,6 +238,7 @@ export default function ProjectCard({
           {p.note && cover && <p className="text-xs text-ink-500 italic">{p.note}</p>}
         </div>
       </details>
+      )}
     </article>
   );
 }

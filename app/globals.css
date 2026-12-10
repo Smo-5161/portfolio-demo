@@ -310,6 +310,7 @@ section:target:not([data-ready]) > .lab-panel {
   aspect-ratio: 16 / 10;
   width: 100%;
   overflow: hidden;
+  container-type: inline-size;
   background:
     radial-gradient(120% 90% at 25% -10%, #30343b 0%, transparent 55%),
     repeating-linear-gradient(90deg, rgb(255 255 255 / 0.03) 0 1px, rgb(0 0 0 / 0.06) 1px 3px),
@@ -322,7 +323,7 @@ section:target:not([data-ready]) > .lab-panel {
   display: grid;
   place-items: center;
   font-family: var(--font-display);
-  font-size: clamp(3rem, 10vw, 6.5rem);
+  font-size: 21cqi; /* scales with the panel, not the window */
   font-weight: 600;
   letter-spacing: -0.02em;
   color: transparent;
