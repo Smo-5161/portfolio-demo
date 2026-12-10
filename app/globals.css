@@ -300,6 +300,65 @@ section:target:not([data-ready]) > .lab-panel {
   from { opacity: 0; transform: translateY(18px); }
 }
 
+/* A project not public yet (components/MetalTeaser.tsx): brushed black metal; the pointer
+   adds a moving highlight and brings out a word in glass (light edges, clear body, a sheen
+   across it), the way Apple's glass catches light. */
+.metal {
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 25% -10%, #30343b 0%, transparent 55%),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.03) 0 1px, rgb(0 0 0 / 0.06) 1px 3px),
+    linear-gradient(165deg, #1a1c21 0%, #08090b 55%, #14161a 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), inset 0 -1px 0 rgb(0 0 0 / 0.6), var(--shadow-elev-2);
+}
+.metal-word {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 10vw, 6.5rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: transparent;
+  background: linear-gradient(115deg, rgb(255 255 255 / 0.6) 0%, rgb(255 255 255 / 0.1) 32%, rgb(255 255 255 / 0.03) 55%, rgb(255 255 255 / 0.45) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 1px rgb(255 255 255 / 0.35);
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.25)) drop-shadow(0 10px 22px rgb(0 0 0 / 0.75));
+  opacity: 0.22;
+  transition: opacity 300ms var(--ease-out-soft);
+}
+.metal-shine {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(circle 240px at var(--mx) var(--my), rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.05) 45%, transparent 72%);
+  mix-blend-mode: screen;
+  transition: opacity 300ms var(--ease-out-soft);
+}
+.metal-label {
+  position: absolute;
+  left: 1.25rem;
+  bottom: 1rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.72);
+}
+.metal.is-on .metal-shine {
+  opacity: 1;
+}
+.metal.is-on .metal-word {
+  opacity: 1;
+  -webkit-mask-image: radial-gradient(circle 260px at var(--mx) var(--my), #000 30%, rgb(0 0 0 / 0.15) 75%);
+  mask-image: radial-gradient(circle 260px at var(--mx) var(--my), #000 30%, rgb(0 0 0 / 0.15) 75%);
+}
+
 /* Selected work (components/WorkCarousel.tsx): each project fills the section. */
 .work-track {
   display: flex;

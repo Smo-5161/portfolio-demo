@@ -34,7 +34,7 @@ const WORK: WorkSlide[] = selectedWork.map((w) => ({ ...w, image: WORK_IMAGES[w.
 type Thumb = { image: StaticImageData; alt: string };
 
 const projects: { href: string; label: string; text: string; count: string; thumb?: Thumb }[] = [
-  { href: "/websites", label: "Websites", text: SECTION_LINES["/websites"], count: "2 projects", thumb: { image: thumbWebsites, alt: "Home page of the HELMO Rénovation website" } },
+  { href: "/websites", label: "Websites", text: SECTION_LINES["/websites"], count: "2 projects, 1 coming soon", thumb: { image: thumbWebsites, alt: "Home page of the HELMO Rénovation website" } },
   { href: "/saas", label: "SaaS", text: SECTION_LINES["/saas"], count: "2 projects", thumb: { image: thumbSaas, alt: "Landing page of the FOBBS MVP" } },
   { href: "/internal-tools", label: "Internal Tools & Digital Transformation", text: SECTION_LINES["/internal-tools"], count: "3 projects", thumb: { image: thumbInternal, alt: "Module overview of the DABI exam-prep course" } },
   { href: "/workshops", label: "Workshops & Talks", text: SECTION_LINES["/workshops"], count: "1 project", thumb: { image: thumbWorkshops, alt: "Lovable workshop at NEOMA" } },

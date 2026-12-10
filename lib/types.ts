@@ -31,6 +31,9 @@ export type Project = {
   work?: WorkBlock[];
   design?: DesignSystem;
   seoScores?: SeoScore[];
+  /** Not public yet: instead of a screenshot, a black metal panel where the pointer brings out
+   *  `mark` in glass (components/MetalTeaser.tsx). */
+  teaser?: { mark: string };
   /** Short, discreet note shown at the end of the details (e.g. why no screenshots). */
   note?: string;
   /** Image gallery; an item without src is shown as a placeholder slot. */

@@ -6,6 +6,7 @@ import { projectCover } from "@/lib/portfolio-data";
 import type { Project } from "@/lib/types";
 import SlideTranscript from "./SlideTranscript";
 import SlideViewer from "./SlideViewer";
+import MetalTeaser from "./MetalTeaser";
 
 const panels = ["bg-brand-50", "bg-accent-50"];
 
@@ -31,7 +32,9 @@ export default function ProjectCard({
         <div
           className={`grid min-h-64 place-items-center p-6 sm:p-8 ${panels[flip ? 1 : 0]} ${flip ? "lg:order-2" : ""}`}
         >
-          {cover ? (
+          {p.teaser ? (
+            <MetalTeaser mark={p.teaser.mark} />
+          ) : cover ? (
             <a
               href={cover.src}
               target="_blank"

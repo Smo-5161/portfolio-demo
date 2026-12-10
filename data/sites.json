@@ -166,5 +166,16 @@
         ]
       }
     ]
+  },
+  {
+    "id": "loomgallery",
+    "name": "loomgallery.art",
+    "description": "A website in progress. Coming soon.",
+    "scope": [
+      "Website"
+    ],
+    "teaser": {
+      "mark": "loomart"
+    }
   }
 ]
