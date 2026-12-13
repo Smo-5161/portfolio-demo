@@ -77,7 +77,6 @@ export function siteMarkdown() {
     list([`Email: ${contact.email}`, `Phone: ${contact.phoneIntl}`, `LinkedIn: ${contact.linkedin}`]),
 
     "## Home",
-    list([HERO.next, HERO.today]),
     "### Selected work",
     ...selectedWork.map((w) => join(`#### ${w.name}`, w.meta, w.text, `Case: ${url(w.href)}`)),
     "### Expertise",

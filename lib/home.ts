@@ -5,8 +5,6 @@ import type { WorkSlide } from "@/components/WorkCarousel";
 
 export const HERO = {
   line: "I make sites visible on Google and in AI answers, measure what visitors do, and build the tools a business runs on.",
-  next: "Next: Management Trainee at AK Company, January to July 2027.",
-  today: "Today: AI Division at Kryptosphere, and a Bachelor of Business Administration at NEOMA Business School.",
 };
 
 /** Selected work (home carousel); the screenshots are attached in app/page.tsx. */

@@ -122,11 +122,11 @@ export default function Home() {
     <main>
       <JsonLd data={profilePageJsonLd} />
 
-      {/* Hero: positioning, name, one sentence, the two calls to action; what comes next on the right.
+      {/* Hero: positioning, name, one sentence, the two calls to action.
           Behind it, a fine grid that bends under the pointer. */}
       <section id="profile" aria-labelledby="profile-title" className="relative overflow-hidden scroll-mt-16">
         <BendCanvas kind="grid" />
-        <div className="relative max-w-6xl mx-auto px-6 py-16 sm:py-28 grid gap-12 lg:grid-cols-[7fr_4fr] lg:items-end lg:gap-20">
+        <div className="relative max-w-6xl mx-auto px-6 py-16 sm:py-28">
           <div>
             <p className="mb-4 text-ink-500">{contact.tagline}</p>
             <h1 id="profile-title" className="text-5xl sm:text-7xl">
@@ -143,10 +143,6 @@ export default function Home() {
               </a>
               <script dangerouslySetInnerHTML={{ __html: ctaScript }} />
             </div>
-          </div>
-          <div className="border-l-2 border-brand-700 pl-6">
-            <p className="font-semibold text-ink-900">{HERO.next}</p>
-            <p className="mt-2.5 text-[15px] text-ink-700">{HERO.today}</p>
           </div>
         </div>
       </section>
