@@ -18,6 +18,8 @@ import { contact, formatDate, pageUpdated } from "@/lib/site";
 import BendCanvas from "@/components/BendCanvas";
 import WorkCarousel, { type WorkSlide } from "@/components/WorkCarousel";
 import PortfolioZoom from "@/components/PortfolioZoom";
+import RevealOnce from "@/components/RevealOnce";
+import SkillMotif from "@/components/SkillMotif";
 import { AB_TEST, ctaScript } from "@/lib/ab-test";
 import { HERO, selectedWork, skills } from "@/lib/home";
 import { siteMarkdown } from "@/lib/site-markdown";
@@ -157,37 +159,29 @@ export default function Home() {
         <WorkCarousel slides={WORK} />
       </section>
 
-      {/* Expertise: a photo and a name per skill, in two staggered columns. The sentence and the
-          cases open on hover or keyboard focus; on touch screens they are always shown, and the
-          skills sit in a swipe row (.rail). */}
+      {/* Expertise: four cards in a row, each with a small looping drawing and the skill's name. They
+          appear one after the other on first scroll and then stay (RevealOnce). The sentence and
+          the cases open on hover or keyboard focus; on touch screens they are always shown, and
+          the cards sit in a swipe row (.rail). */}
       <section id="expertise" aria-labelledby="expertise-title" className="scroll-mt-16">
-        <div className="max-w-6xl mx-auto px-6 pt-14 pb-14 sm:pt-24 md:pb-60">
-          <h2 id="expertise-title" className="reveal text-4xl sm:text-6xl">
+        <div className="max-w-6xl mx-auto px-6 py-14 sm:py-24">
+          <h2 id="expertise-title" className="reveal text-4xl sm:text-5xl">
             Expertise
           </h2>
-          <ul className="rail mt-8 md:mt-16 md:grid md:grid-cols-2 md:gap-x-24 md:gap-y-24">
+          <ul className="rail mt-8 md:mt-12 md:grid md:grid-cols-2 md:gap-8 lg:grid-cols-4 lg:items-start">
             {skills.map((s) => (
-              <li key={s.id} id={s.id} className="skill reveal md:even:translate-y-48">
+              <li key={s.id} id={s.id} data-reveal-once className="skill reveal-once">
                 <article tabIndex={0} aria-labelledby={`${s.id}-name`} className="outline-none">
-                  <span className="block aspect-[4/3] overflow-hidden bg-panel">
-                    {/* Plain img: the photo is already resized by Unsplash's own image service. */}
-                    <img
-                      src={s.photo.src}
-                      alt={s.photo.alt}
-                      width={900}
-                      height={675}
-                      loading="lazy"
-                      decoding="async"
-                      className="skill-photo h-full w-full object-cover"
-                    />
+                  <span className="block aspect-[4/3] border border-stroke bg-panel">
+                    <SkillMotif motif={s.motif} />
                   </span>
-                  <h3 id={`${s.id}-name`} className="mt-5 text-2xl sm:text-4xl">
+                  <h3 id={`${s.id}-name`} className="mt-5 text-2xl">
                     {s.label}
                   </h3>
                   <div className="skill-more">
                     <div>
-                      <p className="mt-3 text-lg text-ink-700">{s.text}</p>
-                      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                      <p className="mt-2 text-ink-700">{s.text}</p>
+                      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[15px]">
                         {s.cases.map((c) => (
                           <Link key={c.href} href={c.href} className="link">
                             {c.label}
@@ -200,6 +194,7 @@ export default function Home() {
               </li>
             ))}
           </ul>
+          <RevealOnce />
         </div>
       </section>
 

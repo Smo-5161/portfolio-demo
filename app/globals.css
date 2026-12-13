@@ -616,23 +616,67 @@ html:has(.exp-page) body > footer {
     grid-template-rows: 1fr;
     opacity: 1;
   }
-  .skill-photo {
-    transition: transform 0.6s ease;
-  }
-  .skill:hover .skill-photo {
-    transform: scale(1.03);
-  }
 }
 .skill article:focus-visible h3 {
   text-decoration: underline;
   text-underline-offset: 6px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .skill-more,
-  .skill-photo {
+  .skill-more {
     transition: none !important;
   }
-  .skill:hover .skill-photo {
-    transform: none;
+}
+
+/* Cards that appear once, one after the other (components/RevealOnce.tsx), then stay. Hidden
+   only when scripts run and motion is allowed, so they are never lost without JavaScript. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .reveal-once:not(.is-in) {
+    opacity: 0;
+    transform: translateY(24px);
   }
+  .reveal-once {
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+}
+
+/* Skill motifs (components/SkillMotif.tsx): a 7-second loop that starts once the card is in.
+   Drawing in the first half, a pause on the finished picture, then a quick fade and restart.
+   With reduced motion, the finished picture only. */
+@media (prefers-reduced-motion: no-preference) {
+  .motif .m-draw { stroke-dasharray: 1; animation: m-draw 7s ease-in-out infinite paused; }
+  .motif .m-pop { transform-box: fill-box; transform-origin: center; animation: m-pop 7s ease-out infinite paused; }
+  .motif .m-ring { transform-box: fill-box; transform-origin: center; animation: m-ring 7s ease-out infinite paused; }
+  .motif .m-caret { animation: m-caret 1s steps(1) infinite paused; }
+  .motif .m-run { animation: m-run 7s ease-in-out infinite paused; }
+  .motif .m-d1 { animation-delay: 0.25s; }
+  .motif .m-d2 { animation-delay: 0.5s; }
+  .motif .m-d3 { animation-delay: 0.75s; }
+  .motif .m-d4 { animation-delay: 1s; }
+  .motif .m-d5 { animation-delay: 1.25s; }
+  .is-in .motif * { animation-play-state: running; }
+}
+@keyframes m-draw {
+  0% { stroke-dashoffset: 1; }
+  35%, 90% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes m-pop {
+  0%, 30% { opacity: 0; transform: scale(0.85); }
+  40%, 90% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+@keyframes m-ring {
+  0%, 38% { opacity: 0; transform: scale(0.4); }
+  50% { opacity: 1; transform: scale(1); }
+  90% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+@keyframes m-caret {
+  50% { opacity: 0; }
+}
+@keyframes m-run {
+  0%, 35% { offset-distance: 0%; opacity: 0; }
+  40% { opacity: 1; }
+  70%, 90% { offset-distance: 100%; opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
 }

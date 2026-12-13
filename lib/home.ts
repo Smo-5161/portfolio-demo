@@ -1,5 +1,6 @@
 // Texts of the home page, apart from its layout: also used for the full-site Markdown
 // (/llms-full.txt, lib/site-markdown.ts).
+import type { Motif } from "@/components/SkillMotif";
 import type { WorkSlide } from "@/components/WorkCarousel";
 
 export const HERO = {
@@ -37,16 +38,13 @@ export const selectedWork: Omit<WorkSlide, "image">[] = [
   },
 ];
 
-/** A free photo from Unsplash (Unsplash License: free use, no credit required), cropped to 4:3. */
-const unsplash = (id: string) => `https://images.unsplash.com/photo-${id}?w=900&h=675&fit=crop&q=70&auto=format`;
-
-/** The four skills: a name, one plain sentence, a photo and the cases on this site that show it. */
+/** The four skills: a name, one plain sentence, an animated drawing and the cases that show it. */
 export const skills = [
   {
     id: "skill-strategy",
     label: "Strategy and marketing",
     text: "With my class teams, I study a market and write the plan a company can follow to enter it or launch a product.",
-    photo: { src: unsplash("1519992599773-1e1d4029929d"), alt: "A compass and a ruler on a hiking map" },
+    motif: "strategy" as Motif,
     cases: [
       { label: "Airbus in Botswana", href: "/research#airbus-botswana" },
       { label: "Devinci in Asia-Pacific", href: "/research#devinci-apac" },
@@ -58,7 +56,7 @@ export const skills = [
     id: "skill-build",
     label: "Build and transform",
     text: "I build tools and prototypes for a team’s daily work, and I train the people who use them.",
-    photo: { src: unsplash("1426927308491-6380b6a9936f"), alt: "Hand tools hanging on a workshop rack" },
+    motif: "build" as Motif,
     cases: [
       { label: "FOBBS", href: "/saas#fobbs" },
       { label: "SIRTOM Factorial", href: "/internal-tools#sirtom-factorial" },
@@ -70,7 +68,7 @@ export const skills = [
     id: "skill-search",
     label: "SEO and GEO",
     text: "I organise a site so Google and AI assistants can find it, understand it and quote it.",
-    photo: { src: unsplash("1511721285502-9f81e79be874"), alt: "Wooden card catalogue drawers in a library" },
+    motif: "search" as Motif,
     cases: [
       { label: "Helmo Rénovation", href: "/websites#helmo-renovation" },
       { label: "This site", href: "/architecture-lab" },
@@ -80,7 +78,7 @@ export const skills = [
     id: "skill-tracking",
     label: "Tracking and CRO",
     text: "I set up the measurement that shows what visitors do and where they leave.",
-    photo: { src: unsplash("1570986154189-13ca71517714"), alt: "Footprints in the sand near rocks" },
+    motif: "tracking" as Motif,
     cases: [{ label: "The Lab", href: "/architecture-lab#tracking" }],
   },
 ];
