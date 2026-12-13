@@ -227,3 +227,11 @@ export const letters: Letter[] = [
     ],
   },
 ];
+
+/** The recommendation quoted in the footer, taken word for word from the HELMO letter. */
+export const featuredQuote = (() => {
+  const letter = letters.find((l) => l.id === "helmo")!;
+  const text = "I recommend him without hesitation for any internship position he pursues.";
+  if (!letter.paragraphs.some((p) => p.includes(text))) throw new Error("The footer quote is not in the HELMO letter");
+  return { text, org: letter.org };
+})();

@@ -39,7 +39,7 @@ const toc = [
 ];
 
 const pageDetails: Record<string, { rendering: string; content: string }> = {
-  "/": { rendering: "Static (SSG)", content: "Hero, selected work, expertise, portfolio, CV in tabs, a recommendation" },
+  "/": { rendering: "Static (SSG)", content: "Hero, selected work, expertise, portfolio, CV in tabs; the footer quotes a recommendation" },
   "/websites": { rendering: "Static (SSG)", content: "Projects from data/sites.json" },
   "/saas": { rendering: "Static (SSG)", content: "Projects from data/saas.json" },
   "/internal-tools": { rendering: "Static (SSG)", content: "Projects from data/tools.json" },

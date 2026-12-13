@@ -1,9 +1,9 @@
-// Home page: hero, selected work (carousel), expertise, the portfolio grid, the CV and a
-// recommendation. On phones the long lists become swipe rows (.rail in globals.css). The footer (components/SiteFooter.tsx) carries the contact details.
+// Home page: hero, selected work (carousel), expertise, the portfolio grid and the CV. The
+// footer (components/SiteFooter.tsx) carries a recommendation and the contact details. On phones the long lists become swipe rows (.rail in globals.css). The footer (components/SiteFooter.tsx) carries the contact details.
 import Link from "next/link";
 import Image, { type StaticImageData } from "next/image";
 import type { ReactNode } from "react";
-import { CV_PDF, letters, resume } from "@/lib/documents";
+import { CV_PDF, resume } from "@/lib/documents";
 import { SECTION_LINES, isEmptySection } from "@/lib/portfolio-data";
 import thumbWebsites from "@/public/projects/helmo-renovation/home.webp";
 import thumbSaas from "@/public/projects/fobbs/home.webp";
@@ -45,11 +45,6 @@ const projects: { href: string; label: string; text: string; count: string; thum
   { href: "/traditional-marketing", label: "Traditional Marketing", text: SECTION_LINES["/traditional-marketing"], count: "2 projects", thumb: { image: thumbMarketing, alt: "Title slide of the REHAU Recycle for Good presentation" } },
   { href: "/architecture-lab", label: "Architecture & SEO/GEO/CRO Lab", text: SECTION_LINES["/architecture-lab"], count: "How this site works", thumb: { image: thumbLab, alt: "Clarity click heatmap of this site" } },
 ];
-
-/** The recommendation quoted on the home page, taken from the letter itself. */
-const helmo = letters.find((l) => l.id === "helmo")!;
-const QUOTE = "I recommend him without hesitation for any internship position he pursues.";
-if (!helmo.paragraphs.some((p) => p.includes(QUOTE))) throw new Error("The home quote is not in the HELMO letter");
 
 type Entry = (typeof resume.experience)[number];
 
@@ -320,21 +315,6 @@ export default function Home() {
             />
           </div>
         </div>
-      </section>
-
-      {/* One recommendation, quoted from the letter. */}
-      <section aria-label="Recommendation" className="border-t border-stroke bg-panel">
-        <figure className="reveal-once max-w-6xl mx-auto px-6 py-16 sm:py-20">
-          <blockquote className="max-w-3xl font-display text-2xl leading-snug text-ink-900 sm:text-3xl">
-            “{QUOTE}”
-          </blockquote>
-          <figcaption className="mt-4 text-ink-500">
-            {helmo.org}, in one of {letters.length} recommendation letters.{" "}
-            <Link href="/recommendation-letters" className="link">
-              Read the letters
-            </Link>
-          </figcaption>
-        </figure>
       </section>
 
     </main>

@@ -1,7 +1,10 @@
-// Site footer, on navy: the contact details (phone, email, LinkedIn), then the utility links.
+// Site footer, on navy: a recommendation quoted from a letter beside the contact details (phone,
+// email, LinkedIn), then the utility links.
 // Behind them, the name very large and faint, bending under the pointer (components/BendCanvas.tsx).
 // #contact is the target of every "Get in touch" link.
+import Link from "next/link";
 import { REPO_URL, contact } from "@/lib/site";
+import { featuredQuote, letters } from "@/lib/documents";
 import CookieSettingsButton from "./CookieSettingsButton";
 import BendCanvas from "./BendCanvas";
 
@@ -18,27 +21,40 @@ export default function SiteFooter() {
     <footer className="theme-dark relative overflow-hidden">
       <BendCanvas kind="mark" text={contact.name} />
       <div className="relative max-w-6xl mx-auto px-6">
-        <section id="contact" aria-labelledby="contact-title" className="scroll-mt-16 pt-16 pb-12">
-          <h2 id="contact-title" className="text-4xl sm:text-5xl mb-8">
-            Contact
-          </h2>
-          <address className="not-italic">
-            <ul className="grid gap-3 sm:grid-cols-3">
-              {items.map((i) => (
-                <li key={i.label}>
-                  <a
-                    href={i.href}
-                    {...(i.external && { target: "_blank", rel: "noopener me" })}
-                    className="block border-t border-stroke py-4 transition-colors hover:text-brand-700"
-                  >
-                    <span className="block text-sm text-ink-500 mb-1">{i.label}</span>
-                    <span className="block font-semibold break-all">{i.value}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </address>
-        </section>
+        <div className="grid gap-12 pt-16 pb-12 lg:grid-cols-[6fr_5fr] lg:gap-20">
+          <figure className="lg:order-2 lg:self-end">
+            <blockquote className="font-display text-2xl leading-snug text-ink-900 sm:text-3xl">
+              “{featuredQuote.text}”
+            </blockquote>
+            <figcaption className="mt-4 text-ink-700">
+              {featuredQuote.org}, in one of {letters.length} recommendation letters.{" "}
+              <Link href="/recommendation-letters" className="link">
+                Read the letters
+              </Link>
+            </figcaption>
+          </figure>
+          <section id="contact" aria-labelledby="contact-title" className="scroll-mt-16">
+            <h2 id="contact-title" className="text-4xl sm:text-5xl mb-8">
+              Contact
+            </h2>
+            <address className="not-italic">
+              <ul className="grid gap-x-6 sm:grid-cols-3 lg:grid-cols-1">
+                {items.map((i) => (
+                  <li key={i.label}>
+                    <a
+                      href={i.href}
+                      {...(i.external && { target: "_blank", rel: "noopener me" })}
+                      className="block border-t border-stroke py-4 transition-colors hover:text-brand-700"
+                    >
+                      <span className="block text-sm text-ink-500 mb-1">{i.label}</span>
+                      <span className="block font-semibold break-all">{i.value}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </address>
+          </section>
+        </div>
         <p className="flex flex-wrap gap-x-5 gap-y-2 border-t border-stroke pt-5 pb-28 text-sm text-ink-700">
           <span>
             © {new Date().getFullYear()} {contact.name}
