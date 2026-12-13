@@ -44,7 +44,7 @@ export const aiBotCategories: BotCategory[] = [
   {
     id: "user",
     label: "User-triggered fetch",
-    what: "Open a page live because a person asked the assistant about it.",
+    what: "Open a page live because a person asked the assistant about it. OpenAI notes that robots.txt rules may not apply to ChatGPT-User, since a person started the visit.",
     decision: "Allowed: a recruiter asking ChatGPT or Claude about me gets the real page.",
     bots: [
       { name: "ChatGPT-User", vendor: "OpenAI" },

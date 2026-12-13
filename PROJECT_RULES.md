@@ -61,6 +61,6 @@ This site is a portfolio and a live demonstration of web architecture, SEO, GEO 
 ## 9. Workflow
 
 - Every change is deployed, then checked on the live site (rendered HTML, tags, sitemap, build status).
-- After every deploy to production, a GitHub Actions workflow runs Lighthouse on the live home page (mobile and desktop) and publishes the scores to the `lab-results` branch, which the Lab displays.
+- After every deploy to production, a GitHub Actions workflow (`after-deploy.yml`) runs Lighthouse on the live home page (mobile and desktop) and sends the pages whose sitemap date changed to IndexNow (Bing and partners); both results go to the `lab-results` branch, which the Lab displays.
 - Changes are explained to the author in plain language, including what was not done and why.
 - When a request conflicts with search-engine guidelines or with the facts, the assistant flags it and proposes compliant options; the author decides.

@@ -1,5 +1,6 @@
 // Architecture & SEO/GEO/CRO Lab: how this site is built, section by section (content lives in data/lab.ts and lib/).
 import LatestLighthouse from "@/components/LatestLighthouse";
+import LatestIndexNow from "@/components/LatestIndexNow";
 import LabSection from "@/components/LabSection";
 import LabToggleAll from "@/components/LabToggleAll";
 import { pageMetadata } from "@/lib/seo";
@@ -399,7 +400,7 @@ export default function ArchitectureLabPage() {
         {/* 4. robots.txt */}
         <Section
           id="robots"
-          code={["lib/ai-bots.ts", "app/robots.txt/route.ts"]}
+          code={["lib/ai-bots.ts", "app/robots.txt/route.ts", "scripts/indexnow.mjs"]}
           plain="robots.txt tells robots what they may read. AI companies send robots to train models, to index pages for AI search, or to open a page when asked. All are allowed: I want this portfolio found and quoted."
           eyebrow="04"
           title="robots.txt & AI crawlers"
@@ -446,6 +447,7 @@ Allow: /
 
 Sitemap: /sitemap.xml`}
           </pre>
+          <LatestIndexNow />
         </Section>
 
         {/* 5. FAQ */}

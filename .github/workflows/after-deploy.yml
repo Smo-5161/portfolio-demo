@@ -1,7 +1,9 @@
-# After every deploy to production, run Lighthouse (the engine behind PageSpeed Insights) on the
-# live home page, mobile and desktop, and publish the scores to the lab-results branch. The Lab
-# (/architecture-lab) reads them from there, so a new result needs no new deploy.
-name: Lighthouse after deploy
+# After every deploy to production:
+# 1. run Lighthouse (the engine behind PageSpeed Insights) on the live home page, mobile and desktop;
+# 2. tell Bing and the other IndexNow search engines which pages changed (sitemap lastmod);
+# then publish both results to the lab-results branch. The Lab (/architecture-lab) reads them
+# from there, so a new result needs no new deploy.
+name: After deploy (Lighthouse, IndexNow)
 
 # Vercel reports each build as a commit status ("Vercel"), not as a GitHub deployment, so the
 # trigger is that status turning to success on a commit of main.
@@ -13,11 +15,11 @@ permissions:
   contents: write
 
 concurrency:
-  group: lighthouse
+  group: after-deploy
   cancel-in-progress: true
 
 jobs:
-  lighthouse:
+  after-deploy:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.state == 'success' && github.event.context == 'Vercel' &&
@@ -42,12 +44,17 @@ jobs:
           curl -fsSL "https://raw.githubusercontent.com/${{ github.repository }}/lab-results/lighthouse.json" -o previous.json || echo '{"runs":[]}' > previous.json
           node scripts/lighthouse-summary.mjs mobile.json desktop.json previous.json "${{ github.event.sha || github.sha }}" > lighthouse.json
           cat lighthouse.json | head -40
+      - name: IndexNow, pages changed since the last submission
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/${{ github.repository }}/lab-results/indexnow.json" -o indexnow-previous.json || echo '{"runs":[]}' > indexnow-previous.json
+          node scripts/indexnow.mjs "$SITE" indexnow-previous.json > indexnow.json
+          head -30 indexnow.json
       - name: Publish to the lab-results branch
         run: |
-          mkdir out && cp lighthouse.json out/ && cd out
+          mkdir out && cp lighthouse.json indexnow.json out/ && cd out
           git init -q -b lab-results
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add lighthouse.json
-          git commit -q -m "Lighthouse after deploy ${{ github.event.sha || github.sha }}"
+          git add lighthouse.json indexnow.json
+          git commit -q -m "After deploy ${{ github.event.sha || github.sha }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" lab-results

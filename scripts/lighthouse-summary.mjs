@@ -1,6 +1,6 @@
 // Turns two Lighthouse reports (mobile, desktop) into one entry and puts it at the top of the
 // history kept on the lab-results branch (30 runs at most). Used by
-// .github/workflows/lighthouse.yml; the Lab reads the result through lib/lighthouse.ts.
+// .github/workflows/after-deploy.yml; the Lab reads the result through lib/lighthouse.ts.
 // Usage: node scripts/lighthouse-summary.mjs mobile.json desktop.json previous.json <commit>
 import { readFileSync } from "node:fs";
 
