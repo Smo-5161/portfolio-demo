@@ -1,5 +1,5 @@
 // Home page: hero, selected work (carousel), expertise, the portfolio grid, the CV and a
-// recommendation. The footer (components/SiteFooter.tsx) carries the contact details.
+// recommendation. On phones the long lists become swipe rows (.rail in globals.css). The footer (components/SiteFooter.tsx) carries the contact details.
 import Link from "next/link";
 import Image, { type StaticImageData } from "next/image";
 import type { ReactNode } from "react";
@@ -124,7 +124,7 @@ export default function Home() {
           Behind it, a fine grid that bends under the pointer. */}
       <section id="profile" aria-labelledby="profile-title" className="relative overflow-hidden scroll-mt-16">
         <BendCanvas kind="grid" />
-        <div className="relative max-w-6xl mx-auto px-6 py-24 sm:py-28 grid gap-12 lg:grid-cols-[7fr_4fr] lg:items-end lg:gap-20">
+        <div className="relative max-w-6xl mx-auto px-6 py-16 sm:py-28 grid gap-12 lg:grid-cols-[7fr_4fr] lg:items-end lg:gap-20">
           <div>
             <p className="mb-4 text-ink-500">{contact.tagline}</p>
             <h1 id="profile-title" className="text-5xl sm:text-7xl">
@@ -157,38 +157,59 @@ export default function Home() {
         <WorkCarousel slides={WORK} />
       </section>
 
+      {/* Expertise: a photo and a name per skill, in two staggered columns. The sentence and the
+          cases open on hover or keyboard focus; on touch screens they are always shown, and the
+          skills sit in a swipe row (.rail). */}
       <section id="expertise" aria-labelledby="expertise-title" className="scroll-mt-16">
-        <div className="max-w-6xl mx-auto px-6 py-20 sm:py-24">
-          <h2 id="expertise-title" className="reveal text-4xl sm:text-5xl">
+        <div className="max-w-6xl mx-auto px-6 pt-14 pb-14 sm:pt-24 md:pb-60">
+          <h2 id="expertise-title" className="reveal text-4xl sm:text-6xl">
             Expertise
           </h2>
-          <div className="mt-8">
+          <ul className="rail mt-8 md:mt-16 md:grid md:grid-cols-2 md:gap-x-24 md:gap-y-24">
             {skills.map((s) => (
-              <article key={s.id} id={s.id} className="grid gap-5 border-t border-stroke py-7 lg:grid-cols-[4fr_7fr] lg:gap-12">
-                <div className="reveal">
-                  <p className="eyebrow">{s.label}</p>
-                  <h3 className="mt-1.5 text-2xl">{s.title}</h3>
-                </div>
-                <div className="reveal">
-                  <p className="text-lg text-ink-900">{s.text}</p>
-                  <p className="mt-2.5 text-[15px] text-ink-700">{s.proof}</p>
-                  <a href={s.link.href} className="link mt-3 inline-block text-sm font-semibold">
-                    {s.link.label}
-                  </a>
-                </div>
-              </article>
+              <li key={s.id} id={s.id} className="skill reveal md:even:translate-y-48">
+                <article tabIndex={0} aria-labelledby={`${s.id}-name`} className="outline-none">
+                  <span className="block aspect-[4/3] overflow-hidden bg-panel">
+                    {/* Plain img: the photo is already resized by Unsplash's own image service. */}
+                    <img
+                      src={s.photo.src}
+                      alt={s.photo.alt}
+                      width={900}
+                      height={675}
+                      loading="lazy"
+                      decoding="async"
+                      className="skill-photo h-full w-full object-cover"
+                    />
+                  </span>
+                  <h3 id={`${s.id}-name`} className="mt-5 text-2xl sm:text-4xl">
+                    {s.label}
+                  </h3>
+                  <div className="skill-more">
+                    <div>
+                      <p className="mt-3 text-lg text-ink-700">{s.text}</p>
+                      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                        {s.cases.map((c) => (
+                          <Link key={c.href} href={c.href} className="link">
+                            {c.label}
+                          </Link>
+                        ))}
+                      </p>
+                    </div>
+                  </div>
+                </article>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
       {/* Portfolio: the eight sections, on navy. */}
       <section id="portfolio" aria-labelledby="portfolio-title" className="theme-dark scroll-mt-16">
-        <div className="max-w-6xl mx-auto px-6 py-20 sm:py-24">
+        <div className="max-w-6xl mx-auto px-6 py-14 sm:py-24">
           <h2 id="portfolio-title" className="reveal text-4xl sm:text-5xl">
             Portfolio
           </h2>
-          <ul className="mt-9 grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="rail mt-9 md:grid md:auto-rows-fr md:gap-5 md:grid-cols-2 lg:grid-cols-4">
             {projects.map((p) => {
               const body = (
                 <>
@@ -225,7 +246,7 @@ export default function Home() {
           work experience, then education beside certifications and languages, then skills
           beside interests. */}
       <section id="experience" aria-labelledby="experience-title" className="scroll-mt-16">
-        <div className="max-w-6xl mx-auto px-6 py-20 sm:py-24">
+        <div className="max-w-6xl mx-auto px-6 py-14 sm:py-24">
           <div className="reveal flex flex-wrap items-end justify-between gap-6 border-b border-stroke pb-6">
             <div>
               <h2 id="experience-title" className="text-4xl sm:text-5xl">
@@ -245,14 +266,14 @@ export default function Home() {
           </div>
 
           <CvBlock title="Work experience">
-            <div className="grid gap-x-12 gap-y-8 md:grid-cols-2">
+            <div className="rail md:grid md:gap-x-12 md:gap-y-8 md:grid-cols-2">
               {resume.experience.map((e) => (
                 <CvEntry key={e.org} entry={e} />
               ))}
             </div>
           </CvBlock>
 
-          <div className="grid gap-x-12 md:grid-cols-2">
+          <div className="rail mt-12 md:mt-0 md:grid md:gap-x-12 md:grid-cols-2">
             <CvBlock title="Education">
               <div className="grid gap-8">
                 {resume.education.map((e) => (
@@ -272,9 +293,6 @@ export default function Home() {
                 <CvPairs items={resume.languages} />
               </CvBlock>
             </div>
-          </div>
-
-          <div className="grid gap-x-12 md:grid-cols-2">
             <CvBlock title="Skills">
               <CvPairs items={resume.skills} />
             </CvBlock>

@@ -37,30 +37,50 @@ export const selectedWork: Omit<WorkSlide, "image">[] = [
   },
 ];
 
-/** The three skills, with what proves them. */
+/** A free photo from Unsplash (Unsplash License: free use, no credit required), cropped to 4:3. */
+const unsplash = (id: string) => `https://images.unsplash.com/photo-${id}?w=900&h=675&fit=crop&q=70&auto=format`;
+
+/** The four skills: a name, one plain sentence, a photo and the cases on this site that show it. */
 export const skills = [
   {
-    id: "skill-search",
-    label: "SEO and GEO",
-    title: "Visibility on Google and in AI answers",
-    text: "I structure a site so search engines and AI assistants find it, understand it and quote it.",
-    proof: "Site architecture and internal linking, technical SEO, content written to be quoted by ChatGPT, Gemini or Perplexity, crawler rules and llms.txt. Applied on a 64-page redesign.",
-    link: { href: "/websites", label: "See the website case" },
-  },
-  {
-    id: "skill-tracking",
-    label: "Tracking and CRO",
-    title: "Measuring what visitors do",
-    text: "I set up the measurement a team needs to decide: what visitors do, where they stop, what makes them act.",
-    proof: "Tracking plans, Google Tag Manager, GA4 and Microsoft Clarity set up hands-on, Consent Mode v2, A/B tests from hypothesis to analysis plan.",
-    link: { href: "/architecture-lab#tracking", label: "See it on this site" },
+    id: "skill-strategy",
+    label: "Strategy and marketing",
+    text: "With my class teams, I study a market and write the plan a company can follow to enter it or launch a product.",
+    photo: { src: unsplash("1519992599773-1e1d4029929d"), alt: "A compass and a ruler on a hiking map" },
+    cases: [
+      { label: "Airbus in Botswana", href: "/research#airbus-botswana" },
+      { label: "Devinci in Asia-Pacific", href: "/research#devinci-apac" },
+      { label: "REHAU", href: "/traditional-marketing#rehau-recycle-for-good" },
+      { label: "SIRTOM composters", href: "/traditional-marketing#sirtom-shared-composters" },
+    ],
   },
   {
     id: "skill-build",
     label: "Build and transform",
-    title: "Tools and prototypes for a team",
-    text: "I turn a business need into a working tool quickly, and bring the people who use it along.",
-    proof: "Prototypes and MVPs with Claude Code, Factorial rolled out to 73 staff, a CRM/ERP prototype, self-taught on Odoo, n8n, Claude and Mistral.",
-    link: { href: "/internal-tools", label: "See the internal tools" },
+    text: "I build tools and prototypes for a team’s daily work, and I train the people who use them.",
+    photo: { src: unsplash("1426927308491-6380b6a9936f"), alt: "Hand tools hanging on a workshop rack" },
+    cases: [
+      { label: "FOBBS", href: "/saas#fobbs" },
+      { label: "SIRTOM Factorial", href: "/internal-tools#sirtom-factorial" },
+      { label: "Formation DABI", href: "/internal-tools#dabi-revision-course" },
+      { label: "ChauffeChauffe", href: "/internal-tools#chauffechauffe-crm" },
+    ],
+  },
+  {
+    id: "skill-search",
+    label: "SEO and GEO",
+    text: "I organise a site so Google and AI assistants can find it, understand it and quote it.",
+    photo: { src: unsplash("1511721285502-9f81e79be874"), alt: "Wooden card catalogue drawers in a library" },
+    cases: [
+      { label: "Helmo Rénovation", href: "/websites#helmo-renovation" },
+      { label: "This site", href: "/architecture-lab" },
+    ],
+  },
+  {
+    id: "skill-tracking",
+    label: "Tracking and CRO",
+    text: "I set up the measurement that shows what visitors do and where they leave.",
+    photo: { src: unsplash("1570986154189-13ca71517714"), alt: "Footprints in the sand near rocks" },
+    cases: [{ label: "The Lab", href: "/architecture-lab#tracking" }],
   },
 ];

@@ -81,7 +81,7 @@ export function siteMarkdown() {
     "### Selected work",
     ...selectedWork.map((w) => join(`#### ${w.name}`, w.meta, w.text, `Case: ${url(w.href)}`)),
     "### Expertise",
-    ...skills.map((s) => join(`#### ${s.label}: ${s.title}`, s.text, s.proof, `See: ${url(s.link.href)}`)),
+    ...skills.map((s) => join(`#### ${s.label}`, s.text, `Seen in: ${s.cases.map((c) => `${c.label} (${url(c.href)})`).join(", ")}`)),
 
     "## CV",
     `${resume.headline}. ${resume.subline}. ${resume.location}. PDF: ${url(CV_PDF)}`,

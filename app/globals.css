@@ -565,3 +565,74 @@ html:has(.exp-page) body > footer {
 .exp-end-foot button:hover {
   color: #f1f3f2;
 }
+
+/* Swipe rows on phones: a list scrolls sideways, one item at a time with the next one peeking.
+   From md up, the element's own grid classes take over. Reveal animations are off inside a row,
+   where the scroll axis is horizontal. */
+@media (max-width: 767px) {
+  .rail {
+    display: flex;
+    gap: 0.875rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin-inline: -1.5rem;
+    padding: 0 1.5rem 0.5rem;
+    scroll-padding-inline: 1.5rem;
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+  .rail > * {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+    animation: none;
+  }
+  .rail .reveal,
+  .rail.reveal {
+    animation: none;
+  }
+  .rail > * > :first-child,
+  .rail > section {
+    margin-top: 0;
+  }
+}
+
+/* Expertise: with a mouse, the sentence and the cases open on hover or focus. On touch screens
+   they stay open. */
+@media (hover: hover) and (pointer: fine) {
+  .skill-more {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.4s ease, opacity 0.3s ease;
+  }
+  .skill-more > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .skill:hover .skill-more,
+  .skill:focus-within .skill-more {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .skill-photo {
+    transition: transform 0.6s ease;
+  }
+  .skill:hover .skill-photo {
+    transform: scale(1.03);
+  }
+}
+.skill article:focus-visible h3 {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skill-more,
+  .skill-photo {
+    transition: none !important;
+  }
+  .skill:hover .skill-photo {
+    transform: none;
+  }
+}
