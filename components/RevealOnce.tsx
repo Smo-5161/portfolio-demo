@@ -1,11 +1,11 @@
 "use client";
-// Elements marked data-reveal-once appear when they first enter the screen, one after the other,
+// Elements with the class reveal-once appear when they first enter the screen, one after the other,
 // and then stay. Without JavaScript or with reduced motion they are simply shown (globals.css).
 import { useEffect } from "react";
 
 export default function RevealOnce() {
   useEffect(() => {
-    const items = document.querySelectorAll<HTMLElement>("[data-reveal-once]");
+    const items = document.querySelectorAll<HTMLElement>(".reveal-once");
     const io = new IntersectionObserver(
       (entries) => {
         entries
@@ -17,7 +17,7 @@ export default function RevealOnce() {
             io.unobserve(el);
           });
       },
-      { threshold: 0.25 },
+      { threshold: 0.15 },
     );
     items.forEach((el) => io.observe(el));
     return () => io.disconnect();

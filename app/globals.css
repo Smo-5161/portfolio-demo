@@ -285,21 +285,6 @@ section:target:not([data-ready]) > .lab-panel {
   background: rgb(0 0 0 / 0.65);
 }
 
-/* Text that rises into place as it enters the screen (headings, skills, cards, the CV).
-   Static without support for scroll-driven animations or with reduced motion. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 40%;
-    }
-  }
-}
-@keyframes reveal {
-  from { opacity: 0; transform: translateY(18px); }
-}
-
 /* Selected work (components/WorkCarousel.tsx): each project fills the section. */
 .work-track {
   display: flex;
@@ -567,8 +552,7 @@ html:has(.exp-page) body > footer {
 }
 
 /* Swipe rows on phones: a list scrolls sideways, one item at a time with the next one peeking.
-   From md up, the element's own grid classes take over. Reveal animations are off inside a row,
-   where the scroll axis is horizontal. */
+   From md up, the element's own grid classes take over. */
 @media (max-width: 767px) {
   .rail {
     display: flex;
@@ -586,11 +570,6 @@ html:has(.exp-page) body > footer {
   .rail > * {
     flex: 0 0 82%;
     scroll-snap-align: start;
-    animation: none;
-  }
-  .rail .reveal,
-  .rail.reveal {
-    animation: none;
   }
   .rail > * > :first-child,
   .rail > section {
@@ -627,7 +606,7 @@ html:has(.exp-page) body > footer {
   }
 }
 
-/* Cards that appear once, one after the other (components/RevealOnce.tsx), then stay. Hidden
+/* Home page blocks that appear once, one after the other (components/RevealOnce.tsx), then stay. Hidden
    only when scripts run and motion is allowed, so they are never lost without JavaScript. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .reveal-once:not(.is-in) {

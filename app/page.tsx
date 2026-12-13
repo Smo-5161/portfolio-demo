@@ -55,7 +55,7 @@ type Entry = (typeof resume.experience)[number];
 /** A part of the CV: a title over a thin rule. */
 function CvBlock({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section aria-label={title} className="reveal mt-12">
+    <section aria-label={title} className="reveal-once mt-12">
       <h3 className="mb-5 text-2xl">{title}</h3>
       {children}
     </section>
@@ -120,13 +120,14 @@ export default function Home() {
   return (
     <main>
       <JsonLd data={profilePageJsonLd} />
+      <RevealOnce />
 
       {/* Hero: positioning, name, one sentence, the two calls to action.
           Behind it, a fine grid that bends under the pointer. */}
       <section id="profile" aria-labelledby="profile-title" className="relative overflow-hidden scroll-mt-16">
         <BendCanvas kind="grid" />
         <div className="relative max-w-6xl mx-auto px-6 py-16 sm:py-28">
-          <div>
+          <div className="reveal-once">
             <p className="mb-4 text-ink-500">{contact.tagline}</p>
             <h1 id="profile-title" className="text-5xl sm:text-7xl">
               {contact.name}
@@ -164,21 +165,23 @@ export default function Home() {
         <h2 id="work-title" className="sr-only">
           Selected work
         </h2>
-        <WorkCarousel slides={WORK} />
+        <div className="reveal-once">
+          <WorkCarousel slides={WORK} />
+        </div>
       </section>
 
-      {/* Expertise: four cards in a row, each with a small looping drawing and the skill's name. They
-          appear one after the other on first scroll and then stay (RevealOnce). The sentence and
+      {/* Expertise: four cards in a row, each with a small looping drawing and the skill's name. Like every
+          block of this page, they appear one after the other on first scroll and then stay (RevealOnce). The sentence and
           the cases open on hover or keyboard focus; on touch screens they are always shown, and
           the cards sit in a swipe row (.rail). */}
       <section id="expertise" aria-labelledby="expertise-title" className="scroll-mt-16">
         <div className="max-w-6xl mx-auto px-6 py-14 sm:py-24">
-          <h2 id="expertise-title" className="reveal text-4xl sm:text-5xl">
+          <h2 id="expertise-title" className="reveal-once text-4xl sm:text-5xl">
             Expertise
           </h2>
           <ul className="rail mt-8 md:mt-12 md:grid md:grid-cols-2 md:gap-8 lg:grid-cols-4 lg:items-start">
             {skills.map((s) => (
-              <li key={s.id} id={s.id} data-reveal-once className="skill reveal-once">
+              <li key={s.id} id={s.id} className="skill reveal-once">
                 <article tabIndex={0} aria-labelledby={`${s.id}-name`} className="outline-none">
                   <span className="block aspect-[4/3] border border-stroke bg-panel">
                     <SkillMotif motif={s.motif} />
@@ -202,14 +205,13 @@ export default function Home() {
               </li>
             ))}
           </ul>
-          <RevealOnce />
         </div>
       </section>
 
       {/* Portfolio: the eight sections, on navy. */}
       <section id="portfolio" aria-labelledby="portfolio-title" className="theme-dark scroll-mt-16">
         <div className="max-w-6xl mx-auto px-6 py-14 sm:py-24">
-          <h2 id="portfolio-title" className="reveal text-4xl sm:text-5xl">
+          <h2 id="portfolio-title" className="reveal-once text-4xl sm:text-5xl">
             Portfolio
           </h2>
           <ul className="rail mt-9 md:grid md:auto-rows-fr md:gap-5 md:grid-cols-2 lg:grid-cols-4">
@@ -225,7 +227,7 @@ export default function Home() {
                 </>
               );
               return (
-                <li key={p.href} className="reveal">
+                <li key={p.href} className="reveal-once">
                   {isEmptySection(p.href) ? (
                     // No content yet: shown as upcoming, not linked to an empty page.
                     <div className="card flex h-full flex-col overflow-hidden border-dashed!">{body}</div>
@@ -250,7 +252,7 @@ export default function Home() {
           beside interests. */}
       <section id="experience" aria-labelledby="experience-title" className="scroll-mt-16">
         <div className="max-w-6xl mx-auto px-6 py-14 sm:py-24">
-          <div className="reveal flex flex-wrap items-end justify-between gap-6 border-b border-stroke pb-6">
+          <div className="reveal-once flex flex-wrap items-end justify-between gap-6 border-b border-stroke pb-6">
             <div>
               <h2 id="experience-title" className="text-4xl sm:text-5xl">
                 CV
@@ -308,7 +310,7 @@ export default function Home() {
 
       {/* One recommendation, quoted from the letter. */}
       <section aria-label="Recommendation" className="border-t border-stroke bg-panel">
-        <figure className="reveal max-w-6xl mx-auto px-6 py-16 sm:py-20">
+        <figure className="reveal-once max-w-6xl mx-auto px-6 py-16 sm:py-20">
           <blockquote className="max-w-3xl font-display text-2xl leading-snug text-ink-900 sm:text-3xl">
             “{QUOTE}”
           </blockquote>
@@ -321,24 +323,6 @@ export default function Home() {
         </figure>
       </section>
 
-      {/* The whole site as one Markdown file, linked here and in <head> (alternates.types). The text
-          itself is not repeated in this page: it would double the page's weight, and some AI
-          readers stop before the end of long pages. Same text as lib/site-markdown.ts. */}
-      <section id="whole-site" aria-labelledby="whole-site-title" className="scroll-mt-16 border-t border-stroke">
-        <div className="max-w-6xl mx-auto px-6 py-14">
-          <h2 id="whole-site-title" className="text-2xl">
-            The whole site in one text
-          </h2>
-          <p className="mt-2 max-w-2xl text-ink-700">
-            Every page of this portfolio in one plain text file, for AI assistants and for a quick
-            read:{" "}
-            <a href="/llms-full.txt" className="link">
-              llms-full.txt
-            </a>
-            .
-          </p>
-        </div>
-      </section>
     </main>
   );
 }
