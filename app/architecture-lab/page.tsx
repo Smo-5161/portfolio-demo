@@ -1,4 +1,5 @@
 // Architecture & SEO/GEO/CRO Lab: how this site is built, section by section (content lives in data/lab.ts and lib/).
+import LatestLighthouse from "@/components/LatestLighthouse";
 import LabSection from "@/components/LabSection";
 import LabToggleAll from "@/components/LabToggleAll";
 import { pageMetadata } from "@/lib/seo";
@@ -56,7 +57,7 @@ const machineFiles = [
   { path: "/robots.txt", role: "Crawl rules, AI crawlers allowed, sitemap link" },
   { path: "/sitemap.xml", role: "Every page with its last update" },
   { path: "/llms.txt", role: "Markdown summary for LLMs (emerging convention, use by AI engines unproven)" },
-  { path: "/llms-full.txt", role: "The whole site in one Markdown file, built from the same data as the pages; the same text sits at the end of the home page, openable by visitors" },
+  { path: "/llms-full.txt", role: "The whole site in one Markdown file, built from the same data as the pages; linked from the home page and its <head>. The text is not repeated inside the home page: that doubled its weight, and some AI readers stop before the end of long pages" },
 ];
 
 const stack = [
@@ -660,6 +661,7 @@ Sitemap: /sitemap.xml`}
                     <h3 className="text-base">{s.title}</h3>
                     <p className="text-sm text-ink-700">{s.description}</p>
                     {s.note && <p className="mt-2 text-sm text-ink-700">{s.note}</p>}
+                    {s.id === "pagespeed" && <LatestLighthouse />}
                     {s.date && (
                       <p className="mt-2 text-xs text-ink-500">
                         Captured on <time dateTime={s.date}>{new Date(s.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</time>

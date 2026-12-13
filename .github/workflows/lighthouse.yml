@@ -1,0 +1,50 @@
+# After every deploy to production, run Lighthouse (the engine behind PageSpeed Insights) on the
+# live home page, mobile and desktop, and publish the scores to the lab-results branch. The Lab
+# (/architecture-lab) reads them from there, so a new result needs no new deploy.
+name: Lighthouse after deploy
+
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lighthouse
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    env:
+      SITE: https://antoine-smolar.vercel.app/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Wait for the production address to serve the new version
+        run: sleep 45
+      - name: Lighthouse, mobile and desktop
+        run: |
+          FLAGS='--quiet --output=json --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless=new --no-sandbox"'
+          eval npx -y lighthouse@12 "$SITE" $FLAGS --output-path=mobile.json
+          eval npx -y lighthouse@12 "$SITE" $FLAGS --preset=desktop --output-path=desktop.json
+      - name: Add the result to the history
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/${{ github.repository }}/lab-results/lighthouse.json" -o previous.json || echo '{"runs":[]}' > previous.json
+          node scripts/lighthouse-summary.mjs mobile.json desktop.json previous.json "${{ github.event.deployment.sha || github.sha }}" > lighthouse.json
+          cat lighthouse.json | head -40
+      - name: Publish to the lab-results branch
+        run: |
+          mkdir out && cp lighthouse.json out/ && cd out
+          git init -q -b lab-results
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lighthouse.json
+          git commit -q -m "Lighthouse after deploy ${{ github.event.deployment.sha || github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" lab-results

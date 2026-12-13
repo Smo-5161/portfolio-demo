@@ -22,7 +22,6 @@ import RevealOnce from "@/components/RevealOnce";
 import SkillMotif from "@/components/SkillMotif";
 import { AB_TEST, ctaScript } from "@/lib/ab-test";
 import { HERO, selectedWork, skills } from "@/lib/home";
-import { siteMarkdown } from "@/lib/site-markdown";
 
 export const metadata = pageMetadata("/");
 
@@ -309,30 +308,22 @@ export default function Home() {
         </figure>
       </section>
 
-      {/* The whole site as text, in this page's HTML: an assistant that only reads the home page
-          still gets every project, the CV, the letters and the FAQ. Visitors can open it too, so
-          nothing is there for machines only. Same text as /llms-full.txt (lib/site-markdown.ts). */}
+      {/* The whole site as one Markdown file, linked here and in <head> (alternates.types). The text
+          itself is not repeated in this page: it would double the page's weight, and some AI
+          readers stop before the end of long pages. Same text as lib/site-markdown.ts. */}
       <section id="whole-site" aria-labelledby="whole-site-title" className="scroll-mt-16 border-t border-stroke">
         <div className="max-w-6xl mx-auto px-6 py-14">
           <h2 id="whole-site-title" className="text-2xl">
             The whole site in one text
           </h2>
           <p className="mt-2 max-w-2xl text-ink-700">
-            Every page of this portfolio, in plain text: for AI assistants, and for a quick read.
-            Also as a file:{" "}
+            Every page of this portfolio in one plain text file, for AI assistants and for a quick
+            read:{" "}
             <a href="/llms-full.txt" className="link">
               llms-full.txt
             </a>
             .
           </p>
-          <details className="mt-5 border border-stroke">
-            <summary className="cursor-pointer px-5 py-4 font-semibold text-ink-900 hover:bg-panel">
-              Read the whole site as text
-            </summary>
-            <pre className="max-h-[70vh] overflow-auto whitespace-pre-wrap border-t border-stroke bg-panel px-5 py-4 font-sans text-sm leading-relaxed text-ink-700">
-              {siteMarkdown()}
-            </pre>
-          </details>
         </div>
       </section>
     </main>
