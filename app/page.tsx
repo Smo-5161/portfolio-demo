@@ -132,6 +132,19 @@ export default function Home() {
               {contact.name}
             </h1>
             <p className="mt-6 max-w-2xl text-xl leading-relaxed text-ink-700">{HERO.line}</p>
+            {/* Early in the HTML on purpose: an AI reader that stops partway through the page still
+                finds the whole site. */}
+            <p className="mt-4 text-ink-700">
+              The whole site in one text file:{" "}
+              <a href="/llms-full.txt" className="link">
+                llms-full.txt
+              </a>{" "}
+              (summary:{" "}
+              <a href="/llms.txt" className="link">
+                llms.txt
+              </a>
+              ).
+            </p>
             <div className="mt-9 flex flex-wrap items-center gap-6">
               <a href="#work" className="btn btn-primary">
                 See selected work
