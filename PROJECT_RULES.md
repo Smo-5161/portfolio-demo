@@ -10,7 +10,7 @@ This site is a portfolio and a live demonstration of web architecture, SEO, GEO 
 
 - Next.js App Router, TypeScript in strict mode, Tailwind CSS v4.
 - Pages are rendered on the server: the complete content must be present in the HTML of the first response, readable without JavaScript.
-- Client-side JavaScript only for interaction: cookie banner, collapsible sections, the 3D city walk on its own page (/experience, three.js), the CV-to-skills scroll, the letter reader. Interactive components receive their content from the server, so their text is in the HTML of the first response.
+- Client-side JavaScript only for interaction: cookie banner, collapsible sections, the home CV tabs, the 3D city walk on its own page (/experience, three.js), the CV-to-skills scroll, the letter reader. Interactive components receive their content from the server, so their text is in the HTML of the first response.
 - Content lives in data files (`data/`, `lib/`) and is reused for the HTML, the JSON-LD, the sitemap and `llms.txt`. No duplicated copies of the same fact.
 
 ## 3. Content visibility for crawlers and LLMs

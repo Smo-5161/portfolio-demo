@@ -18,6 +18,7 @@ import { contact, formatDate, pageUpdated } from "@/lib/site";
 import BendCanvas from "@/components/BendCanvas";
 import WorkCarousel, { type WorkSlide } from "@/components/WorkCarousel";
 import PortfolioZoom from "@/components/PortfolioZoom";
+import CvTabs from "@/components/CvTabs";
 import RevealOnce from "@/components/RevealOnce";
 import SkillMotif from "@/components/SkillMotif";
 import { AB_TEST, ctaScript } from "@/lib/ab-test";
@@ -52,11 +53,11 @@ if (!helmo.paragraphs.some((p) => p.includes(QUOTE))) throw new Error("The home 
 
 type Entry = (typeof resume.experience)[number];
 
-/** A part of the CV: a title over a thin rule. */
+/** A titled part of a CV tab (certifications, languages). */
 function CvBlock({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section aria-label={title} className="reveal-once mt-12">
-      <h3 className="mb-5 text-2xl">{title}</h3>
+    <section aria-label={title}>
+      <h3 className="mb-4 text-2xl">{title}</h3>
       {children}
     </section>
   );
@@ -81,10 +82,10 @@ function CvEntry({ entry: e }: { entry: Entry }) {
   );
 }
 
-/** Label and value pairs (languages, skills, interests). */
-function CvPairs({ items }: { items: [string, string][] }) {
+/** Label and value pairs (languages, skills, interests); in two columns from md when asked. */
+function CvPairs({ items, columns = false }: { items: [string, string][]; columns?: boolean }) {
   return (
-    <dl className="grid gap-3 text-[15px]">
+    <dl className={`grid gap-3 text-[15px] ${columns ? "md:grid-cols-2 md:gap-x-12" : ""}`}>
       {items.map(([k, v]) => (
         <div key={k} className="grid gap-1 border-t border-stroke pt-3 sm:grid-cols-[9rem_1fr] sm:gap-4">
           <dt className="font-semibold text-ink-900">{k}</dt>
@@ -247,9 +248,9 @@ export default function Home() {
         <PortfolioZoom />
       </section>
 
-      {/* CV, in full (same content as the PDF, from lib/documents.ts), in two even columns:
-          work experience, then education beside certifications and languages, then skills
-          beside interests. */}
+      {/* CV, in full (same content as the PDF, from lib/documents.ts), one part at a time in tabs:
+          work experience, education, certifications and languages, skills, interests. Every
+          panel is in the HTML (components/CvTabs.tsx). */}
       <section id="experience" aria-labelledby="experience-title" className="scroll-mt-16">
         <div className="max-w-6xl mx-auto px-6 py-14 sm:py-24">
           <div className="reveal-once flex flex-wrap items-end justify-between gap-6 border-b border-stroke pb-6">
@@ -270,40 +271,53 @@ export default function Home() {
             </p>
           </div>
 
-          <CvBlock title="Work experience">
-            <div className="rail md:grid md:gap-x-12 md:gap-y-8 md:grid-cols-2">
-              {resume.experience.map((e) => (
-                <CvEntry key={e.org} entry={e} />
-              ))}
-            </div>
-          </CvBlock>
-
-          <div className="rail mt-12 md:mt-0 md:grid md:gap-x-12 md:grid-cols-2">
-            <CvBlock title="Education">
-              <div className="grid gap-8">
-                {resume.education.map((e) => (
-                  <CvEntry key={e.org} entry={e} />
-                ))}
-              </div>
-            </CvBlock>
-            <div>
-              <CvBlock title="Certifications">
-                <ul className="plain-list text-[15px] text-ink-700">
-                  {resume.certifications.map((c) => (
-                    <li key={c}>{c}</li>
-                  ))}
-                </ul>
-              </CvBlock>
-              <CvBlock title="Languages">
-                <CvPairs items={resume.languages} />
-              </CvBlock>
-            </div>
-            <CvBlock title="Skills">
-              <CvPairs items={resume.skills} />
-            </CvBlock>
-            <CvBlock title="Interests and personal projects">
-              <CvPairs items={resume.interests} />
-            </CvBlock>
+          <div className="reveal-once">
+            <CvTabs
+              tabs={[
+                {
+                  id: "work",
+                  label: "Work experience",
+                  content: (
+                    <div className="rail md:grid md:gap-x-12 md:gap-y-8 md:grid-cols-2">
+                      {resume.experience.map((e) => (
+                        <CvEntry key={e.org} entry={e} />
+                      ))}
+                    </div>
+                  ),
+                },
+                {
+                  id: "education",
+                  label: "Education",
+                  content: (
+                    <div className="grid gap-8 md:grid-cols-2 md:gap-x-12">
+                      {resume.education.map((e) => (
+                        <CvEntry key={e.org} entry={e} />
+                      ))}
+                    </div>
+                  ),
+                },
+                {
+                  id: "certifications-languages",
+                  label: "Certifications and languages",
+                  content: (
+                    <div className="grid gap-10 md:grid-cols-2 md:gap-x-12">
+                      <CvBlock title="Certifications">
+                        <ul className="plain-list text-[15px] text-ink-700">
+                          {resume.certifications.map((c) => (
+                            <li key={c}>{c}</li>
+                          ))}
+                        </ul>
+                      </CvBlock>
+                      <CvBlock title="Languages">
+                        <CvPairs items={resume.languages} />
+                      </CvBlock>
+                    </div>
+                  ),
+                },
+                { id: "skills", label: "Skills", content: <CvPairs items={resume.skills} columns /> },
+                { id: "interests", label: "Interests and personal projects", content: <CvPairs items={resume.interests} columns /> },
+              ]}
+            />
           </div>
         </div>
       </section>

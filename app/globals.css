@@ -659,3 +659,11 @@ html:has(.exp-page) body > footer {
   70%, 90% { offset-distance: 100%; opacity: 1; }
   100% { offset-distance: 100%; opacity: 0; }
 }
+
+/* CV tabs (components/CvTabs.tsx): the tab row scrolls sideways on phones, without a bar. */
+.rail-tabs {
+  scrollbar-width: none;
+}
+.rail-tabs::-webkit-scrollbar {
+  display: none;
+}
