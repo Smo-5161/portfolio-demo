@@ -5,7 +5,7 @@
     "name": "FOBBS: AI onboarding platform",
     "url": "https://obi-ai-three.vercel.app/",
     "urlLabel": "Visit the site",
-    "description": "An AI onboarding SaaS, a working MVP as of November 2026: an employee's recorded, narrated work sessions become a knowledge base per role, and new hires learn with an AI mentor that cites its sources.",
+    "description": "An AI onboarding SaaS, a working MVP as of November 2026, being tested at SIRTOM as of December 2026: an employee's recorded, narrated work sessions become a knowledge base per role, and new hires learn with an AI mentor that cites its sources.",
     "scope": [
       "Product",
       "Full-stack",
@@ -25,7 +25,7 @@
     "context": [
       "When someone leaves, their know-how often leaves with them. FOBBS records how they actually work and turns it into procedures the new hire can question.",
       "I designed and built it end to end: recording and upload, the AI pipeline, the retrieval behind the chat, the onboarding guide, analytics and the marketing site. FOBBS is incubated at NEOMA Business School.",
-      "Status: a working MVP, ready for first user tests. I chose narrated recordings over capturing on-screen actions (Microsoft Clarity's open-source recording technology) because it reached testers sooner, and an AI might well misread a screen nobody explains."
+      "Status: a working MVP, being tested at SIRTOM as of December 2026. I chose narrated recordings over capturing on-screen actions (Microsoft Clarity's open-source recording technology) because it reached testers sooner, and an AI might well misread a screen nobody explains."
     ],
     "work": [
       {

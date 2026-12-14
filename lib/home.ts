@@ -21,7 +21,7 @@ export const selectedWork: Omit<WorkSlide, "image">[] = [
     id: "fobbs",
     name: "FOBBS",
     meta: "SaaS, since October 2026",
-    text: "AI onboarding platform, built as a working prototype with Claude Code.",
+    text: "AI onboarding platform, built as a working prototype with Claude Code. As of December 2026, the MVP is being tested at SIRTOM.",
     href: "/saas#fobbs",
     cta: "Read the FOBBS case",
   },
