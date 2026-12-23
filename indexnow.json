@@ -1,0 +1,143 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-23T02:19:07.759Z",
+      "status": 200,
+      "submitted": [
+        "https://antoine-smolar.vercel.app",
+        "https://antoine-smolar.vercel.app/workshops",
+        "https://antoine-smolar.vercel.app/architecture-lab",
+        "https://antoine-smolar.vercel.app/llms.txt",
+        "https://antoine-smolar.vercel.app/llms-full.txt"
+      ],
+      "lastmod": {
+        "https://antoine-smolar.vercel.app": "2026-12-23",
+        "https://antoine-smolar.vercel.app/websites": "2026-12-09",
+        "https://antoine-smolar.vercel.app/saas": "2026-12-15",
+        "https://antoine-smolar.vercel.app/internal-tools": "2026-12-07",
+        "https://antoine-smolar.vercel.app/workshops": "2026-12-23",
+        "https://antoine-smolar.vercel.app/research": "2026-12-04",
+        "https://antoine-smolar.vercel.app/traditional-marketing": "2026-12-07",
+        "https://antoine-smolar.vercel.app/architecture-lab": "2026-12-23",
+        "https://antoine-smolar.vercel.app/resume": "2026-12-14",
+        "https://antoine-smolar.vercel.app/recommendation-letters": "2026-12-14",
+        "https://antoine-smolar.vercel.app/faq": "2026-12-07"
+      }
+    },
+    {
+      "date": "2026-12-23T01:51:24.521Z",
+      "status": 200,
+      "submitted": [
+        "https://antoine-smolar.vercel.app/saas",
+        "https://antoine-smolar.vercel.app/llms.txt",
+        "https://antoine-smolar.vercel.app/llms-full.txt"
+      ],
+      "lastmod": {
+        "https://antoine-smolar.vercel.app": "2026-12-14",
+        "https://antoine-smolar.vercel.app/websites": "2026-12-09",
+        "https://antoine-smolar.vercel.app/saas": "2026-12-15",
+        "https://antoine-smolar.vercel.app/internal-tools": "2026-12-07",
+        "https://antoine-smolar.vercel.app/workshops": "2026-12-07",
+        "https://antoine-smolar.vercel.app/research": "2026-12-04",
+        "https://antoine-smolar.vercel.app/traditional-marketing": "2026-12-07",
+        "https://antoine-smolar.vercel.app/architecture-lab": "2026-12-14",
+        "https://antoine-smolar.vercel.app/resume": "2026-12-14",
+        "https://antoine-smolar.vercel.app/recommendation-letters": "2026-12-14",
+        "https://antoine-smolar.vercel.app/faq": "2026-12-07"
+      }
+    },
+    {
+      "date": "2026-12-14T23:26:00.931Z",
+      "status": null,
+      "submitted": [],
+      "lastmod": {
+        "https://antoine-smolar.vercel.app": "2026-12-14",
+        "https://antoine-smolar.vercel.app/websites": "2026-12-09",
+        "https://antoine-smolar.vercel.app/saas": "2026-12-07",
+        "https://antoine-smolar.vercel.app/internal-tools": "2026-12-07",
+        "https://antoine-smolar.vercel.app/workshops": "2026-12-07",
+        "https://antoine-smolar.vercel.app/research": "2026-12-04",
+        "https://antoine-smolar.vercel.app/traditional-marketing": "2026-12-07",
+        "https://antoine-smolar.vercel.app/architecture-lab": "2026-12-14",
+        "https://antoine-smolar.vercel.app/resume": "2026-12-14",
+        "https://antoine-smolar.vercel.app/recommendation-letters": "2026-12-14",
+        "https://antoine-smolar.vercel.app/faq": "2026-12-07"
+      }
+    },
+    {
+      "date": "2026-12-13T23:58:13.729Z",
+      "status": null,
+      "submitted": [],
+      "lastmod": {
+        "https://antoine-smolar.vercel.app": "2026-12-14",
+        "https://antoine-smolar.vercel.app/websites": "2026-12-09",
+        "https://antoine-smolar.vercel.app/saas": "2026-12-07",
+        "https://antoine-smolar.vercel.app/internal-tools": "2026-12-07",
+        "https://antoine-smolar.vercel.app/workshops": "2026-12-07",
+        "https://antoine-smolar.vercel.app/research": "2026-12-04",
+        "https://antoine-smolar.vercel.app/traditional-marketing": "2026-12-07",
+        "https://antoine-smolar.vercel.app/architecture-lab": "2026-12-14",
+        "https://antoine-smolar.vercel.app/resume": "2026-12-14",
+        "https://antoine-smolar.vercel.app/recommendation-letters": "2026-12-14",
+        "https://antoine-smolar.vercel.app/faq": "2026-12-07"
+      }
+    },
+    {
+      "date": "2026-12-13T23:50:22.062Z",
+      "status": 200,
+      "submitted": [
+        "https://antoine-smolar.vercel.app",
+        "https://antoine-smolar.vercel.app/architecture-lab",
+        "https://antoine-smolar.vercel.app/resume",
+        "https://antoine-smolar.vercel.app/recommendation-letters",
+        "https://antoine-smolar.vercel.app/llms.txt",
+        "https://antoine-smolar.vercel.app/llms-full.txt"
+      ],
+      "lastmod": {
+        "https://antoine-smolar.vercel.app": "2026-12-14",
+        "https://antoine-smolar.vercel.app/websites": "2026-12-09",
+        "https://antoine-smolar.vercel.app/saas": "2026-12-07",
+        "https://antoine-smolar.vercel.app/internal-tools": "2026-12-07",
+        "https://antoine-smolar.vercel.app/workshops": "2026-12-07",
+        "https://antoine-smolar.vercel.app/research": "2026-12-04",
+        "https://antoine-smolar.vercel.app/traditional-marketing": "2026-12-07",
+        "https://antoine-smolar.vercel.app/architecture-lab": "2026-12-14",
+        "https://antoine-smolar.vercel.app/resume": "2026-12-14",
+        "https://antoine-smolar.vercel.app/recommendation-letters": "2026-12-14",
+        "https://antoine-smolar.vercel.app/faq": "2026-12-07"
+      }
+    },
+    {
+      "date": "2026-12-13T23:47:48.530Z",
+      "status": 202,
+      "submitted": [
+        "https://antoine-smolar.vercel.app",
+        "https://antoine-smolar.vercel.app/websites",
+        "https://antoine-smolar.vercel.app/saas",
+        "https://antoine-smolar.vercel.app/internal-tools",
+        "https://antoine-smolar.vercel.app/workshops",
+        "https://antoine-smolar.vercel.app/research",
+        "https://antoine-smolar.vercel.app/traditional-marketing",
+        "https://antoine-smolar.vercel.app/architecture-lab",
+        "https://antoine-smolar.vercel.app/resume",
+        "https://antoine-smolar.vercel.app/recommendation-letters",
+        "https://antoine-smolar.vercel.app/faq",
+        "https://antoine-smolar.vercel.app/llms.txt",
+        "https://antoine-smolar.vercel.app/llms-full.txt"
+      ],
+      "lastmod": {
+        "https://antoine-smolar.vercel.app": "2026-12-09",
+        "https://antoine-smolar.vercel.app/websites": "2026-12-09",
+        "https://antoine-smolar.vercel.app/saas": "2026-12-07",
+        "https://antoine-smolar.vercel.app/internal-tools": "2026-12-07",
+        "https://antoine-smolar.vercel.app/workshops": "2026-12-07",
+        "https://antoine-smolar.vercel.app/research": "2026-12-04",
+        "https://antoine-smolar.vercel.app/traditional-marketing": "2026-12-07",
+        "https://antoine-smolar.vercel.app/architecture-lab": "2026-12-09",
+        "https://antoine-smolar.vercel.app/resume": "2026-12-09",
+        "https://antoine-smolar.vercel.app/recommendation-letters": "2026-12-09",
+        "https://antoine-smolar.vercel.app/faq": "2026-12-07"
+      }
+    }
+  ]
+}

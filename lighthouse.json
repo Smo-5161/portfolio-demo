@@ -1,0 +1,196 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-23T02:18:43.103Z",
+      "commit": "d5ee02a095c8db273eab9487a2bec809d5b0aa9d",
+      "url": "https://antoine-smolar.vercel.app/",
+      "lighthouse": "12.8.2",
+      "mobile": {
+        "performance": 73,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcp": "6.3 s",
+        "tbt": "230 ms",
+        "cls": "0"
+      },
+      "desktop": {
+        "performance": 98,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcp": "1.1 s",
+        "tbt": "0 ms",
+        "cls": "0"
+      }
+    },
+    {
+      "date": "2026-12-23T01:50:58.534Z",
+      "commit": "efdb23c04c91a2b6e9c2ae7c464c164622ceb8f6",
+      "url": "https://antoine-smolar.vercel.app/",
+      "lighthouse": "12.8.2",
+      "mobile": {
+        "performance": 76,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcp": "5.5 s",
+        "tbt": "220 ms",
+        "cls": "0"
+      },
+      "desktop": {
+        "performance": 98,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcp": "1.2 s",
+        "tbt": "0 ms",
+        "cls": "0"
+      }
+    },
+    {
+      "date": "2026-12-14T23:25:36.835Z",
+      "commit": "c743a5e298d55b5e126e56c57b81263101c3a94a",
+      "url": "https://antoine-smolar.vercel.app/",
+      "lighthouse": "12.8.2",
+      "mobile": {
+        "performance": 77,
+        "accessibility": 99,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcp": "5.4 s",
+        "tbt": "200 ms",
+        "cls": "0"
+      },
+      "desktop": {
+        "performance": 98,
+        "accessibility": 99,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcp": "1.1 s",
+        "tbt": "0 ms",
+        "cls": "0"
+      }
+    },
+    {
+      "date": "2026-12-13T23:57:47.590Z",
+      "commit": "b8b6d413c4853bb8ce4a9c445339d06ab824118e",
+      "url": "https://antoine-smolar.vercel.app/",
+      "lighthouse": "12.8.2",
+      "mobile": {
+        "performance": 61,
+        "accessibility": 99,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcp": "5.4 s",
+        "tbt": "770 ms",
+        "cls": "0"
+      },
+      "desktop": {
+        "performance": 96,
+        "accessibility": 99,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcp": "1.4 s",
+        "tbt": "0 ms",
+        "cls": "0"
+      }
+    },
+    {
+      "date": "2026-12-13T23:49:58.688Z",
+      "commit": "b163510200e9a118734d8a21a135a30f7e41da03",
+      "url": "https://antoine-smolar.vercel.app/",
+      "lighthouse": "12.8.2",
+      "mobile": {
+        "performance": 61,
+        "accessibility": 99,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcp": "5.4 s",
+        "tbt": "780 ms",
+        "cls": "0"
+      },
+      "desktop": {
+        "performance": 98,
+        "accessibility": 99,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcp": "1.1 s",
+        "tbt": "0 ms",
+        "cls": "0"
+      }
+    },
+    {
+      "date": "2026-12-13T23:25:33.188Z",
+      "commit": "e9c666bb230926c5b16664eec97afd33e35f0e25",
+      "url": "https://antoine-smolar.vercel.app/",
+      "lighthouse": "12.8.2",
+      "mobile": {
+        "performance": 48,
+        "accessibility": 99,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcp": "5.7 s",
+        "tbt": "2,800 ms",
+        "cls": "0"
+      },
+      "desktop": {
+        "performance": 98,
+        "accessibility": 99,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcp": "1.1 s",
+        "tbt": "0 ms",
+        "cls": "0"
+      }
+    },
+    {
+      "date": "2026-12-13T23:16:20.592Z",
+      "commit": "c9e79154e92246311eb64298b21bc88bc3f71ca5",
+      "url": "https://antoine-smolar.vercel.app/",
+      "lighthouse": "12.8.2",
+      "mobile": {
+        "performance": 77,
+        "accessibility": 99,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcp": "5.2 s",
+        "tbt": "240 ms",
+        "cls": "0"
+      },
+      "desktop": {
+        "performance": 98,
+        "accessibility": 99,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcp": "1.1 s",
+        "tbt": "0 ms",
+        "cls": "0"
+      }
+    },
+    {
+      "date": "2026-12-13T22:59:16.866Z",
+      "commit": "ce103dc682c3d16c58807a1c3b6421361ce73ab1",
+      "url": "https://antoine-smolar.vercel.app/",
+      "lighthouse": "12.8.2",
+      "mobile": {
+        "performance": 77,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcp": "2.3 s",
+        "tbt": "940 ms",
+        "cls": "0"
+      },
+      "desktop": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcp": "0.5 s",
+        "tbt": "0 ms",
+        "cls": "0"
+      }
+    }
+  ]
+}
