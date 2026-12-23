@@ -18,7 +18,6 @@ import { contact, formatDate, pageUpdated } from "@/lib/site";
 import BendCanvas from "@/components/BendCanvas";
 import WorkCarousel, { type WorkSlide } from "@/components/WorkCarousel";
 import PortfolioZoom from "@/components/PortfolioZoom";
-import CvTabs from "@/components/CvTabs";
 import RevealOnce from "@/components/RevealOnce";
 import SkillMotif from "@/components/SkillMotif";
 import { AB_TEST, ctaScript } from "@/lib/ab-test";
@@ -167,9 +166,9 @@ export default function Home() {
       </section>
 
       {/* Expertise: four cards in a row, each with a small looping drawing and the skill's name. Like every
-          block of this page, they appear one after the other on first scroll and then stay (RevealOnce). The sentence and
-          the cases open on hover or keyboard focus; on touch screens they are always shown, and
-          the cards sit in a swipe row (.rail). */}
+          block of this page, they appear one after the other on first scroll and then stay (RevealOnce). Each card is a
+          native <details>: the sentence and the cases are in the HTML and open on click. On
+          phones the cards sit in a swipe row (.rail). */}
       <section id="expertise" aria-labelledby="expertise-title" className="scroll-mt-16">
         <div className="max-w-6xl mx-auto px-6 py-14 sm:py-24">
           <h2 id="expertise-title" className="reveal-once text-4xl sm:text-5xl">
@@ -178,26 +177,25 @@ export default function Home() {
           <ul className="rail mt-8 md:mt-12 md:grid md:grid-cols-2 md:gap-8 lg:grid-cols-4 lg:items-start">
             {skills.map((s) => (
               <li key={s.id} id={s.id} className="skill reveal-once">
-                <article tabIndex={0} aria-labelledby={`${s.id}-name`} className="outline-none">
-                  <span className="block aspect-[4/3] border border-stroke bg-panel">
-                    <SkillMotif motif={s.motif} />
-                  </span>
-                  <h3 id={`${s.id}-name`} className="mt-5 text-2xl">
-                    {s.label}
-                  </h3>
-                  <div className="skill-more">
-                    <div>
-                      <p className="mt-2 text-ink-700">{s.text}</p>
-                      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[15px]">
-                        {s.cases.map((c) => (
-                          <Link key={c.href} href={c.href} className="link">
-                            {c.label}
-                          </Link>
-                        ))}
-                      </p>
-                    </div>
-                  </div>
-                </article>
+                <details className="group">
+                  <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                    <span className="block aspect-[4/3] border border-stroke bg-panel">
+                      <SkillMotif motif={s.motif} />
+                    </span>
+                    <span className="mt-5 flex items-start justify-between gap-3">
+                      <h3 className="text-2xl group-hover:underline group-hover:underline-offset-4">{s.label}</h3>
+                      <Chevron />
+                    </span>
+                  </summary>
+                  <p className="mt-2 text-ink-700">{s.text}</p>
+                  <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[15px]">
+                    {s.cases.map((c) => (
+                      <Link key={c.href} href={c.href} className="link">
+                        {c.label}
+                      </Link>
+                    ))}
+                  </p>
+                </details>
               </li>
             ))}
           </ul>
@@ -243,9 +241,9 @@ export default function Home() {
         <PortfolioZoom />
       </section>
 
-      {/* CV, in full (same content as the PDF, from lib/documents.ts), one part at a time in tabs:
-          work experience, education, certifications and languages, skills, interests. Every
-          panel is in the HTML (components/CvTabs.tsx). */}
+      {/* CV, in full (same content as the PDF, from lib/documents.ts), one part at a time in
+          native <details> sharing name="cv" (opening one closes the others): work experience,
+          education, certifications and languages, skills, interests. All of it is in the HTML. */}
       <section id="experience" aria-labelledby="experience-title" className="scroll-mt-16">
         <div className="max-w-6xl mx-auto px-6 py-14 sm:py-24">
           <div className="reveal-once flex flex-wrap items-end justify-between gap-6 border-b border-stroke pb-6">
@@ -266,57 +264,84 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="reveal-once">
-            <CvTabs
-              tabs={[
-                {
-                  id: "work",
-                  label: "Work experience",
-                  content: (
-                    <div className="rail md:grid md:gap-x-12 md:gap-y-8 md:grid-cols-2">
-                      {resume.experience.map((e) => (
-                        <CvEntry key={e.org} entry={e} />
+          <div className="reveal-once mt-2">
+            <details name="cv" open className="group border-b border-stroke">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 [&::-webkit-details-marker]:hidden">
+                <h3 className="text-2xl">Work experience</h3>
+                <Chevron />
+              </summary>
+              <div className="pb-8">
+                <div className="rail md:grid md:gap-x-12 md:gap-y-8 md:grid-cols-2">
+                  {resume.experience.map((e) => (
+                    <CvEntry key={e.org} entry={e} />
+                  ))}
+                </div>
+              </div>
+            </details>
+            <details name="cv" className="group border-b border-stroke">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 [&::-webkit-details-marker]:hidden">
+                <h3 className="text-2xl">Education</h3>
+                <Chevron />
+              </summary>
+              <div className="pb-8">
+                <div className="grid gap-8 md:grid-cols-2 md:gap-x-12">
+                  {resume.education.map((e) => (
+                    <CvEntry key={e.org} entry={e} />
+                  ))}
+                </div>
+              </div>
+            </details>
+            <details name="cv" className="group border-b border-stroke">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 [&::-webkit-details-marker]:hidden">
+                <h3 className="text-2xl">Certifications and languages</h3>
+                <Chevron />
+              </summary>
+              <div className="pb-8">
+                <div className="grid gap-10 md:grid-cols-2 md:gap-x-12">
+                  <CvBlock title="Certifications">
+                    <ul className="plain-list text-[15px] text-ink-700">
+                      {resume.certifications.map((c) => (
+                        <li key={c}>{c}</li>
                       ))}
-                    </div>
-                  ),
-                },
-                {
-                  id: "education",
-                  label: "Education",
-                  content: (
-                    <div className="grid gap-8 md:grid-cols-2 md:gap-x-12">
-                      {resume.education.map((e) => (
-                        <CvEntry key={e.org} entry={e} />
-                      ))}
-                    </div>
-                  ),
-                },
-                {
-                  id: "certifications-languages",
-                  label: "Certifications and languages",
-                  content: (
-                    <div className="grid gap-10 md:grid-cols-2 md:gap-x-12">
-                      <CvBlock title="Certifications">
-                        <ul className="plain-list text-[15px] text-ink-700">
-                          {resume.certifications.map((c) => (
-                            <li key={c}>{c}</li>
-                          ))}
-                        </ul>
-                      </CvBlock>
-                      <CvBlock title="Languages">
-                        <CvPairs items={resume.languages} />
-                      </CvBlock>
-                    </div>
-                  ),
-                },
-                { id: "skills", label: "Skills", content: <CvPairs items={resume.skills} columns /> },
-                { id: "interests", label: "Interests and personal projects", content: <CvPairs items={resume.interests} columns /> },
-              ]}
-            />
+                    </ul>
+                  </CvBlock>
+                  <CvBlock title="Languages">
+                    <CvPairs items={resume.languages} />
+                  </CvBlock>
+                </div>
+              </div>
+            </details>
+            <details name="cv" className="group border-b border-stroke">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 [&::-webkit-details-marker]:hidden">
+                <h3 className="text-2xl">Skills</h3>
+                <Chevron />
+              </summary>
+              <div className="pb-8">
+                <CvPairs items={resume.skills} columns />
+              </div>
+            </details>
+            <details name="cv" className="group border-b border-stroke">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 [&::-webkit-details-marker]:hidden">
+                <h3 className="text-2xl">Interests and personal projects</h3>
+                <Chevron />
+              </summary>
+              <div className="pb-8">
+                <CvPairs items={resume.interests} columns />
+              </div>
+            </details>
           </div>
         </div>
       </section>
 
     </main>
+  );
+}
+
+/** The open/closed marker of a <details> (rotates when open). */
+function Chevron() {
+  return (
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="mt-1.5 shrink-0 text-brand-700 transition-transform group-open:rotate-180">
+      <path d="M6 9l6 6 6-6" />
+    </svg>
   );
 }

@@ -106,7 +106,8 @@ export function projectListJsonLd(title: string, items: Project[]) {
         ...(p.url && { url: p.url.startsWith("/") ? `${SITE_URL}${p.url}` : p.url }),
         ...(p.description && { description: p.description }),
         ...(p.period && { dateCreated: p.period.start }),
-        creator: { "@id": PERSON_ID },
+        // Team work: Antoine took part, he is not the sole author.
+        ...(p.team || p.scope?.includes("Team work") ? { contributor: { "@id": PERSON_ID } } : { creator: { "@id": PERSON_ID } }),
         ...(p.slides && { hasPart: deckJsonLd(p) }),
       },
     })),

@@ -14,6 +14,8 @@ export type SeoScore = { label: string; before?: string; after?: string; image?:
 export type Project = {
   id: string;
   name: string;
+  /** Team work not tagged "Team work" in scope (e.g. a co-organised workshop): JSON-LD contributor, not creator. */
+  team?: boolean;
   url?: string;
   /** Label of the main button (defaults to "Visit <host>"). */
   urlLabel?: string;

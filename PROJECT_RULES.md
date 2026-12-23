@@ -10,7 +10,7 @@ This site is a portfolio and a live demonstration of web architecture, SEO, GEO 
 
 - Next.js App Router, TypeScript in strict mode, Tailwind CSS v4.
 - Pages are rendered on the server: the complete content must be present in the HTML of the first response, readable without JavaScript.
-- Client-side JavaScript only for interaction: cookie banner, collapsible sections, the home CV tabs, the 3D city walk on its own page (/experience, three.js), the CV-to-skills scroll, the letter reader. Interactive components receive their content from the server, so their text is in the HTML of the first response.
+- Client-side JavaScript only for interaction: cookie banner, collapsible sections, the 3D city walk on its own page (/experience, three.js), the CV-to-skills scroll, the letter reader. Interactive components receive their content from the server, so their text is in the HTML of the first response.
 - Content lives in data files (`data/`, `lib/`) and is reused for the HTML, the JSON-LD, the sitemap and `llms.txt`. No duplicated copies of the same fact.
 
 ## 3. Content visibility for crawlers and LLMs
@@ -45,9 +45,11 @@ This site is a portfolio and a live demonstration of web architecture, SEO, GEO 
 ## 7. Design and accessibility
 
 - White pages, deep navy ink (`#0f1b2d`) and one navy accent (`#1f3a5f`); navy sections for the home portfolio and the footer. Source Serif 4 for headings, Inter for text, both self-hosted with next/font. Square corners, thin rules. No orange, no neon on the interface itself (neon stays in the 3D city walk).
-- Motion stays light: home page blocks rising into place once, on first scroll, and then staying, a carousel for selected work, expertise cards that appear once on scroll and then stay, with looping line drawings and details that open on hover or focus (always open on touch screens), and the city walk's pointer distortion (WebGL) on the hero's fine grid and the footer's large name. Everything is static with reduced motion or without WebGL, and the content never depends on it.
+- Motion stays light: home page blocks rising into place once, on first scroll, and then staying, a carousel for selected work, expertise cards that appear once on scroll and then stay, with looping line drawings and native <details> holding each skill's sentence and cases, and the city walk's pointer distortion (WebGL) on the hero's fine grid and the footer's large name. Everything is static with reduced motion or without WebGL, and the content never depends on it.
 - Illustrations that are not project screenshots are small line drawings in SVG, drawn for this site, that animate in CSS. No stock or AI-generated images.
 - On phones, long lists (expertise, portfolio, CV) become swipe rows to keep the page short; on larger screens they are grids.
+- Collapsed content uses native <details>/<summary> only (home expertise and CV): the text stays in the HTML. No tabs with hidden panels, no text revealed only on hover.
+- Team projects are marked `contributor`, never `creator`, in the JSON-LD (scope "Team work" or `team: true`).
 - Third-party logos are not used as decoration: brand guidelines (Google, Anthropic, OpenAI) require permission and forbid effects. Tool names, when needed, appear as plain text.
 - Every text/background pair meets WCAG AA contrast (≥ 4.5:1).
 - Keyboard and screen-reader support for every interactive element.

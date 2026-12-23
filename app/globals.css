@@ -577,35 +577,6 @@ html:has(.exp-page) body > footer {
   }
 }
 
-/* Expertise: with a mouse, the sentence and the cases open on hover or focus. On touch screens
-   they stay open. */
-@media (hover: hover) and (pointer: fine) {
-  .skill-more {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    transition: grid-template-rows 0.4s ease, opacity 0.3s ease;
-  }
-  .skill-more > * {
-    min-height: 0;
-    overflow: hidden;
-  }
-  .skill:hover .skill-more,
-  .skill:focus-within .skill-more {
-    grid-template-rows: 1fr;
-    opacity: 1;
-  }
-}
-.skill article:focus-visible h3 {
-  text-decoration: underline;
-  text-underline-offset: 6px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .skill-more {
-    transition: none !important;
-  }
-}
-
 /* Home page blocks that appear once, one after the other (components/RevealOnce.tsx), then stay. Hidden
    only when scripts run and motion is allowed, so they are never lost without JavaScript. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
@@ -658,12 +629,4 @@ html:has(.exp-page) body > footer {
   40% { opacity: 1; }
   70%, 90% { offset-distance: 100%; opacity: 1; }
   100% { offset-distance: 100%; opacity: 0; }
-}
-
-/* CV tabs (components/CvTabs.tsx): the tab row scrolls sideways on phones, without a bar. */
-.rail-tabs {
-  scrollbar-width: none;
-}
-.rail-tabs::-webkit-scrollbar {
-  display: none;
 }
