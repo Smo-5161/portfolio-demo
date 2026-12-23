@@ -243,7 +243,9 @@ export default function Home() {
 
       {/* CV, in full (same content as the PDF, from lib/documents.ts), one part at a time in
           native <details> sharing name="cv" (opening one closes the others): work experience,
-          education, certifications and languages, skills, interests. All of it is in the HTML. */}
+          education, certifications and languages, skills, interests. All of it is in the HTML.
+          From md, CSS lays the summaries out as a row of tabs (.cv-tabs in globals.css); where
+          the browser can't, and on phones, they stay an accordion. */}
       <section id="experience" aria-labelledby="experience-title" className="scroll-mt-16">
         <div className="max-w-6xl mx-auto px-6 py-14 sm:py-24">
           <div className="reveal-once flex flex-wrap items-end justify-between gap-6 border-b border-stroke pb-6">
@@ -264,7 +266,8 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="reveal-once mt-2">
+          <div className="cv-tabs reveal-once mt-2">
+            <span className="cv-tabline" aria-hidden="true" />
             <details name="cv" open className="group border-b border-stroke">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 [&::-webkit-details-marker]:hidden">
                 <h3 className="text-2xl">Work experience</h3>
