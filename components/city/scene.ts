@@ -2,7 +2,7 @@
 // street (PBR), towers (one instanced mesh per shape, MeshStandardMaterial with procedural
 // windows), facade signs, screens and blade signs, bracing and neon lines, bridges, crowns,
 // traffic and the reflecting river. Layout in layout.ts, GLSL in shaders.ts, PBR materials in
-// materials.ts, lettering in textures.ts. Surface detail (greebles), rain and post effects
+// materials.ts, lettering in textures.ts. Surface detail (greebles) and post effects
 // are added by the walk itself.
 import type { BufferGeometry, Material, Matrix4, Scene, ShaderMaterial, Texture } from "three";
 import type { Reflector as ReflectorType } from "three/examples/jsm/objects/Reflector.js";
@@ -342,7 +342,7 @@ export function buildCityScene(
       shader: {
         name: "CityPuddles",
         uniforms: {
-          color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uTime: time, ...fog,
+          color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, ...fog,
           uWet: { value: wet }, uWetScale: { value: new THREE.Vector2(1 / 37, 1 / 37) }, uWetOffset: { value: wet.offset.clone() }, uHalf: { value: SIZE / 2 },
         },
         vertexShader: WATER_VS, fragmentShader: PUDDLE_FS,

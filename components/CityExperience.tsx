@@ -5,11 +5,11 @@
 // floor: resting the pointer on it flies the camera into that floor and opens the project;
 // moving away closes it. On touch screens a tap opens it.
 // - Scene: the night city (city/scene.ts, PBR materials in city/materials.ts), surface detail
-//   (city/greebles.ts), rain (city/atmosphere.ts) and the section towers (city/landmark.ts).
+//   (city/greebles.ts) and the section towers (city/landmark.ts).
 // - Look: ACES tone mapping, soft shadows from the moon, an environment map for reflections, then
 //   GTAO, bloom on what is brighter than 1 (neon, signs, a few windows), slight chromatic
 //   aberration and a vignette, colour grading. Puddles on the route reflect the city (planar
-//   reflection, desktop only). Phones skip shadows and GTAO and get less rain.
+//   reflection, desktop only). Phones skip shadows and GTAO.
 // - All text is HTML over the canvas: section titles, a list of each tower's projects (also the
 //   keyboard and screen-reader way in), and the project panel. Without WebGL the walk still
 //   works as text over the night gradient.
@@ -17,7 +17,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Mesh, WebGLRenderer } from "three";
 import { buildCityScene } from "./city/scene";
 import { buildGreebles } from "./city/greebles";
-import { buildRain, CA_VIGNETTE, GRADE } from "./city/atmosphere";
+import { CA_VIGNETTE, GRADE } from "./city/atmosphere";
 import { nightEnvironment } from "./city/materials";
 import { buildLandmark, tunnelHeight, TOWER_W, type Landmark } from "./city/landmark";
 import { buildSetPieces, occupies, type SetPiece, type Spot } from "./city/setpieces";
@@ -252,7 +252,6 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         flat: true, infill: true, extent: { i: [-45, 45], j: [-30, 95] }, // out to the horizon
       });
       const greebles = buildGreebles(THREE, scene, city.towers, samples, flatLand, small);
-      const rain = buildRain(THREE, scene, small);
       // Moonlight: the one shadow-casting light, its shadow box following the camera.
       const moon = new THREE.DirectionalLight(0x8ea4ff, 0.55);
       moon.castShadow = !small;
@@ -434,7 +433,6 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         city.tick(clock);
         grade.uniforms.uTime.value = clock;
         greebles.tick(clock);
-        rain.tick(clock, camera.position, pieces.some((pc) => pc.kind === "office" && occupies(pc.kind, pc.spot, camera.position.x, camera.position.z)));
         moon.position.set(camera.position.x + 60, camera.position.y + 140, camera.position.z + 35);
         moon.target.position.copy(camera.position);
         tickPieces(clock);

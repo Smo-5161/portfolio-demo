@@ -131,7 +131,7 @@ void main() {
 
 // Puddles: a planar reflection of the whole scene laid on the street, shown where the
 // roughness map has puddles (same 37 m tile as the street's roughness) and as a faint sheen
-// elsewhere, with rain rings breaking the reflection up.
+// elsewhere.
 export const PUDDLE_FS = /* glsl */ `
 uniform vec3 color;
 uniform sampler2D tDiffuse;
@@ -139,7 +139,6 @@ uniform sampler2D uWet;
 uniform vec2 uWetScale;
 uniform vec2 uWetOffset;
 uniform float uHalf;
-uniform float uTime;
 varying vec4 vUv;
 varying vec3 vWorld;
 varying float vDepth;
@@ -148,13 +147,7 @@ void main() {
   vec2 st = vec2((vWorld.x + uHalf), (uHalf - vWorld.z)) * uWetScale + uWetOffset;
   float rough = texture2D(uWet, st).g;
   float puddle = 1.0 - smoothstep(0.12, 0.6, rough);
-  // rain rings: small expanding ripples on a jittered grid
-  vec2 cell = floor(vWorld.xz * 1.5), f = fract(vWorld.xz * 1.5) - 0.5;
-  float t = fract(uTime * 0.9 + fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453));
-  float ring = sin(clamp(length(f) - t * 0.5, -0.05, 0.05) * 62.8) * (1.0 - t);
-  vec4 uv = vUv;
-  uv.xy += ring * 0.02 * uv.w * puddle;
-  vec3 refl = texture2DProj(tDiffuse, uv).rgb * color;
+  vec3 refl = texture2DProj(tDiffuse, vUv).rgb * color;
   float a = puddle * 0.85 + 0.12; // mirror in the puddles, a wet sheen on the rest
   gl_FragColor = vec4(applyFog(refl, vDepth), a * (1.0 - smoothstep(60.0, 140.0, vDepth)));
 }`;

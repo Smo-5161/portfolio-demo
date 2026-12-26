@@ -49,8 +49,8 @@ export function nightEnvironment(THREE: Three, renderer: WebGLRenderer): Texture
 /** The buildings: one MeshStandardMaterial shared by every instanced shape. Per-instance data
  *  (size, body colour, neon colour, seed/style/sides) drive windows, mullions and neon, at real
  *  scale whatever the building's size. Glass is dark, smooth and metallic so it reflects the
- *  environment; lit windows are emissive, a few of them bright enough (> 1) for the bloom;
- *  neon bands and outlines go well above 1. Styles: 0 windows, 1 neon bands, 2 neon outline,
+ *  environment; lit windows and the facade neon stay below 1, so the bloom keeps to the
+ *  signs and beacons. Styles: 0 windows, 1 neon bands, 2 neon outline,
  *  3 colour wash, 4 rock podium, 5 roof machinery. */
 export function buildingMaterial(THREE: Three, env: Texture | null, look: { neon: number; lift: boolean }) {
   const mat: MeshStandardMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0.1, envMap: env, envMapIntensity: 1 });
@@ -120,8 +120,7 @@ vec3 winEmis = vec3(0.0);
     float lit = step(mix(0.55, 0.45, uLift), r) * floorLit;
     float cool = vSize.y > 40.0 ? 0.75 : 0.15;
     vec3 wc = mix(vec3(1.0, 0.62, 0.32), vec3(0.62, 0.82, 1.0), step(1.0 - cool, hsh(vec3(c.yx, seed))));
-    // a few rooms much brighter than the rest: those are the ones the bloom picks up
-    float k = 0.12 + 0.4 * hsh(vec3(c, seed + 1.0)) + 1.3 * step(0.97, hsh(vec3(c, seed + 2.0)));
+    float k = 0.1 + 0.35 * hsh(vec3(c, seed + 1.0)); // every window stays below the bloom threshold
     winEmis += wc * win * lit * k;
     // glass: dark, smooth, metallic, so it mirrors the neon and the sky; frames and slabs: metal
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.015, 0.018, 0.025), win);
@@ -133,21 +132,21 @@ vec3 winEmis = vec3(0.0);
     winEmis += vec3(0.05, 0.015, 0.09) * exp(-vWorldP.y / 10.0) + vLed * 0.02;
     if (style > 0.5 && style < 1.5) {
       float band = smoothstep(2.75, 2.95, abs(fract(h / 6.0) - 0.5) * 6.0);
-      winEmis += vLed * band * 4.0 * uNeon;
+      winEmis += vLed * band * 1.6 * uNeon;
     } else if (style > 1.5 && style < 2.5) {
       float edge = 1.0 - smoothstep(0.08, 0.3, edgeDist);
       float top = step(vSize.y - 0.35, h);
       if (sides > 12.0) edge = 1.0 - smoothstep(0.1, 0.35, abs(fract(u / 4.0) - 0.5) * 4.0 - 1.6);
-      winEmis += vLed * max(edge, top) * 4.0 * uNeon;
+      winEmis += vLed * max(edge, top) * 1.6 * uNeon;
     } else if (style > 2.5) {
-      winEmis += vLed * (1.0 - smoothstep(0.0, vSize.y * 0.6, h)) * 0.4 * uNeon;
+      winEmis += vLed * (1.0 - smoothstep(0.0, vSize.y * 0.6, h)) * 0.25 * uNeon;
     }
   } else { // roofs
     diffuseColor.rgb = body * 0.7;
     roughnessFactor = 0.9; metalnessFactor = 0.05;
     if (style > 0.5 && style < 3.5) {
       float rim = round ? 0.5 * vSize.x - length(vLocal.xz) : min(0.5 * vSize.x - abs(vLocal.x), 0.5 * vSize.z - abs(vLocal.z));
-      winEmis += vLed * (1.0 - smoothstep(0.08, 0.3, rim)) * 3.0 * uNeon;
+      winEmis += vLed * (1.0 - smoothstep(0.08, 0.3, rim)) * 1.4 * uNeon;
     }
   }
 }`)
