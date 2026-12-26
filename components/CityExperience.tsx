@@ -4,13 +4,20 @@
 // city, winding between the buildings below the roofs, past one tower per portfolio section. Each project is a lit
 // floor: resting the pointer on it flies the camera into that floor and opens the project;
 // moving away closes it. On touch screens a tap opens it.
-// - Scene: the home hero's city (city/scene.ts) plus the section towers (city/landmark.ts).
+// - Scene: the night city (city/scene.ts, PBR materials in city/materials.ts), surface detail
+//   (city/greebles.ts), rain (city/atmosphere.ts) and the section towers (city/landmark.ts).
+// - Look: ACES tone mapping, soft shadows from the moon, an environment map for reflections, then
+//   GTAO, bloom on what is brighter than 1 (neon, signs, a few windows), slight chromatic
+//   aberration and a vignette. Phones skip shadows and GTAO and get less rain.
 // - All text is HTML over the canvas: section titles, a list of each tower's projects (also the
 //   keyboard and screen-reader way in), and the project panel. Without WebGL the walk still
 //   works as text over the night gradient.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Mesh, WebGLRenderer } from "three";
 import { buildCityScene } from "./city/scene";
+import { buildGreebles } from "./city/greebles";
+import { buildRain, CA_VIGNETTE } from "./city/atmosphere";
+import { nightEnvironment } from "./city/materials";
 import { buildLandmark, tunnelHeight, TOWER_W, type Landmark } from "./city/landmark";
 import { buildSetPieces, occupies, type SetPiece, type Spot } from "./city/setpieces";
 import { buildSpace } from "./city/space";
@@ -168,6 +175,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       const { UnrealBloomPass } = await import("three/examples/jsm/postprocessing/UnrealBloomPass.js");
       const { OutputPass } = await import("three/examples/jsm/postprocessing/OutputPass.js");
       const { ShaderPass } = await import("three/examples/jsm/postprocessing/ShaderPass.js");
+      const { GTAOPass } = await import("three/examples/jsm/postprocessing/GTAOPass.js");
       if (stopped) return;
 
       let renderer: WebGLRenderer;
@@ -176,10 +184,16 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       } catch {
         return;
       }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.75));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.5));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.shadowMap.enabled = !small;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
       const scene = new THREE.Scene();
+      const env = nightEnvironment(THREE, renderer);
+      scene.environment = env;
       const camera = new THREE.PerspectiveCamera(small ? 68 : 56, 1, 0.5, 2200);
       const v3 = (p: V3) => new THREE.Vector3(p[0], p[1], p[2]);
       const route = new THREE.CatmullRomCurve3(ROUTE.map(v3), false, "centripetal");
@@ -233,9 +247,20 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         return false;
       };
       const city = buildCityScene(THREE, Reflector, scene, {
-        small, signs: false, clear, neon: 0.45, lift: true, streets: true,
+        small, signs: false, clear, neon: 0.45, lift: true, streets: true, env, focus: samples,
         flat: true, infill: true, extent: { i: [-45, 45], j: [-30, 95] }, // out to the horizon
       });
+      const greebles = buildGreebles(THREE, scene, city.towers, samples, flatLand, small);
+      const rain = buildRain(THREE, scene, small);
+      // Moonlight: the one shadow-casting light, its shadow box following the camera.
+      const moon = new THREE.DirectionalLight(0x8ea4ff, 0.55);
+      moon.castShadow = !small;
+      moon.shadow.mapSize.set(2048, 2048);
+      Object.assign(moon.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 420 });
+      moon.shadow.camera.updateProjectionMatrix();
+      moon.shadow.bias = -0.0004;
+      moon.shadow.normalBias = 0.35;
+      scene.add(moon, moon.target);
       const space = buildSpace(THREE);
       const towers: Landmark[] = stations.map((s, i) =>
         buildLandmark(
@@ -296,7 +321,16 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
 
       const composer = new EffectComposer(renderer);
       composer.addPass(new RenderPass(scene, camera));
-      composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), small ? 0.45 : 0.5, 0.4, 0.9));
+      const W0 = window.innerWidth, H0 = window.innerHeight;
+      if (!small) {
+        const gtao = new GTAOPass(scene, camera, W0, H0);
+        gtao.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.5, thickness: 1.5, scale: 1.1, samples: 12 });
+        gtao.blendIntensity = 0.9;
+        composer.addPass(gtao);
+      }
+      // Bloom only on what is brighter than 1 (neon, signs, beacons, a few windows).
+      composer.addPass(new UnrealBloomPass(new THREE.Vector2(W0, H0), small ? 0.6 : 0.75, 0.55, 1.0));
+      composer.addPass(new ShaderPass(CA_VIGNETTE));
       composer.addPass(new OutputPass());
       const spaceComposer = new EffectComposer(renderer);
       spaceComposer.addPass(new RenderPass(space.scene, space.camera));
@@ -393,7 +427,11 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
           const v = lerp(f.mats[0].color.r, goal, 0.15);
           f.mats.forEach((m) => m.color.setRGB(v, v, v));
         }));
-        city.tick(clock, camera.position);
+        city.tick(clock);
+        greebles.tick(clock);
+        rain.tick(clock, camera.position);
+        moon.position.set(camera.position.x + 60, camera.position.y + 140, camera.position.z + 35);
+        moon.target.position.copy(camera.position);
         tickPieces(clock);
         if (u < SPACE_IN || u > SPACE_OUT) {
           // In space: zooming in at the start, pulling out over the dark Earth at the end.
@@ -419,6 +457,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
 
       cleanup = () => {
         cancelAnimationFrame(raf);
+        env.dispose();
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerdown", onDown);
         window.removeEventListener("pointerup", onUp);

@@ -55,7 +55,7 @@ const NONE = [0, 0, 0];
 export type Part = {
   x: number; z: number; y: number; w: number; d: number; h: number;
   seed: number; body: number[]; led: number[]; style: number;
-  sides: number; // 4 = box, otherwise the number of sides of a prism (6, 8, 24 = round)
+  sides: number; // 4 = box, 5 = box with chamfered corners, otherwise the sides of a prism (6, 8, 24 = round)
 };
 export type Tower = {
   x: number; z: number; yb: number; top: number; w: number; d: number; sides: number;
@@ -105,11 +105,12 @@ export function buildCity({ signs = true, flat = false, extent, clear, infill = 
     const style = led !== NONE ? 1 + Math.floor(r(15) * 3) : 0;
     // Shape: most towers are boxes; some tall ones are round, hexagonal or octagonal.
     const sr = r(16);
-    const sides = n || h < 35 ? 4 : sr < 0.12 ? 24 : sr < 0.2 ? 6 : sr < 0.28 ? 8 : 4;
-    const d = sides === 4 ? (n ? 9 : 3.5 + r(6) * 4) : w;
+    // 5 = box with chamfered corners (city walk geometry); setbacks on most tall boxes.
+    const sides = n || h < 25 ? 4 : h < 35 ? (sr < 0.3 ? 5 : 4) : sr < 0.12 ? 24 : sr < 0.2 ? 6 : sr < 0.28 ? 8 : sr < 0.5 ? 5 : 4;
+    const d = sides === 4 || sides === 5 ? (n ? 9 : 3.5 + r(6) * 4) : w;
     if (base > 1.5) parts.push({ x, z, y: -2, w: w + 2, d: d + 2, h: base + 2, seed, body, led: NONE, style: 4, sides: 4 });
     let y = base, ww = w, dd = d, left = h, yb = base;
-    const nt = n || sides !== 4 ? 1 : h > 40 ? 1 + Math.floor(r(7) * 3) : 1;
+    const nt = n || (sides !== 4 && sides !== 5) ? 1 : h > 28 ? 2 + Math.floor(r(7) * 2.6) : h > 16 && r(7) < 0.4 ? 2 : 1;
     for (let t = 0; t < nt; t++) {
       const th = t === nt - 1 ? left : left * (0.45 + r(8 + t) * 0.25);
       yb = y;
@@ -119,7 +120,7 @@ export function buildCity({ signs = true, flat = false, extent, clear, infill = 
     }
     const tall = h > 55;
     const cr = r(17);
-    const crown = n ? "none" : low ? "roofbox" : tall && cr < 0.3 ? "spire" : sides !== 4 && cr < 0.8 ? "rings" : h < 30 && cr < 0.6 ? "roofbox" : "none";
+    const crown = n ? "none" : low ? "roofbox" : tall && cr < 0.3 ? "spire" : sides !== 4 && sides !== 5 && cr < 0.8 ? "rings" : h < 30 && cr < 0.6 ? "roofbox" : "none";
     const tower: Tower = { x, z, yb, top: y, w: ww, d: dd, sides, n, seed, led, tall, crown, brace: sides === 4 && !n && h > 45 && r(18) < 0.18 };
     towers.push(tower);
     grid.set(`${i},${j}`, tower);

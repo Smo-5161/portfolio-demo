@@ -1,63 +1,21 @@
-// Builds the night city into a three.js scene: sky, ground, towers (one instanced mesh per
-// shape), facade signs, screens and blade signs, bracing and neon lines, bridges, crowns,
-// traffic and the reflecting river. Shared by the home hero (CityHero) and the city
-// walk (CityExperience). Layout in layout.ts, GLSL in shaders.ts, lettering in textures.ts.
-import type { BufferGeometry, Material, Matrix4, Scene, ShaderMaterial } from "three";
+// Builds the night city of the city walk (CityExperience) into a three.js scene: sky, wet
+// street (PBR), towers (one instanced mesh per shape, MeshStandardMaterial with procedural
+// windows), facade signs, screens and blade signs, bracing and neon lines, bridges, crowns,
+// traffic and the reflecting river. Layout in layout.ts, GLSL in shaders.ts, PBR materials in
+// materials.ts, lettering in textures.ts. Surface detail (greebles), rain and post effects
+// are added by the walk itself.
+import type { BufferGeometry, Material, Matrix4, Scene, ShaderMaterial, Texture } from "three";
 import type { Reflector as ReflectorType } from "three/examples/jsm/objects/Reflector.js";
 import { buildCity, hash, land, flatLand, riverDist, zc, xc, R1, R2, LED, type Part, type CityOptions } from "./layout";
-import { BUILDING_VS, BUILDING_FS, PANEL_VS, PANEL_FS, LINE_VS, LINE_FS, WATER_VS, WATER_FS, SKY_VS, SKY_FS } from "./shaders";
+import { PANEL_VS, PANEL_FS, LINE_VS, LINE_FS, WATER_VS, WATER_FS, SKY_VS, SKY_FS } from "./shaders";
+import { buildingMaterial, pavingMaps, streetMaps } from "./materials";
 import { signTexture, bladeAtlas, posterAtlas, BLADE_CELLS, POSTER_CELLS } from "./textures";
 
-export const FOG_COLOR: [number, number, number] = [0.07, 0.035, 0.11];
-export const FOG_DENSITY = 0.0032;
+// Night fog: very dark blue-violet.
+export const FOG_COLOR: [number, number, number] = [0.016, 0.018, 0.045];
+export const FOG_DENSITY = 0.0045;
 
 type Three = typeof import("three");
-
-/** Streets for 200 x 200 m of ground, repeated: 10 m blocks with sidewalks, but irregular:
- *  some blocks merge into bigger ones (the street between them gone), some are small parks,
- *  paved squares or car parks; centre lines and zebra crossings only here and there. */
-function streetTexture(THREE: Three, size: number) {
-  const N = 20, P = 1024, cell = P / N; // 20 blocks of 10 m, 51.2 px each
-  const c = document.createElement("canvas");
-  c.width = c.height = P;
-  const g = c.getContext("2d")!;
-  const rnd = (a: number, b: number, k: number) => hash(a, b, k + 50);
-  g.fillStyle = "#29292f"; g.fillRect(0, 0, P, P); // asphalt
-  for (let k = 0; k < 900; k++) { // wear and patches
-    g.fillStyle = rnd(k, 1, 1) < 0.5 ? "rgba(255,255,255,0.025)" : "rgba(0,0,0,0.08)";
-    g.fillRect(rnd(k, 2, 2) * P, rnd(k, 3, 3) * P, 4 + rnd(k, 4, 4) * 30, 3 + rnd(k, 5, 5) * 18);
-  }
-  const m = cell * 0.17; // street half-width in px
-  for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) {
-    const x0 = a * cell + m, y0 = b * cell + m, w = cell - 2 * m;
-    const east = rnd(a, b, 6) < 0.22, south = rnd(a, b, 7) < 0.22; // merged with the next block
-    const k = rnd(a, b, 8);
-    const fill = k < 0.07 ? "#1f2a1f" : k < 0.12 ? "#4b4952" : "#3a3940";
-    g.fillStyle = "#4a4850"; // sidewalk
-    g.fillRect(x0 - 3, y0 - 3, w + 6 + (east ? 2 * m : 0), w + 6 + (south ? 2 * m : 0));
-    g.fillStyle = fill;
-    g.fillRect(x0, y0, w + (east ? 2 * m : 0), w + (south ? 2 * m : 0));
-    if (k < 0.07) { // a small park: tree crowns
-      g.fillStyle = "#16301c";
-      for (let t = 0; t < 7; t++) { g.beginPath(); g.arc(x0 + rnd(a, b, 10 + t) * w, y0 + rnd(b, a, 10 + t) * w, 3 + rnd(a, t, 9) * 3, 0, 7); g.fill(); }
-    } else if (k > 0.94) { // a car park
-      g.fillStyle = "#77746c";
-      for (let q = 0; q < 6; q++) g.fillRect(x0 + 3 + q * (w / 6), y0 + 4, 1.5, w * 0.35);
-    }
-    // markings on some streets only
-    g.fillStyle = "#8f897b";
-    if (rnd(a, b, 20) < 0.55 && !east) for (let q = 0; q < cell; q += 12) g.fillRect(a * cell + cell - 1, b * cell + q, 2, 6);
-    if (rnd(a, b, 21) < 0.55 && !south) for (let q = 0; q < cell; q += 12) g.fillRect(a * cell + q, b * cell + cell - 1, 6, 2);
-    if (rnd(a, b, 22) < 0.3) for (let q = 0; q < 5; q++) g.fillRect(a * cell + 1 + q * 2.6, b * cell + m + 4, 1.4, cell * 0.25);
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(size / 200, size / 200);
-  t.offset.set(0.5 / N, 0.1 / N); // streets between the towers, which stand on the 10 m grid
-  t.anisotropy = 8;
-  return t;
-}
 
 export function buildCityScene(
   THREE: Three,
@@ -68,6 +26,8 @@ export function buildCityScene(
     neon?: number; // brightness of every neon and screen (default 1)
     lift?: boolean; // brighter facades and more lit windows, no all-dark towers (the city walk)
     streets?: boolean; // asphalt, sidewalks and road markings on the ground instead of dark earth
+    env?: Texture | null; // reflection environment for the PBR materials
+    focus?: { x: number; z: number }[]; // the camera's route: raised sidewalks are built near it
   },
 ) {
   const { small } = opts;
@@ -95,16 +55,46 @@ export function buildCityScene(
   const gp = groundGeo.attributes.position;
   for (let k = 0; k < gp.count; k++) gp.setY(k, ground(gp.getX(k), gp.getZ(k)));
   groundGeo.computeVertexNormals();
-  scene.add(new THREE.Mesh(groundGeo, opts.streets ? new THREE.MeshBasicMaterial({ map: streetTexture(THREE, SIZE) }) : new THREE.MeshStandardMaterial({ color: 0x141119, roughness: 0.95 })));
-  scene.add(new THREE.HemisphereLight(0x6d5aa0, 0x120c16, 0.9));
+  // Wet street: dark asphalt with grain, cracks and worn markings, puddles as near-mirror
+  // patches in the roughness map that reflect the environment and the coloured lights.
+  const street = streetMaps(THREE, SIZE);
+  const groundMesh = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({
+    map: street.map, roughnessMap: street.roughness, bumpMap: street.bump, bumpScale: 1.2,
+    roughness: 1, metalness: 0, envMap: opts.env ?? null, envMapIntensity: 1.1,
+  }));
+  groundMesh.receiveShadow = !small;
+  scene.add(groundMesh);
+  scene.add(new THREE.HemisphereLight(0x3c4a8a, 0x0a0812, 0.35));
+
+  // Raised sidewalks (15 cm curbs) on the blocks along the camera's route: one paved slab per
+  // block, inside the street lines of the asphalt texture.
+  if (opts.focus?.length) {
+    const paving = pavingMaps(THREE);
+    const slabs: Matrix4[] = [];
+    const seen = new Set<string>();
+    const R = small ? 45 : 70, cells = Math.ceil(R / 10);
+    for (const f of opts.focus) {
+      for (let di = -cells; di <= cells; di++) for (let dj = -cells; dj <= cells; dj++) {
+        const i = Math.round(f.x / 10) + di, j = Math.round((f.z - 6) / 10) + dj;
+        const key = i + "," + j;
+        if (seen.has(key)) continue;
+        const x = i * 10, z = j * 10 + 6;
+        if (Math.hypot(x - f.x, z - f.z) > R || riverDist(x, z) < 4) continue;
+        seen.add(key);
+        slabs.push(new THREE.Matrix4().makeScale(6.6, 0.15, 6.6).setPosition(x, ground(x, z), z));
+      }
+    }
+    const slabMat = new THREE.MeshStandardMaterial({ map: paving.map, bumpMap: paving.bump, bumpScale: 0.8, roughness: 0.62, metalness: 0, envMap: opts.env ?? null, envMapIntensity: 0.8 });
+    const slab = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), slabMat, Math.max(1, slabs.length));
+    slabs.forEach((m, k) => slab.setMatrixAt(k, m));
+    slab.count = slabs.length;
+    slab.receiveShadow = !small;
+    scene.add(slab);
+  }
 
   // Buildings: one instanced mesh per shape, all with the same shader
   const { parts, towers } = buildCity(opts);
-  const camUniform = { value: new THREE.Vector3() };
-  const buildingMat = new THREE.ShaderMaterial({
-    vertexShader: BUILDING_VS, fragmentShader: BUILDING_FS,
-    uniforms: { ...fog, ...look, uCam: camUniform, uTime: time },
-  });
+  const buildingMat = buildingMaterial(THREE, opts.env ?? null, { neon: neonK, lift: !!opts.lift });
   const prism = (sides: number) => {
     const g = new THREE.CylinderGeometry(0.5, 0.5, 1, sides).translate(0, 0.5, 0);
     if (sides > 12) return g;
@@ -112,8 +102,18 @@ export function buildCityScene(
     f.computeVertexNormals();
     return f;
   };
+  // A box with chamfered vertical edges, 1 x 1 x 1, base at y = 0.
+  const chamfered = () => {
+    const c = 0.14, sh = new THREE.Shape();
+    sh.moveTo(-0.5 + c, -0.5); sh.lineTo(0.5 - c, -0.5); sh.lineTo(0.5, -0.5 + c); sh.lineTo(0.5, 0.5 - c);
+    sh.lineTo(0.5 - c, 0.5); sh.lineTo(-0.5 + c, 0.5); sh.lineTo(-0.5, 0.5 - c); sh.lineTo(-0.5, -0.5 + c); sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 1, bevelEnabled: false }).rotateX(-Math.PI / 2);
+    const f = g.toNonIndexed();
+    f.computeVertexNormals();
+    return f;
+  };
   const shapes: [number, BufferGeometry][] = [
-    [4, new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)], [6, prism(6)], [8, prism(8)], [24, prism(24)],
+    [4, new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)], [5, chamfered()], [6, prism(6)], [8, prism(8)], [24, prism(24)],
   ];
   for (const [sides, geo] of shapes) {
     const list: Part[] = parts.filter((p) => p.sides === sides);
@@ -130,6 +130,7 @@ export function buildCityScene(
     const mesh = new THREE.InstancedMesh(geo, buildingMat, list.length);
     list.forEach((b, i) => { m4.makeScale(b.w, b.h, b.d).setPosition(b.x, b.y, b.z); mesh.setMatrixAt(i, m4); });
     mesh.frustumCulled = false;
+    mesh.castShadow = mesh.receiveShadow = !small;
     scene.add(mesh);
   }
 
@@ -323,8 +324,7 @@ export function buildCityScene(
 
 
   /** Advances everything that moves (windows, water, beacons, traffic) to time t. */
-  const tick = (t: number, cam: { x: number; y: number; z: number }) => {
-    camUniform.value.set(cam.x, cam.y, cam.z);
+  const tick = (t: number) => {
     time.value = t;
     waterUniforms.uTime.value = t;
     beaconMat.color.setRGB((0.3 + 3.7 * Math.max(0, Math.sin(t * 2.2))) * neonK, 0.2 * neonK, 0.15 * neonK);
