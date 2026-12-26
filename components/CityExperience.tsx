@@ -8,7 +8,8 @@
 //   (city/greebles.ts), rain (city/atmosphere.ts) and the section towers (city/landmark.ts).
 // - Look: ACES tone mapping, soft shadows from the moon, an environment map for reflections, then
 //   GTAO, bloom on what is brighter than 1 (neon, signs, a few windows), slight chromatic
-//   aberration and a vignette. Phones skip shadows and GTAO and get less rain.
+//   aberration and a vignette, colour grading. Puddles on the route reflect the city (planar
+//   reflection, desktop only). Phones skip shadows and GTAO and get less rain.
 // - All text is HTML over the canvas: section titles, a list of each tower's projects (also the
 //   keyboard and screen-reader way in), and the project panel. Without WebGL the walk still
 //   works as text over the night gradient.
@@ -16,7 +17,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Mesh, WebGLRenderer } from "three";
 import { buildCityScene } from "./city/scene";
 import { buildGreebles } from "./city/greebles";
-import { buildRain, CA_VIGNETTE } from "./city/atmosphere";
+import { buildRain, CA_VIGNETTE, GRADE } from "./city/atmosphere";
 import { nightEnvironment } from "./city/materials";
 import { buildLandmark, tunnelHeight, TOWER_W, type Landmark } from "./city/landmark";
 import { buildSetPieces, occupies, type SetPiece, type Spot } from "./city/setpieces";
@@ -332,6 +333,8 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
       composer.addPass(new UnrealBloomPass(new THREE.Vector2(W0, H0), small ? 0.6 : 0.75, 0.55, 1.0));
       composer.addPass(new ShaderPass(CA_VIGNETTE));
       composer.addPass(new OutputPass());
+      const grade = new ShaderPass(GRADE);
+      composer.addPass(grade);
       const spaceComposer = new EffectComposer(renderer);
       spaceComposer.addPass(new RenderPass(space.scene, space.camera));
       const bend = new ShaderPass(BEND);
@@ -347,6 +350,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         bend.uniforms.uAspect.value = W / H;
         const k = renderer.getPixelRatio() * (small ? 0.35 : 0.5);
         city.water.getRenderTarget().setSize(Math.round(W * k), Math.round(H * k));
+        city.puddles?.getRenderTarget().setSize(Math.round(W * k * 0.7), Math.round(H * k * 0.7));
         camera.aspect = W / H;
         camera.updateProjectionMatrix();
         space.resize(W / H);
@@ -428,6 +432,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
           f.mats.forEach((m) => m.color.setRGB(v, v, v));
         }));
         city.tick(clock);
+        grade.uniforms.uTime.value = clock;
         greebles.tick(clock);
         rain.tick(clock, camera.position);
         moon.position.set(camera.position.x + 60, camera.position.y + 140, camera.position.z + 35);

@@ -1,4 +1,4 @@
-// Rain and the screen effects of the city walk. The rain is one instanced streak per drop in a
+// Rain and the screen effects of the city walk (aberration and vignette, colour grading). The rain is one instanced streak per drop in a
 // box that follows the camera (each drop wraps around it), facing the camera on the vertical
 // axis, slanted by the wind, additive and faint. CA_VIGNETTE is a post pass: a little chromatic
 // aberration towards the corners and a vignette.
@@ -58,6 +58,31 @@ export function buildRain(THREE: Three, scene: Scene, small: boolean) {
     },
   };
 }
+
+/** Colour grading, after tone mapping (display values): a gentle S-curve, teal-blue shadows and
+ *  magenta highlights, a little more saturation, blacks lifted towards deep blue, fine grain. */
+export const GRADE = {
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 } },
+  vertexShader: /* glsl */ `
+varying vec2 vUv;
+void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: /* glsl */ `
+uniform sampler2D tDiffuse;
+uniform float uTime;
+varying vec2 vUv;
+void main() {
+  vec3 c = texture2D(tDiffuse, vUv).rgb;
+  c = c * c * (3.0 - 2.0 * c) * 0.35 + c * 0.65; // S-curve
+  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  c += vec3(-0.015, 0.012, 0.035) * (1.0 - smoothstep(0.0, 0.45, l)); // shadows: teal-blue
+  c += vec3(0.035, -0.01, 0.025) * smoothstep(0.45, 1.0, l); // highlights: magenta
+  c = mix(vec3(l), c, 1.12);
+  c = max(c, 0.0) * 0.985 + vec3(0.004, 0.006, 0.014);
+  float g = fract(sin(dot(vUv * 1000.0 + uTime * 37.0, vec2(12.9898, 78.233))) * 43758.5453);
+  c += (g - 0.5) * 0.022;
+  gl_FragColor = vec4(c, 1.0);
+}`,
+};
 
 export const CA_VIGNETTE = {
   uniforms: { tDiffuse: { value: null }, uCA: { value: 0.0035 }, uVig: { value: 0.5 } },

@@ -7,7 +7,7 @@
 import type { BufferGeometry, Material, Matrix4, Scene, ShaderMaterial, Texture } from "three";
 import type { Reflector as ReflectorType } from "three/examples/jsm/objects/Reflector.js";
 import { buildCity, hash, land, flatLand, riverDist, zc, xc, R1, R2, LED, type Part, type CityOptions } from "./layout";
-import { PANEL_VS, PANEL_FS, LINE_VS, LINE_FS, WATER_VS, WATER_FS, SKY_VS, SKY_FS } from "./shaders";
+import { PANEL_VS, PANEL_FS, LINE_VS, LINE_FS, WATER_VS, WATER_FS, PUDDLE_FS, SKY_VS, SKY_FS } from "./shaders";
 import { buildingMaterial, pavingMaps, streetMaps } from "./materials";
 import { signTexture, bladeAtlas, posterAtlas, BLADE_CELLS, POSTER_CELLS } from "./textures";
 
@@ -330,5 +330,30 @@ export function buildCityScene(
     beaconMat.color.setRGB((0.3 + 3.7 * Math.max(0, Math.sin(t * 2.2))) * neonK, 0.2 * neonK, 0.15 * neonK);
     moveTraffic(t);
   };
-  return { tick, water, towers, fog, time, buildingMat };
+  // Puddles on the streets along the route: a second planar reflection just above the asphalt
+  // (the raised sidewalks hide it on the blocks). Desktop only: it renders the scene again.
+  let puddles: InstanceType<typeof Reflector> | null = null;
+  if (opts.focus?.length && !small) {
+    const xs = opts.focus.map((f) => f.x), zs = opts.focus.map((f) => f.z);
+    const x0 = Math.min(...xs) - 80, x1 = Math.max(...xs) + 80, z0 = Math.min(...zs) - 80, z1 = Math.max(...zs) + 80;
+    const wet = street.roughness;
+    puddles = new Reflector(new THREE.PlaneGeometry(x1 - x0, z1 - z0), {
+      clipBias: 0.003, textureWidth: 512, textureHeight: 512, color: 0xb8bcd0, multisample: 0,
+      shader: {
+        name: "CityPuddles",
+        uniforms: {
+          color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uTime: time, ...fog,
+          uWet: { value: wet }, uWetScale: { value: new THREE.Vector2(1 / 37, 1 / 37) }, uWetOffset: { value: wet.offset.clone() }, uHalf: { value: SIZE / 2 },
+        },
+        vertexShader: WATER_VS, fragmentShader: PUDDLE_FS,
+      },
+    });
+    const pm = puddles.material as ShaderMaterial;
+    pm.transparent = true;
+    pm.depthWrite = false;
+    puddles.rotation.x = -Math.PI / 2;
+    puddles.position.set((x0 + x1) / 2, 1.22, (z0 + z1) / 2);
+    scene.add(puddles);
+  }
+  return { tick, water, puddles, towers, fog, time, buildingMat };
 }
