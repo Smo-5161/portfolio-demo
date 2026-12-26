@@ -80,7 +80,7 @@ vec3 winEmis = vec3(0.0);
   float side = 1.0 - abs(n.y);
   float seed = vMeta.x, style = vMeta.y, sides = vMeta.z;
   bool round = sides > 4.5 && sides != 5.0;
-  vec3 body = vBody * (1.6 + 2.0 * uLift);
+  vec3 body = vBody * (1.4 + 1.4 * uLift);
   float h = vLocal.y;
   float u, halfW, edgeDist, faceId;
   if (round) {
@@ -116,12 +116,12 @@ vec3 winEmis = vec3(0.0);
     float frame = step(f.x, 0.05) + step(0.95, f.x);
     float slab = step(f.y, 0.07); // floor slab line between storeys
     float r = hsh(vec3(c, seed + faceId));
-    float floorLit = step(mix(0.38, 0.15, uLift), hsh(vec3(c.y, seed, faceId)));
-    float lit = step(mix(0.48, 0.32, uLift), r) * floorLit;
+    float floorLit = step(mix(0.45, 0.3, uLift), hsh(vec3(c.y, seed, faceId)));
+    float lit = step(mix(0.55, 0.45, uLift), r) * floorLit;
     float cool = vSize.y > 40.0 ? 0.75 : 0.15;
     vec3 wc = mix(vec3(1.0, 0.62, 0.32), vec3(0.62, 0.82, 1.0), step(1.0 - cool, hsh(vec3(c.yx, seed))));
     // a few rooms much brighter than the rest: those are the ones the bloom picks up
-    float k = 0.22 + 0.55 * hsh(vec3(c, seed + 1.0)) + 1.4 * step(0.965, hsh(vec3(c, seed + 2.0)));
+    float k = 0.12 + 0.4 * hsh(vec3(c, seed + 1.0)) + 1.3 * step(0.97, hsh(vec3(c, seed + 2.0)));
     winEmis += wc * win * lit * k;
     // glass: dark, smooth, metallic, so it mirrors the neon and the sky; frames and slabs: metal
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.015, 0.018, 0.025), win);

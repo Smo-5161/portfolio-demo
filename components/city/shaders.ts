@@ -141,11 +141,11 @@ uniform vec3 uFogColor;
 varying vec3 vDir;
 void main() {
   float y = vDir.y;
-  vec3 top = vec3(0.004, 0.005, 0.02);
-  vec3 mid = vec3(0.07, 0.035, 0.13);
-  vec3 glow = vec3(0.55, 0.14, 0.28);
+  vec3 top = vec3(0.003, 0.004, 0.014);
+  vec3 mid = vec3(0.022, 0.026, 0.07);
+  vec3 glow = vec3(0.16, 0.07, 0.2); // city light in the low clouds
   vec3 c = mix(mid, top, smoothstep(0.05, 0.6, y));
-  c = mix(c, glow, exp(-max(y, 0.0) * 16.0) * 0.75);
+  c = mix(c, glow, exp(-max(y, 0.0) * 12.0) * 0.6);
   c = mix(c, uFogColor, smoothstep(0.03, -0.05, y));
   gl_FragColor = vec4(c, 1.0);
 }`;

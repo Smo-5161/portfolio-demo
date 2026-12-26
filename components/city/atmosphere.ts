@@ -60,7 +60,7 @@ export function buildRain(THREE: Three, scene: Scene, small: boolean) {
 }
 
 export const CA_VIGNETTE = {
-  uniforms: { tDiffuse: { value: null }, uCA: { value: 0.006 }, uVig: { value: 0.45 } },
+  uniforms: { tDiffuse: { value: null }, uCA: { value: 0.0035 }, uVig: { value: 0.5 } },
   vertexShader: /* glsl */ `
 varying vec2 vUv;
 void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
@@ -72,7 +72,7 @@ varying vec2 vUv;
 void main() {
   vec2 d = vUv - 0.5;
   float r2 = dot(d, d);
-  vec2 off = d * uCA * (0.3 + r2 * 4.0);
+  vec2 off = d * uCA * r2 * 4.0; // none in the centre, a few pixels in the corners
   vec3 c = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
   c *= 1.0 - uVig * smoothstep(0.08, 0.5, r2);
   gl_FragColor = vec4(c, 1.0);

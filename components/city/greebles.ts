@@ -175,11 +175,12 @@ export function buildGreebles(THREE: Three, scene: Scene, towers: Tower[], focus
     });
     scene.add(mesh);
     // Light beams: open cones from under some signs down to the street, additive.
-    const beamSigns = signs.filter((_, i) => hash(i, 2, 9) < (small ? 0.3 : 0.5));
+    // only from low signs: a long cone from high up reads as a solid pillar of light
+    const beamSigns = signs.filter((s, i) => hash(i, 2, 9) < (small ? 0.3 : 0.5) && s.y - s.h / 2 - ground(s.x, s.z) < 12);
     if (beamSigns.length) {
       const cone = new THREE.CylinderGeometry(0.4, 1, 1, 20, 1, true).translate(0, -0.5, 0); // top at 0, opening down
       const beamMat = new THREE.ShaderMaterial({
-        vertexShader: BEAM_VS, fragmentShader: BEAM_FS, uniforms: { uK: { value: 0.22 } },
+        vertexShader: BEAM_VS, fragmentShader: BEAM_FS, uniforms: { uK: { value: 0.07 } },
         transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
       });
       // one instanced mesh per neon colour, the tint baked into its shader
