@@ -52,9 +52,11 @@ export function buildRain(THREE: Three, scene: Scene, small: boolean) {
   mesh.frustumCulled = false;
   scene.add(mesh);
   return {
-    tick: (time: number, cam: Vector3) => {
+    /** `sheltered`: the camera is under a roof (inside the office), no rain there. */
+    tick: (time: number, cam: Vector3, sheltered = false) => {
       uniforms.uTime.value = time;
       uniforms.uCam.value.copy(cam);
+      mesh.visible = !sheltered;
     },
   };
 }

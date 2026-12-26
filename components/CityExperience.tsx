@@ -434,7 +434,7 @@ export default function CityExperience({ stations }: { stations: WalkStation[] }
         city.tick(clock);
         grade.uniforms.uTime.value = clock;
         greebles.tick(clock);
-        rain.tick(clock, camera.position);
+        rain.tick(clock, camera.position, pieces.some((pc) => pc.kind === "office" && occupies(pc.kind, pc.spot, camera.position.x, camera.position.z)));
         moon.position.set(camera.position.x + 60, camera.position.y + 140, camera.position.z + 35);
         moon.target.position.copy(camera.position);
         tickPieces(clock);

@@ -48,7 +48,7 @@ export function buildSetPieces(THREE: Three, scene: Scene, pieces: { kind: SetPi
     for (const z of [-5.4, 5.4]) box(L, 0.9, 0.3, new THREE.MeshBasicMaterial({ color: 0x45464c }), 0, y + 1.1, z, g);
     // Long enough to run out of sight into the haze at both ends; a pier every 40 m.
     for (let x = -L / 2 + 20; x < L / 2; x += 40) box(3, y + s.y - s.ground, 3, concrete, x, (y - (s.y - s.ground)) / 2 - 0.7, 0, g);
-    const lampLight = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.25, 0.8), toneMapped: false });
+    const lampLight = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.05, 0.85, 0.6), toneMapped: false }); // just above 1: a soft glow, not a flare
     for (let x = -L / 2 + 6, k = 0; x < L / 2; x += 14, k++) {
       const z = k % 2 ? -5.2 : 5.2;
       box(0.2, 6, 0.2, steel, x, y + 3.6, z, g);
